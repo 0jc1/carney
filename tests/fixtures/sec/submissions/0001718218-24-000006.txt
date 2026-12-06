@@ -1,0 +1,347 @@
+<SEC-DOCUMENT>0001718218-24-000006.txt : 20241115
+<SEC-HEADER>0001718218-24-000006.hdr.sgml : 20241115
+<ACCEPTANCE-DATETIME>20241115172003
+ACCESSION NUMBER:		0001718218-24-000006
+CONFORMED SUBMISSION TYPE:	5
+PUBLIC DOCUMENT COUNT:		2
+CONFORMED PERIOD OF REPORT:	20240930
+FILED AS OF DATE:		20241115
+DATE AS OF CHANGE:		20241115
+
+REPORTING-OWNER:	
+
+	OWNER DATA:	
+		COMPANY CONFORMED NAME:			Brombach Theodore J
+		CENTRAL INDEX KEY:			0001718218
+		ORGANIZATION NAME:           	
+
+	FILING VALUES:
+		FORM TYPE:		5
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	811-23247
+		FILM NUMBER:		241468934
+
+	MAIL ADDRESS:	
+		STREET 1:		321 N. CLARK STREET
+		CITY:			CHICAGO
+		STATE:			IL
+		ZIP:			60054
+
+ISSUER:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			XAI Octagon Floating Rate & Alternative Income Trust
+		CENTRAL INDEX KEY:			0001703079
+		ORGANIZATION NAME:           	
+		IRS NUMBER:				000000000
+		STATE OF INCORPORATION:			DE
+		FISCAL YEAR END:			0930
+
+	BUSINESS ADDRESS:	
+		STREET 1:		321 NORTH CLARK STREET #2430
+		CITY:			CHICAGO
+		STATE:			IL
+		ZIP:			60654
+		BUSINESS PHONE:		(312) 374-6930
+
+	MAIL ADDRESS:	
+		STREET 1:		321 NORTH CLARK STREET #2430
+		CITY:			CHICAGO
+		STATE:			IL
+		ZIP:			60654
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	XAI Octagon Floating Rate & Alternative Income Term Trust
+		DATE OF NAME CHANGE:	20170901
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	XAI Octagon Floating Rate Alternative Income Term Trust
+		DATE OF NAME CHANGE:	20170714
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	XAI Octagon Floating Rate Income & Credit Alternative Trust
+		DATE OF NAME CHANGE:	20170406
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>5
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<DESCRIPTION>PRIMARY DOCUMENT
+<TEXT>
+<XML>
+<?xml version="1.0"?>
+<ownershipDocument>
+
+    <schemaVersion>X0508</schemaVersion>
+
+    <documentType>5</documentType>
+
+    <periodOfReport>2024-09-30</periodOfReport>
+
+    <notSubjectToSection16>0</notSubjectToSection16>
+
+    <form3HoldingsReported>0</form3HoldingsReported>
+
+    <form4TransactionsReported>0</form4TransactionsReported>
+
+    <issuer>
+        <issuerCik>0001703079</issuerCik>
+        <issuerName>XAI Octagon Floating Rate &amp; Alternative Income Trust</issuerName>
+        <issuerTradingSymbol>XFLT</issuerTradingSymbol>
+    </issuer>
+
+    <reportingOwner>
+        <reportingOwnerId>
+            <rptOwnerCik>0001718218</rptOwnerCik>
+            <rptOwnerName>Brombach Theodore J</rptOwnerName>
+        </reportingOwnerId>
+        <reportingOwnerAddress>
+            <rptOwnerStreet1>321 N. CLARK STREET</rptOwnerStreet1>
+            <rptOwnerStreet2></rptOwnerStreet2>
+            <rptOwnerCity>CHICAGO</rptOwnerCity>
+            <rptOwnerState>IL</rptOwnerState>
+            <rptOwnerZipCode>60054</rptOwnerZipCode>
+            <rptOwnerStateDescription></rptOwnerStateDescription>
+        </reportingOwnerAddress>
+        <reportingOwnerRelationship>
+            <isDirector>0</isDirector>
+            <isOfficer>1</isOfficer>
+            <isTenPercentOwner>0</isTenPercentOwner>
+            <isOther>0</isOther>
+            <officerTitle>President &amp; CEO</officerTitle>
+        </reportingOwnerRelationship>
+    </reportingOwner>
+
+    <aff10b5One>0</aff10b5One>
+
+    <nonDerivativeTable>
+        <nonDerivativeHolding>
+            <securityTitle>
+                <value>Common shares of beneficial ownership</value>
+            </securityTitle>
+            <transactionCoding>
+                <transactionFormType></transactionFormType>
+            </transactionCoding>
+            <postTransactionAmounts>
+                <sharesOwnedFollowingTransaction>
+                    <value>493369.109</value>
+                    <footnoteId id="F1"/>
+                </sharesOwnedFollowingTransaction>
+            </postTransactionAmounts>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </nonDerivativeHolding>
+        <nonDerivativeHolding>
+            <securityTitle>
+                <value>Common shares of beneficial ownership</value>
+            </securityTitle>
+            <transactionCoding>
+                <transactionFormType></transactionFormType>
+            </transactionCoding>
+            <postTransactionAmounts>
+                <sharesOwnedFollowingTransaction>
+                    <value>25497.761</value>
+                    <footnoteId id="F2"/>
+                </sharesOwnedFollowingTransaction>
+            </postTransactionAmounts>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>I</value>
+                </directOrIndirectOwnership>
+                <natureOfOwnership>
+                    <value>XMS Holdings, LLC</value>
+                </natureOfOwnership>
+            </ownershipNature>
+        </nonDerivativeHolding>
+        <nonDerivativeHolding>
+            <securityTitle>
+                <value>Common shares of beneficial ownership</value>
+            </securityTitle>
+            <transactionCoding>
+                <transactionFormType></transactionFormType>
+            </transactionCoding>
+            <postTransactionAmounts>
+                <sharesOwnedFollowingTransaction>
+                    <value>10250</value>
+                </sharesOwnedFollowingTransaction>
+            </postTransactionAmounts>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>I</value>
+                </directOrIndirectOwnership>
+                <natureOfOwnership>
+                    <value>XA Investments LLC</value>
+                </natureOfOwnership>
+            </ownershipNature>
+        </nonDerivativeHolding>
+        <nonDerivativeTransaction>
+            <securityTitle>
+                <value>Common shares of beneficial ownership</value>
+            </securityTitle>
+            <transactionDate>
+                <value>2024-07-10</value>
+            </transactionDate>
+            <transactionCoding>
+                <transactionFormType>5</transactionFormType>
+                <transactionCode>J</transactionCode>
+                <equitySwapInvolved>0</equitySwapInvolved>
+            </transactionCoding>
+            <transactionTimeliness>
+                <value></value>
+            </transactionTimeliness>
+            <transactionAmounts>
+                <transactionShares>
+                    <value>2390</value>
+                    <footnoteId id="F3"/>
+                </transactionShares>
+                <transactionPricePerShare>
+                    <value>0</value>
+                </transactionPricePerShare>
+                <transactionAcquiredDisposedCode>
+                    <value>D</value>
+                </transactionAcquiredDisposedCode>
+            </transactionAmounts>
+            <postTransactionAmounts>
+                <sharesOwnedFollowingTransaction>
+                    <value>25497.761</value>
+                </sharesOwnedFollowingTransaction>
+            </postTransactionAmounts>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>I</value>
+                </directOrIndirectOwnership>
+                <natureOfOwnership>
+                    <value>XMS Holdings LLC</value>
+                </natureOfOwnership>
+            </ownershipNature>
+        </nonDerivativeTransaction>
+        <nonDerivativeTransaction>
+            <securityTitle>
+                <value>Common shares of beneficial ownership</value>
+            </securityTitle>
+            <transactionDate>
+                <value>2024-07-17</value>
+            </transactionDate>
+            <transactionCoding>
+                <transactionFormType>5</transactionFormType>
+                <transactionCode>J</transactionCode>
+                <equitySwapInvolved>0</equitySwapInvolved>
+            </transactionCoding>
+            <transactionTimeliness>
+                <value></value>
+            </transactionTimeliness>
+            <transactionAmounts>
+                <transactionShares>
+                    <value>831</value>
+                    <footnoteId id="F4"/>
+                </transactionShares>
+                <transactionPricePerShare>
+                    <value>0</value>
+                </transactionPricePerShare>
+                <transactionAcquiredDisposedCode>
+                    <value>D</value>
+                </transactionAcquiredDisposedCode>
+            </transactionAmounts>
+            <postTransactionAmounts>
+                <sharesOwnedFollowingTransaction>
+                    <value>25497.761</value>
+                </sharesOwnedFollowingTransaction>
+            </postTransactionAmounts>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>I</value>
+                </directOrIndirectOwnership>
+                <natureOfOwnership>
+                    <value>XMS Holdings LLC</value>
+                </natureOfOwnership>
+            </ownershipNature>
+        </nonDerivativeTransaction>
+    </nonDerivativeTable>
+
+    <footnotes>
+        <footnote id="F1">Includes 8723.109 shares acquired through the XFLT Dividend Reinvestment Plan</footnote>
+        <footnote id="F2">Includes 1318.03 shares acquired through the XFLT Dividend Reinvestment Plan</footnote>
+        <footnote id="F3">Shares disposed on 07/10/2024 were transferred from XMS Holdings, LLC pursuant to compensatory shares transferred to employee upon separation from the firm</footnote>
+        <footnote id="F4">Shares disposed on 07/17/2024 were transferred from XMS Holdings, LLC pursuant to compensatory shares transferred to employee upon separation from the firm</footnote>
+    </footnotes>
+
+    <ownerSignature>
+        <signatureName>Theodore Brombach</signatureName>
+        <signatureDate>2024-11-15</signatureDate>
+    </ownerSignature>
+</ownershipDocument>
+</XML>
+</TEXT>
+</DOCUMENT>
+<DOCUMENT>
+<TYPE>EX-24
+<SEQUENCE>2
+<FILENAME>brombachpoa.txt
+<TEXT>
+POWER OF ATTORNEY
+Know all by these presents, that the undersigned hereby constitutes and
+appoints each of Benjamin McCulloch, Randi Roessler, Dylan Tillman, Cameron
+Jordan, Jay Wasserman and Bryant Park or any of them signing singly, and with
+full power of substitution, the undersigned's true and lawful attorney-in-fact
+to:
+
+(1) execute for and on behalf of the undersigned, in the undersigned's capacity
+as a an officer, portfolio manager and/or trustee of each registered investment
+company advised by XA Investments LLC as set forth on Annex A hereto, as
+amended from time to time (each a Trust), any and all statements on Form ID
+(including, but not limited to, obtaining the Central Index Key (CIK) and
+the CIK confirmation code from the U.S. Securities and Exchange Commission
+(the SEC)), Forms 3, 4, and 5, and any successor forms adopted by the SEC,
+in accordance with Section 16(a) of the Securities Exchange Act of 1934 and
+the rules thereunder;
+
+(2) do and perform any and all acts for and on behalf of the undersigned
+which may be necessary or desirable to complete and execute any such Form 3,
+4, or 5, and any successor forms adopted by the SEC, complete and execute any
+amendment or amendments thereto, and timely file such form with the SEC and
+any stock exchange or similar authority; and
+
+(3) take any other action of any type whatsoever in connection with the
+foregoing which, in the opinion of such attorney-in-fact, may be of benefit to,
+in the best interest of, or legally required by, the undersigned, it being
+understood that the documents executed by such attorney-in-fact on behalf of
+the undersigned pursuant to this Power of Attorney shall be in such form and
+shall contain such terms and conditions as such attorney-in-fact may approve
+in such attorney-in-facts discretion.
+
+The undersigned hereby grants to each such attorney-in-fact full power and
+authority to do and perform any and every act and thing whatsoever requisite,
+necessary, or proper to be done in the exercise of any of the rights and
+powers herein granted, as fully to all intents and purposes as the
+undersigned might or could do if personally present, with full power of
+substitution or revocation, hereby ratifying and confirming all that such
+attorney-in-fact, or such attorney-in-facts substitute or substitutes, shall
+lawfully do or cause to be done by virtue of this power of attorney and the
+rights and powers herein granted. The undersigned acknowledges that the
+foregoing attorneys-in-fact, in serving in such capacity at the request of
+the undersigned, are not assuming, nor is the Trust assuming any of the
+undersigneds responsibilities to comply with Section 16 of the Securities
+Exchange Act of 1934.
+
+This Power of Attorney supersedes any previous version of the same and shall
+remain in full force and effect until the undersigned is no longer required
+to file Forms 3, 4, and 5, and any successor forms adopted by the SEC, with
+respect to the undersigneds holdings of and transactions in securities issued
+by a Trust, unless earlier revoked by the undersigned in a signed writing
+delivered to the foregoing attorneys-in-fact.
+
+IN WITNESS WHEREOF, the undersigned has caused this Power of Attorney to be
+used this Power of Attorney executed as of this 5th day of February, 2024.
+By: Name: Theodore J. Brombach
+
+Annex A
+XAI Octagon Floating Rate & Alternative Income Trust
+Octagon XAI CLO Income Fund
+Last updated: February 5, 2024
+
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

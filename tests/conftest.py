@@ -16,12 +16,12 @@ from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from tests.support import VALID_UA
+
 TEST_DB_URL = os.environ.get(
     "CARNEY_TEST_DATABASE_URL",
     "postgresql+psycopg://carney:carney@localhost:5433/carney_test",
 )
-FIXTURES = Path(__file__).parent / "fixtures"
-VALID_UA = "carney-tests tests@carney.invalid"
 
 
 def pytest_configure(config: pytest.Config) -> None:

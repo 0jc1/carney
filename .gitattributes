@@ -1,0 +1,2 @@
+# Keep SEC fixture files byte-for-byte (no line-ending conversion).
+tests/fixtures/** -text

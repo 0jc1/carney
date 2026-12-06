@@ -56,12 +56,17 @@ ignore = [
     "S608",   # SQL built from trusted identifiers only
 ]
 
+[tool.ruff.lint.isort]
+known-first-party = ["carney", "tests"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S104", "S105", "S106", "S311", "PT011"]
 "src/carney/db/migrations/versions/*" = ["W291", "E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# "." makes the shared helpers importable as ``tests.support``.
+pythonpath = ["."]
 addopts = "-ra --strict-markers --import-mode=importlib"
 markers = [
     "db: needs the PostgreSQL test database (CARNEY_TEST_DATABASE_URL)",
