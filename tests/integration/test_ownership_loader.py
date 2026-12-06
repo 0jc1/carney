@@ -76,6 +76,7 @@ def test_loads_xml_filings(db: Session) -> None:
     assert sale.issuer_id == issuer.id
     assert sale.public_date == date(2024, 11, 15)
     assert sale.footnote_ids == ["F1", "F2"]
+    assert sale.flags == []
 
 
 def test_reloading_changes_nothing(db: Session) -> None:
@@ -137,6 +138,17 @@ def test_several_owners_share_one_set_of_transactions(db: Session) -> None:
     assert count(db, InsiderTxn, InsiderTxn.filing_id == f.id) == len(parsed.rows) == 4
     total = db.scalar(select(func.sum(InsiderTxn.value)).where(InsiderTxn.filing_id == f.id))
     assert total == sum(r.value for r in parsed.rows if r.value is not None)
+
+
+def test_flagged_prices_are_stored_without_value(db: Session) -> None:
+    f = make_filing("0000000000-24-000001", shares="23540000", price="23540000")
+    load_filings(db, [f])
+    txn = db.execute(select(InsiderTxn)).scalar_one()
+    assert (txn.flags, txn.value, txn.price) == (
+        ["price_equals_shares"],
+        None,
+        Decimal(23540000),
+    )
 
 
 def test_duplicate_owner_entries_are_merged(db: Session) -> None:

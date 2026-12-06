@@ -1,5 +1,5 @@
-"""Derived fields for insider transactions: normalized trade type (F4-4), dollar value and
-Rule 10b5-1 plan flags (F4-3)."""
+"""Derived fields for insider transactions: normalized trade type (F4-4), dollar value, Rule
+10b5-1 plan flags (F4-3) and price sanity flags (NF-R3)."""
 
 from __future__ import annotations
 
@@ -48,6 +48,18 @@ _PLAN_RE = re.compile(rf"10\s*b\s*{_DASH}\s*5\s*{_DASH}\s*1(?!\d)", re.IGNORECAS
 _NEGATED_PLAN_RE = re.compile(rf"\bnot\b[^.;]{{0,80}}10\s*b\s*{_DASH}\s*5", re.IGNORECASE)
 
 
+#: Above any price a US-listed share has traded at (Berkshire Hathaway A peaked under $800k).
+MAX_PLAUSIBLE_PRICE = Decimal(1_000_000)
+#: Above any single insider transaction on record.
+MAX_PLAUSIBLE_VALUE = Decimal(50_000_000_000)
+#: A price equal to the share count is a typing error once numbers get this large.
+_SAME_NUMBER_FROM = Decimal(1000)
+
+#: Data quality flags. A row with a price flag has no ``value``: its price can't be trusted.
+FLAG_PRICE_IMPLAUSIBLE = "price_implausible"
+FLAG_PRICE_EQUALS_SHARES = "price_equals_shares"
+FLAG_VALUE_IMPLAUSIBLE = "value_implausible"
+
 #: Direction each open-market type must have (A = acquired, D = disposed).
 _DIRECTION = {OPEN_MARKET_BUY: "A", OPEN_MARKET_SELL: "D"}
 
@@ -74,8 +86,25 @@ def mentions_plan(text: str | None) -> bool:
     return not _NEGATED_PLAN_RE.search(text)
 
 
+def price_flags(shares: Decimal | None, price: Decimal | None) -> list[str]:
+    """Flags for a reported price that cannot be right, judged without market data.
+
+    Filers sometimes type the share count, or the total dollar amount, into the price field.
+    """
+    if shares is None or price is None or price <= 0:
+        return []
+    if price == shares and price >= _SAME_NUMBER_FROM:
+        return [FLAG_PRICE_EQUALS_SHARES]
+    if price > MAX_PLAUSIBLE_PRICE:
+        return [FLAG_PRICE_IMPLAUSIBLE]
+    if shares * price > MAX_PLAUSIBLE_VALUE:
+        return [FLAG_VALUE_IMPLAUSIBLE]
+    return []
+
+
 def classify(filing: OwnershipFiling) -> OwnershipFiling:
-    """Fill ``trade_type``, ``value``, ``is_10b5_1`` and ``plan_basis`` on every row, in place.
+    """Fill ``trade_type``, ``value``, ``flags``, ``is_10b5_1`` and ``plan_basis`` on every row,
+    in place.
 
     Plan flags come from footnotes referenced by a row when any say so; otherwise, if the
     filing-level 10b5-1 checkbox (2023+) is ticked, or the remarks mention a plan, every
@@ -88,12 +117,15 @@ def classify(filing: OwnershipFiling) -> OwnershipFiling:
         if row.is_holding:
             row.trade_type = None
             row.value = None
+            row.flags = []
             continue
         row.trade_type = trade_type_for(
             row.txn_code, row.acquired_disposed, derivative=row.is_derivative
         )
+        row.flags = [] if row.is_derivative else price_flags(row.shares, row.price)
         if (
             not row.is_derivative
+            and not row.flags
             and row.shares is not None
             and row.price is not None
             and row.price > 0

@@ -124,3 +124,32 @@ def test_classify_is_idempotent() -> None:
     before = [(r.trade_type, r.value, r.is_10b5_1, r.plan_basis) for r in f.rows]
     c.classify(f)
     assert [(r.trade_type, r.value, r.is_10b5_1, r.plan_basis) for r in f.rows] == before
+
+
+@pytest.mark.parametrize(
+    ("shares", "price", "flags"),
+    [
+        ("100", "10", []),
+        ("25", "25", []),  # equal by coincidence: small numbers
+        ("23540000", "23540000", ["price_equals_shares"]),
+        ("5000000", "4873150", ["price_implausible"]),  # a dollar total in the price field
+        ("1800000", "913265", ["value_implausible"]),
+        ("121956256", "31.47", []),  # a real $3.8B sale
+        ("10", "750000", []),  # Berkshire Hathaway class A
+    ],
+)
+def test_price_flags(shares: str, price: str, flags: list[str]) -> None:
+    f = make_filing("0000000000-24-000001", codes=("S",), shares=shares, price=price)
+    [row] = f.rows
+    assert row.flags == flags
+    assert (row.value is None) == bool(flags)
+
+
+def test_derivative_and_holding_rows_are_not_price_checked() -> None:
+    f = make_filing("0000000000-24-000001", codes=("M",), shares="5000000", price="5000000")
+    f.rows[0].is_derivative = True
+    f.rows.append(
+        OwnershipRow(seq=1, is_derivative=False, is_holding=True, shares_owned_after=Decimal(1))
+    )
+    c.classify(f)
+    assert [r.flags for r in f.rows] == [[], []]

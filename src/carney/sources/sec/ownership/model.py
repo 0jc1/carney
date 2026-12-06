@@ -55,6 +55,8 @@ class OwnershipRow:
     # Derived by ``classify``:
     trade_type: str | None = None
     value: Decimal | None = None
+    #: Data quality problems found in the reported numbers (see ``classify.price_flags``).
+    flags: list[str] = field(default_factory=list)
     is_10b5_1: bool = False
     plan_basis: str | None = None
 

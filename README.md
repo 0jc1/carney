@@ -55,6 +55,20 @@ Services: `db` (PostgreSQL 16), `app` (API and web UI) and `worker` (scheduled i
 Both `app` and `worker` apply database migrations on start. The worker refuses to start until
 `sec.user_agent` contains a real contact email.
 
+On first start the worker loads the last 30 days of insider filings (Forms 3, 4 and 5), newest first. At the
+default 6 requests a second this takes about an hour. After that it checks EDGAR's latest filings every hour on
+business days and catches up from the daily indexes every night.
+
+For history back to `general.start_date` (2020-01-01 by default), run the backfill once:
+
+```sh
+docker compose exec worker carney ingest backfill
+```
+
+The backfill loads the SEC's quarterly data sets (about 30 downloads, under an hour), then fetches filings one
+by one for the months after the latest data set. You can stop it and run it again: it picks up where it left
+off.
+
 ## Configuration
 
 One TOML file plus environment variables; see [carney.example.toml](carney.example.toml). Every key can be
@@ -64,16 +78,25 @@ overridden as `CARNEY_<SECTION>__<KEY>` (for example `CARNEY_SEC__RATE_LIMIT=4`)
 ## Command line
 
 ```text
-carney serve            run the API and web UI
-carney worker           run scheduled ingestion and background jobs
-carney db upgrade       create the schema or apply pending migrations
-carney db status        show applied vs. expected migrations
-carney config check     validate configuration
+carney serve                 run the API and web UI
+carney worker                run scheduled ingestion and background jobs
+carney ingest backfill       Forms 3/4/5 history (--since, --until, --force)
+carney ingest bootstrap      the last 30 days of Forms 3/4/5 (run automatically on first start)
+carney ingest latest         new filings from EDGAR's latest-filings feed (the hourly job)
+carney ingest catch-up       the daily indexes since the last pass, retrying failures (the nightly job)
+carney ingest reparse        parse archived filings again: failed ones, --outdated, or --accession
+carney db upgrade            create the schema or apply pending migrations
+carney db status             show applied vs. expected migrations
+carney config check          validate configuration
 carney auth hash-password
-carney openapi          print the API schema
+carney openapi               print the API schema
 ```
 
-In Docker: `docker compose exec app carney <command>`.
+`ingest` commands run in the terminal and print a summary; add `--queue` to hand the job to the worker
+instead. In Docker: `docker compose exec worker carney <command>`.
+
+Everything fetched from the SEC is kept, compressed, under `<data_dir>/raw`, so filings can be parsed again
+without downloading them.
 
 ## Development
 
@@ -106,6 +129,10 @@ src/carney/
   api/             FastAPI app: JSON API under /api, serves the built UI
   db/              SQLAlchemy models, engine, Alembic migrations
   jobs/            procrastinate job queue: tasks and schedules
+  ingest/          run records, resume cursors, failure records
+  net/             SEC HTTP client and the shared rate limiter
+  sources/sec/     EDGAR formats, the per-filing work queue, Forms 3/4/5 (ownership/)
+  archive.py       write-once archive of fetched documents
 web/               SvelteKit UI (static build, TypeScript, Tailwind, shadcn-svelte)
 tests/             unit/ (no database) and integration/ (PostgreSQL)
 docs/SRS.md        requirements

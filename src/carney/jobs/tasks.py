@@ -4,10 +4,26 @@ from __future__ import annotations
 
 from procrastinate import JobContext
 
+from carney.jobs import sec  # noqa: F401 (registers the SEC tasks)
 from carney.jobs.app import QUEUE_MAINTENANCE, app, scheduled
 
 #: Finished job records are pruned after this long; ``ingest_run`` keeps the durable history.
 JOB_RETENTION_HOURS = 24 * 30
+
+
+@scheduled(lambda settings: "*/10 * * * *", "retry-stalled-jobs")
+@app.task(
+    name="carney.retry_stalled_jobs",
+    queue=QUEUE_MAINTENANCE,
+    pass_context=True,
+    queueing_lock="carney.retry_stalled_jobs",
+)
+async def retry_stalled_jobs(context: JobContext, timestamp: int) -> None:
+    """Requeue jobs left running by a worker that died (no heartbeat); they resume from their
+    last committed point."""
+    manager = context.app.job_manager
+    for job in await manager.get_stalled_jobs():
+        await manager.retry_job(job)
 
 
 @scheduled(lambda settings: "15 4 * * *", "prune-jobs")

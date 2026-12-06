@@ -47,7 +47,7 @@ class InsiderTxn(Base):
     price: Mapped[Decimal | None]
     #: A (acquired) | D (disposed)
     acquired_disposed: Mapped[str | None] = mapped_column(String(1))
-    #: shares * price for non-derivative transactions with a positive price.
+    #: shares * price for non-derivative transactions with a positive, plausible price.
     value: Mapped[Decimal | None]
     shares_owned_after: Mapped[Decimal | None]
     value_owned_after: Mapped[Decimal | None]
@@ -67,3 +67,7 @@ class InsiderTxn(Base):
     #: Made under a Rule 10b5-1 plan (F4-3), and how we know: footnote | checkbox | remarks.
     is_10b5_1: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     plan_basis: Mapped[str | None] = mapped_column(String(16))
+    #: Data quality flags (NF-R3), e.g. price_implausible; flagged prices give no ``value``.
+    flags: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), server_default=text("'{}'::varchar[]")
+    )

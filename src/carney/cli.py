@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -18,9 +20,18 @@ app = typer.Typer(no_args_is_help=True, help="carney: US trading disclosures, se
 db_app = typer.Typer(no_args_is_help=True, help="Database schema commands.")
 auth_app = typer.Typer(no_args_is_help=True, help="Sign-in settings.")
 config_app = typer.Typer(no_args_is_help=True, help="Configuration commands.")
+ingest_app = typer.Typer(
+    no_args_is_help=True,
+    help="Load disclosures. Commands run here and now, or with --queue on the worker.",
+)
 app.add_typer(db_app, name="db")
 app.add_typer(auth_app, name="auth")
 app.add_typer(config_app, name="config")
+app.add_typer(ingest_app, name="ingest")
+
+QueueOption = Annotated[
+    bool, typer.Option("--queue", help="Hand the job to the worker instead of running it here")
+]
 
 
 def _settings() -> Settings:
@@ -128,14 +139,155 @@ def worker(
     migrate: Annotated[bool, typer.Option(help="Apply pending migrations first")] = True,
 ) -> None:
     """Run the background worker: scheduled ingestion, backtests and other jobs."""
+    from carney.db.engine import get_engine
+    from carney.ingest.runs import fail_stale_runs
     from carney.jobs.app import configure
+    from carney.jobs.sec import on_worker_start
 
     settings = _settings()
     settings.sec.require_user_agent()  # ING-4: refuse to start without a contact email
     if migrate:
         _migrate(settings)
     job_app = configure(settings)
+    fail_stale_runs(get_engine())
+    on_worker_start(get_engine())
     job_app.run_worker(queues=queue or None, concurrency=concurrency, name="carney-worker")
+
+
+def _ingest(kind: str, params: dict, body: Callable[..., None]) -> None:
+    """Run an SEC Form 3/4/5 pipeline in this process, recorded as an ingest run."""
+    from carney.db.engine import get_engine
+    from carney.ingest.runs import RunCancelled, start_run
+    from carney.sources.sec.context import open_sec
+    from carney.sources.sec.ownership import ingest as insider
+
+    settings = _settings()
+    settings.sec.require_user_agent()
+    engine = get_engine()
+    try:
+        with (
+            open_sec(settings, engine) as ctx,
+            start_run(
+                engine, source=insider.SOURCE, kind=kind, triggered_by="cli", params=params
+            ) as run,
+        ):
+            body(ctx, run)
+    except (KeyboardInterrupt, RunCancelled):
+        typer.secho("stopped; run the command again to resume", fg=typer.colors.YELLOW, err=True)
+        raise typer.Exit(130) from None
+    typer.echo(json.dumps(run.stats, indent=2, sort_keys=True, default=str))
+
+
+def _enqueue(task_name: str, **kwargs: object) -> None:
+    from procrastinate.exceptions import AlreadyEnqueued
+
+    from carney.jobs.app import configure
+
+    job_app = configure(_settings())
+    try:
+        with job_app.open():
+            job_id = job_app.tasks[task_name].defer(triggered_by="cli", **kwargs)
+    except AlreadyEnqueued:
+        typer.echo("already queued")
+        return
+    typer.echo(f"queued job {job_id}")
+
+
+@ingest_app.command("backfill")
+def ingest_backfill(
+    since: Annotated[
+        datetime | None, typer.Option(formats=["%Y-%m-%d"], help="First day (default: start_date)")
+    ] = None,
+    until: Annotated[
+        datetime | None, typer.Option(formats=["%Y-%m-%d"], help="Last day (default: today)")
+    ] = None,
+    force: Annotated[
+        bool, typer.Option(help="Reload data sets already loaded, replacing their rows")
+    ] = False,
+    queue: QueueOption = False,
+) -> None:
+    """Load Forms 3/4/5 history: quarterly data sets, then filings after the latest one."""
+    start = since.date() if since else None
+    end = until.date() if until else None
+    if queue:
+        _enqueue(
+            "carney.sec.insider_backfill",
+            since=start.isoformat() if start else None,
+            until=end.isoformat() if end else None,
+            force=force,
+        )
+        return
+    from carney.sources.sec.ownership import ingest as insider
+
+    _ingest(
+        "backfill",
+        {"since": str(start), "until": str(end), "force": force},
+        lambda ctx, run: insider.backfill(ctx, run, start=start, end=end, force=force),
+    )
+
+
+@ingest_app.command("bootstrap")
+def ingest_bootstrap(
+    days: Annotated[int, typer.Option(help="Days back from today")] = 30,
+    queue: QueueOption = False,
+) -> None:
+    """Load the last N days of Forms 3/4/5, newest first (done automatically on first start)."""
+    if queue:
+        _enqueue("carney.sec.insider_bootstrap")
+        return
+    from carney.sources.sec.ownership import ingest as insider
+
+    _ingest("bootstrap", {"days": days}, lambda ctx, run: insider.bootstrap(ctx, run, days=days))
+
+
+@ingest_app.command("latest")
+def ingest_latest(queue: QueueOption = False) -> None:
+    """Load new Forms 3/4/5 from EDGAR's latest-filings feed (the hourly job)."""
+    if queue:
+        _enqueue("carney.sec.insider_hourly")
+        return
+    from carney.sources.sec.ownership import ingest as insider
+
+    _ingest("hourly", {}, insider.hourly)
+
+
+@ingest_app.command("catch-up")
+def ingest_catch_up(queue: QueueOption = False) -> None:
+    """Read the daily indexes since the last pass and retry failed fetches (the nightly job)."""
+    if queue:
+        _enqueue("carney.sec.insider_nightly")
+        return
+    from carney.sources.sec.ownership import ingest as insider
+
+    _ingest("nightly", {}, insider.nightly)
+
+
+@ingest_app.command("reparse")
+def ingest_reparse(
+    accession: Annotated[
+        list[str] | None, typer.Option(help="Re-parse this filing (repeatable)")
+    ] = None,
+    failed: Annotated[bool, typer.Option(help="Re-parse documents that failed")] = True,
+    outdated: Annotated[
+        bool, typer.Option(help="Re-parse filings parsed by an older parser version")
+    ] = False,
+    queue: QueueOption = False,
+) -> None:
+    """Parse archived Forms 3/4/5 again, without downloading them (ING-7)."""
+    if queue:
+        _enqueue(
+            "carney.sec.insider_reparse", accessions=accession, failed=failed, outdated=outdated
+        )
+        return
+    from carney.sources.sec.ownership import ingest as insider
+
+    _ingest(
+        "reparse",
+        {"accessions": accession, "failed": failed, "outdated": outdated},
+        lambda ctx, run: insider.reparse(
+            ctx, run, accessions=accession, failed=failed, outdated=outdated
+        ),
+    )
 
 
 @app.command()

@@ -102,3 +102,28 @@ def write_dataset_zip(
         for name, (columns, rows) in tables.items():
             zf.writestr(name, write_tsv(rows, columns))
     return path
+
+
+def _records(data: bytes) -> list[bytes]:
+    """Split TSV bytes into records, keeping newlines inside quoted fields."""
+    out: list[bytes] = []
+    current = b""
+    for line in data.splitlines(keepends=True):
+        current += line
+        if current.count(b'"') % 2 == 0:
+            out.append(current)
+            current = b""
+    if current:
+        out.append(current)
+    return out
+
+
+def dataset_without(accessions: set[str]) -> bytes:
+    """The fixture data set zip minus some filings."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(DATASET_SUBSET) as src, zipfile.ZipFile(out, "w") as dst:
+        for name in src.namelist():
+            header, *rows = _records(src.read(name))
+            kept = [r for r in rows if r.split(b"\t", 1)[0].decode() not in accessions]
+            dst.writestr(name, b"".join([header, *kept]))
+    return out.getvalue()

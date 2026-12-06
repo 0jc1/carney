@@ -71,7 +71,8 @@ def _upsert_issuers(session: Session, filings: Sequence[OwnershipFiling]) -> dic
             }
     if not latest:
         return {}
-    stmt = insert(Issuer).values(list(latest.values()))
+    # Sorted, so concurrent loads lock rows in the same order (no deadlocks).
+    stmt = insert(Issuer).values([latest[cik] for cik in sorted(latest)])
     newer = stmt.excluded.name_as_of >= Issuer.name_as_of
     stmt = stmt.on_conflict_do_update(
         index_elements=[Issuer.cik],
@@ -102,7 +103,7 @@ def _upsert_filers(session: Session, filings: Sequence[OwnershipFiling]) -> dict
                 }
     if not latest:
         return {}
-    stmt = insert(Filer).values(list(latest.values()))
+    stmt = insert(Filer).values([latest[cik] for cik in sorted(latest)])
     newer = stmt.excluded.name_as_of >= Filer.name_as_of
     stmt = stmt.on_conflict_do_update(
         index_elements=[Filer.cik],
@@ -181,6 +182,7 @@ def _row_values(f: OwnershipFiling, filing_id: int, issuer_id: int) -> list[dict
                 "trade_type": r.trade_type,
                 "is_10b5_1": r.is_10b5_1,
                 "plan_basis": r.plan_basis,
+                "flags": r.flags,
             }
         )
     return rows
@@ -191,8 +193,13 @@ def load_filings(
     filings: Iterable[OwnershipFiling],
     *,
     raw_document_ids: dict[str, int] | None = None,
+    replace: bool = False,
 ) -> LoadResult:
-    """Insert (or upgrade) a batch of filings with their owners and rows. Does not commit."""
+    """Insert (or upgrade) a batch of filings with their owners and rows. Does not commit.
+
+    With ``replace``, filings already loaded from an equally good source are replaced too (used
+    to re-derive rows after a parser upgrade); a data set row still never replaces XML.
+    """
     raw_document_ids = raw_document_ids or {}
     batch: dict[str, OwnershipFiling] = {}
     for f in filings:
@@ -217,7 +224,9 @@ def load_filings(
             continue
         existing_id, existing_dataset = existing[acc]
         result.filing_ids[acc] = existing_id
-        if _DATASET_RANK.get(f.dataset, 0) > _DATASET_RANK.get(existing_dataset, 0):
+        new_rank = _DATASET_RANK.get(f.dataset, 0)
+        old_rank = _DATASET_RANK.get(existing_dataset, 0)
+        if new_rank > old_rank or (replace and new_rank == old_rank):
             to_replace.append((existing_id, f))
         else:
             result.skipped += 1
@@ -304,7 +313,7 @@ def _record_tickers(session: Session, tickers: dict[tuple[int, str], tuple[date,
                 "first_seen": first,
                 "last_seen": last,
             }
-            for (issuer_id, ticker), (first, last) in tickers.items()
+            for (issuer_id, ticker), (first, last) in sorted(tickers.items())
         ]
     )
     stmt = stmt.on_conflict_do_update(
