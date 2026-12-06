@@ -1,0 +1,78 @@
+# carney: `cp carney.example.toml carney.toml`, set sec.user_agent, then `docker compose up -d`.
+# The UI is published on 127.0.0.1 only (NF-S1). To expose it on your network, set
+# CARNEY_BIND_ADDRESS=0.0.0.0 in .env AND server.password_hash in carney.toml.
+name: carney
+
+x-carney: &carney
+  build: .
+  image: carney:local
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    CARNEY_CONFIG: /etc/carney/carney.toml
+    CARNEY_DATABASE__URL: postgresql+psycopg://carney:${CARNEY_DB_PASSWORD:-carney}@db:5432/carney
+    CARNEY_GENERAL__DATA_DIR: /data
+    CARNEY_SERVER__HOST: 0.0.0.0
+    CARNEY_SERVER__PUBLISHED_ADDRESS: ${CARNEY_BIND_ADDRESS:-127.0.0.1}
+  volumes:
+    - type: bind
+      source: ./carney.toml
+      target: /etc/carney/carney.toml
+      read_only: true
+      bind:
+        create_host_path: false
+    - carney-data:/data
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: carney
+      POSTGRES_PASSWORD: ${CARNEY_DB_PASSWORD:-carney}
+      POSTGRES_DB: carney
+    # Sized for the minimum hardware in SRS §2.3 (8 GB RAM); bulk loads benefit from larger WAL.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - effective_cache_size=4GB
+      - -c
+      - work_mem=64MB
+      - -c
+      - maintenance_work_mem=512MB
+      - -c
+      - max_wal_size=4GB
+    shm_size: 256mb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carney -d carney"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    <<: *carney
+    command: ["carney", "serve"]
+    ports:
+      - "${CARNEY_BIND_ADDRESS:-127.0.0.1}:${CARNEY_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+
+  worker:
+    <<: *carney
+    command: ["carney", "worker"]
+
+volumes:
+  pgdata:
+  carney-data:

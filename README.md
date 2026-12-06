@@ -3,7 +3,8 @@
 Self-hosted web app to collect, explore and backtest US public trading disclosures from corporate insiders,
 institutional managers (13F), 5%+ holders and members of Congress.
 
-> **Status:** design stage. Requirements are in [docs/SRS.md](docs/SRS.md). No code yet.
+> **Status:** under construction (delivery phase 1). Requirements are in [docs/SRS.md](docs/SRS.md);
+> what works so far is tracked in [STORIES.md](STORIES.md).
 
 ## What it does
 
@@ -36,11 +37,88 @@ Things to know about the data:
 - Congress amounts are disclosed as ranges, and some PTRs are scanned handwritten forms.
 - Free price data lacks most delisted tickers, so each backtest reports its survivorship bias.
 
-## Proposed stack
+## Quick start (Docker)
 
-Python 3.12 (FastAPI, Polars, Procrastinate), PostgreSQL 16, SvelteKit, Docker Compose.
-See [SRS §2.7](docs/SRS.md#27-proposed-technology-changeable).
+You need Docker with Compose, 4 CPU cores, 8 GB RAM and about 100 GB of free disk for a full backfill.
+
+```sh
+cp carney.example.toml carney.toml
+# edit carney.toml: set sec.user_agent to your name and email (the SEC requires it)
+docker compose up -d
+```
+
+Open <http://127.0.0.1:8000>. The UI is only published on localhost. To reach it from other machines, set a
+password hash (`docker compose run --rm app carney auth hash-password`, then `server.password_hash` in
+`carney.toml`) and `CARNEY_BIND_ADDRESS=0.0.0.0` in `.env`.
+
+Services: `db` (PostgreSQL 16), `app` (API and web UI) and `worker` (scheduled ingestion and background jobs).
+Both `app` and `worker` apply database migrations on start. The worker refuses to start until
+`sec.user_agent` contains a real contact email.
+
+## Configuration
+
+One TOML file plus environment variables; see [carney.example.toml](carney.example.toml). Every key can be
+overridden as `CARNEY_<SECTION>__<KEY>` (for example `CARNEY_SEC__RATE_LIMIT=4`), and secrets can go in `.env`
+([.env.example](.env.example)). `carney config check` validates the result without printing secrets.
+
+## Command line
+
+```text
+carney serve            run the API and web UI
+carney worker           run scheduled ingestion and background jobs
+carney db upgrade       create the schema or apply pending migrations
+carney db status        show applied vs. expected migrations
+carney config check     validate configuration
+carney auth hash-password
+carney openapi          print the API schema
+```
+
+In Docker: `docker compose exec app carney <command>`.
+
+## Development
+
+Prerequisites: [uv](https://docs.astral.sh/uv/), Node 24+, Docker.
+
+```sh
+make install     # Python (uv) and web (npm) dependencies
+make dev-db      # PostgreSQL on localhost:5433
+make migrate
+make api         # API on :8000, auto-reload
+make worker      # background worker
+make web         # UI dev server on :5173, proxies /api to :8000
+make test lint
+```
+
+`make` targets use `CARNEY_DATABASE__URL=postgresql+psycopg://carney:carney@localhost:5433/carney` unless you
+set it. Tests use a separate `carney_test` database on the same server (override with
+`CARNEY_TEST_DATABASE_URL`); tests that need the internet are skipped unless `CARNEY_TEST_NETWORK=1`.
+
+After changing API endpoints or response models, run `make gen-api` to regenerate the UI's TypeScript types.
+After changing ORM models, create a migration with `uv run carney db revision -m "describe the change"` and
+review it.
+
+### Layout
+
+```text
+src/carney/
+  config.py        settings (TOML + environment)
+  cli.py           `carney` command
+  api/             FastAPI app: JSON API under /api, serves the built UI
+  db/              SQLAlchemy models, engine, Alembic migrations
+  jobs/            procrastinate job queue: tasks and schedules
+web/               SvelteKit UI (static build, TypeScript, Tailwind, shadcn-svelte)
+tests/             unit/ (no database) and integration/ (PostgreSQL)
+docs/SRS.md        requirements
+```
+
+### Stack
+
+Python 3.12 (FastAPI, SQLAlchemy 2 with Alembic, Procrastinate, httpx, lxml, Polars), PostgreSQL 16, SvelteKit
+(static build, Svelte 5, Tailwind CSS 4, shadcn-svelte, Lightweight Charts, ECharts), Docker Compose. UI API
+types are generated from the OpenAPI schema with `openapi-typescript`. See
+[SRS §2.7](docs/SRS.md#27-proposed-technology-changeable).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Data comes from US government sources (SEC, House Clerk, Senate) and free price providers; check
+each source's terms before redistributing it.

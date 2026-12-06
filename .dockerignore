@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+data
+tests
+docs
+carney.toml
+.env
+web/node_modules
+web/build
+web/.svelte-kit

@@ -1,0 +1,44 @@
+# carney configuration. Copy to carney.toml and edit. Every key can also be set from the
+# environment as CARNEY_<SECTION>__<KEY>, e.g. CARNEY_SEC__USER_AGENT; the environment wins.
+# Secrets (passwords, API keys) can live in .env instead of this file.
+
+[sec]
+# REQUIRED. The SEC asks every automated client to identify itself with a name and a contact
+# email, and blocks clients that don't. Replace with your own name and address.
+user_agent = "Your Name you@example.com"
+# Requests per second across all carney processes. The SEC allows 10; carney caps it at 9.
+rate_limit = 6
+
+[general]
+# Earliest date to backfill.
+start_date = 2020-01-01
+# Where raw downloaded documents are archived. In Docker this is the /data volume.
+data_dir = "./data"
+log_level = "INFO"
+
+[schedules]
+# Cron expressions, interpreted in this timezone.
+timezone = "America/New_York"
+sec_hourly = "5 * * * 1-5"      # new SEC filings, hourly on business days
+sec_nightly = "30 6 * * *"      # catch-up from the completed EDGAR daily index
+congress_daily = "0 7 * * *"
+prices_nightly = "30 18 * * 1-5" # after the US close
+
+[prices]
+# Free providers, tried in order.
+providers = ["stooq", "yahoo"]
+benchmarks = ["SPY", "IWM", "QQQ"]
+# Daily moves larger than this fraction are flagged as suspicious data.
+jump_threshold = 0.5
+# tiingo_api_key = ""            # optional free-tier key; better kept in .env
+
+[openfigi]
+# api_key = ""                   # optional; raises the free CUSIP-mapping rate limit
+
+[server]
+# The UI listens on localhost only. To reach it from other machines (or set
+# CARNEY_BIND_ADDRESS=0.0.0.0 for Docker), you must also set a password hash created
+# with `carney auth hash-password`.
+host = "127.0.0.1"
+port = 8000
+# password_hash = "scrypt$..."

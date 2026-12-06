@@ -1,0 +1,22 @@
+# Your configuration holds your SEC contact email and maybe a password hash: never commit it.
+carney.toml
+.env
+
+# Local data: raw document archive and anything else under data_dir
+/data/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# OS / editors
+.DS_Store
+.idea/
