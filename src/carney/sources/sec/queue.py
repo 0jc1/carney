@@ -65,6 +65,8 @@ class FormHandler:
     #: Exceptions meaning "this document can't be parsed" (retry after a parser upgrade).
     parse_errors: tuple[type[BaseException], ...]
     parser_version: str
+    #: Like ``load``, but replaces rows already loaded from the same document (``reparse``).
+    reload: Callable[[Session, bytes, int], int] | None = None
 
 
 @dataclass(frozen=True)
@@ -368,3 +370,137 @@ def requeue(session: Session, accessions: Collection[str]) -> int:
         )
         .values(status=PENDING, attempts=0)
     ).rowcount
+
+
+# --- parsing again (ING-5, ING-7) ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Reparse:
+    accession: str
+    raw_document_id: int
+
+
+def _reparse_candidates(
+    session: Session,
+    handler: FormHandler,
+    *,
+    accessions: Collection[str] | None,
+    failed: bool,
+    outdated: bool,
+) -> list[_Reparse]:
+    """Archived documents of the handler's forms to parse again. Only the handler's own failures
+    and filings count: other sources share the ``filing`` table."""
+    found: dict[str, int] = {}
+    failures = select(ParseError.document_key, ParseError.raw_document_id).where(
+        ParseError.source == handler.source,
+        ParseError.resolved_at.is_(None),
+        ParseError.stage.in_(["parse", "load"]),
+        ParseError.raw_document_id.is_not(None),
+    )
+    filings = select(Filing.accession, Filing.raw_document_id).where(
+        Filing.source == "sec",
+        Filing.dataset == "edgar",
+        Filing.form_type.in_(sorted(handler.forms)),
+        Filing.raw_document_id.is_not(None),
+    )
+    if failed:
+        found.update(session.execute(failures).all())
+    if outdated:
+        found.update(
+            session.execute(filings.where(Filing.parser_version != handler.parser_version)).all()
+        )
+    if accessions:
+        wanted = list(accessions)
+        found.update(session.execute(filings.where(Filing.accession.in_(wanted))).all())
+        found.update(session.execute(failures.where(ParseError.document_key.in_(wanted))).all())
+    return [_Reparse(acc, doc) for acc, doc in sorted(found.items())]
+
+
+def reparse(
+    ctx: SecContext,
+    run: Run,
+    *,
+    handler: FormHandler,
+    accessions: Collection[str] | None = None,
+    failed: bool = True,
+    outdated: bool = False,
+) -> None:
+    """Parse archived submissions again, without downloading (ING-5, ING-7).
+
+    ``failed``: documents whose parse or load failed. ``outdated``: filings parsed by an older
+    parser version. ``accessions``: specific filings.
+    """
+    reload = handler.reload or handler.load
+    with ctx.sessions() as session:
+        candidates = _reparse_candidates(
+            session, handler, accessions=accessions, failed=failed, outdated=outdated
+        )
+    run.note(candidates=len(candidates))
+    for item in candidates:
+        run.heartbeat()
+        with ctx.sessions() as session:
+            doc = session.get(RawDocument, item.raw_document_id)
+            if doc is None:
+                run.add(missing_documents=1)
+                continue
+            try:
+                content = ctx.archive.read(doc)
+            except FileNotFoundError:
+                run.add(missing_documents=1)
+                continue
+            try:
+                with session.begin_nested():
+                    rows = reload(session, content, doc.id)
+            except handler.parse_errors as exc:
+                stage, error = "parse", exc
+            except Exception as exc:  # recorded per document; the run goes on (ING-7)
+                stage, error = "load", exc
+            else:
+                resolve_failure(session, source=handler.source, document_key=item.accession)
+                entry = session.get(SecIndexEntry, item.accession)
+                if entry is not None:
+                    entry.status = DONE
+                run.add(reparsed=1, rows=rows)
+                session.commit()
+                continue
+            logger.warning("%s %s failed again: %s", item.accession, stage, error)
+            record_failure(
+                session,
+                source=handler.source,
+                document_key=item.accession,
+                stage=stage,
+                error=error,
+                url=doc.url,
+                raw_document_id=doc.id,
+                parser_version=handler.parser_version,
+            )
+            run.add(**{f"{stage}_failed": 1})
+            session.commit()
+
+
+def retry_failures(
+    ctx: SecContext, run: Run, *, handler: FormHandler, error_ids: Sequence[int] | None = None
+) -> None:
+    """Retry the handler's unresolved failures now (ING-7), all of them or the given
+    ``parse_error`` ids (ids of other sources are ignored).
+
+    Failed fetches are fetched again. Failed parses and loads are parsed again from the archived
+    copy, without downloading.
+    """
+    with ctx.sessions() as session:
+        stmt = select(ParseError.document_key, ParseError.stage, ParseError.raw_document_id).where(
+            ParseError.source == handler.source, ParseError.resolved_at.is_(None)
+        )
+        if error_ids is not None:
+            stmt = stmt.where(ParseError.id.in_(list(error_ids)))
+        failures = session.execute(stmt).all()
+        refetch = sorted({key for key, stage, doc in failures if stage == "fetch" or doc is None})
+        from_archive = sorted({key for key, _, doc in failures if doc is not None} - set(refetch))
+        requeued = requeue(session, refetch)
+        session.commit()
+    run.add(requeued=requeued)
+    if refetch:
+        process_pending(ctx, run, handlers=[handler], accessions=refetch)
+    if from_archive:
+        reparse(ctx, run, handler=handler, accessions=from_archive, failed=False)

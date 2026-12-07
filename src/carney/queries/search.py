@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Literal
 
-from sqlalchemy import and_, case, func, or_, select, true
+from sqlalchemy import and_, case, exists, func, or_, select, true
 from sqlalchemy.orm import Session
 
 from carney.db.models import Filer, Filing, FilingOwner, Issuer, IssuerTicker
@@ -117,12 +117,14 @@ def search_filers(session: Session, query: str, *, limit: int = 10) -> list[File
     conditions = [_name_matches(Filer.name, query)]
     if cik:
         conditions.append(Filer.cik == cik)
+    # Only insiders: 13F managers are filers too, and are searched separately.
+    is_insider = exists().where(FilingOwner.filer_id == Filer.id)
     stmt = (
         select(
             Filer, rank.label("rank"), latest.c.filing_id, latest.c.issuer_id, latest.c.public_date
         )
         .outerjoin(latest, true())
-        .where(or_(*conditions))
+        .where(or_(*conditions), is_insider)
         .order_by(rank, func.similarity(Filer.name, query).desc(), Filer.name, Filer.id)
         .limit(limit)
     )

@@ -10,12 +10,13 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import func, select, text
+from sqlalchemy import exists, func, select, text
 from sqlalchemy.orm import Session
 
 from carney.db.models import (
     Filer,
     Filing,
+    FilingOwner,
     IngestRun,
     InsiderTxn,
     Issuer,
@@ -196,8 +197,24 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
             )
         ).one()
         counts["transactions"], counts["holdings"] = txn_counts
-        counts["issuers"] = session.scalar(select(func.count()).select_from(Issuer)) or 0
-        counts["insiders"] = session.scalar(select(func.count()).select_from(Filer)) or 0
+        # Other sources share these tables (13F managers, companies held by funds): count only
+        # those with insider filings.
+        counts["issuers"] = (
+            session.scalar(
+                select(func.count())
+                .select_from(Issuer)
+                .where(exists().where(Filing.issuer_id == Issuer.id))
+            )
+            or 0
+        )
+        counts["insiders"] = (
+            session.scalar(
+                select(func.count())
+                .select_from(Filer)
+                .where(exists().where(FilingOwner.filer_id == Filer.id))
+            )
+            or 0
+        )
         flag = func.unnest(InsiderTxn.flags).table_valued("flag").alias("flag")
         flags = _counted(
             session,

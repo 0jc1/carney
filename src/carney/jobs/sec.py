@@ -26,17 +26,19 @@ from carney.sources.sec.ownership import ingest as insider
 logger = logging.getLogger(__name__)
 
 #: Retry only jobs aborted by a worker shutdown (procrastinate retries no other aborts).
-_RESUME_AFTER_SHUTDOWN = RetryStrategy(max_attempts=20, wait=30, retry_exceptions={JobAborted})
+RESUME_AFTER_SHUTDOWN = RetryStrategy(max_attempts=20, wait=30, retry_exceptions={JobAborted})
 
 
-def _run(
+def run_sec_job(
     context: JobContext,
     *,
+    source: str,
     kind: str,
     triggered_by: str,
     params: dict[str, Any],
     body: Callable[[SecContext, Run], None],
 ) -> None:
+    """Run ``body`` with an SEC context, recorded as an ingest run of ``source``."""
     settings = get_settings()
     engine = get_engine()
     try:
@@ -44,7 +46,7 @@ def _run(
             open_sec(settings, engine) as ctx,
             start_run(
                 engine,
-                source=insider.SOURCE,
+                source=source,
                 kind=kind,
                 triggered_by=triggered_by,
                 params=params,
@@ -57,7 +59,25 @@ def _run(
         raise JobAborted(str(exc)) from exc
 
 
-def _lock(name: str) -> dict[str, str]:
+def _run(
+    context: JobContext,
+    *,
+    kind: str,
+    triggered_by: str,
+    params: dict[str, Any],
+    body: Callable[[SecContext, Run], None],
+) -> None:
+    run_sec_job(
+        context,
+        source=insider.SOURCE,
+        kind=kind,
+        triggered_by=triggered_by,
+        params=params,
+        body=body,
+    )
+
+
+def job_lock(name: str) -> dict[str, str]:
     """One running and one queued job per task at most."""
     return {"lock": name, "queueing_lock": name}
 
@@ -67,7 +87,7 @@ def _lock(name: str) -> dict[str, str]:
     name="carney.sec.insider_hourly",
     queue=QUEUE_INGEST,
     pass_context=True,
-    **_lock("carney.sec.insider_hourly"),
+    **job_lock("carney.sec.insider_hourly"),
 )
 def insider_hourly(
     context: JobContext, timestamp: int | None = None, triggered_by: str = "schedule"
@@ -81,7 +101,7 @@ def insider_hourly(
     name="carney.sec.insider_nightly",
     queue=QUEUE_INGEST,
     pass_context=True,
-    **_lock("carney.sec.insider_nightly"),
+    **job_lock("carney.sec.insider_nightly"),
 )
 def insider_nightly(
     context: JobContext, timestamp: int | None = None, triggered_by: str = "schedule"
@@ -94,8 +114,8 @@ def insider_nightly(
     name="carney.sec.insider_backfill",
     queue=QUEUE_INGEST,
     pass_context=True,
-    retry=_RESUME_AFTER_SHUTDOWN,
-    **_lock("carney.sec.insider_backfill"),
+    retry=RESUME_AFTER_SHUTDOWN,
+    **job_lock("carney.sec.insider_backfill"),
 )
 def insider_backfill(
     context: JobContext,
@@ -120,8 +140,8 @@ def insider_backfill(
     name="carney.sec.insider_bootstrap",
     queue=QUEUE_INGEST,
     pass_context=True,
-    retry=_RESUME_AFTER_SHUTDOWN,
-    **_lock("carney.sec.insider_bootstrap"),
+    retry=RESUME_AFTER_SHUTDOWN,
+    **job_lock("carney.sec.insider_bootstrap"),
 )
 def insider_bootstrap(context: JobContext, triggered_by: str = "startup") -> None:
     """First run: the last 30 days of Forms 3/4/5."""
@@ -132,7 +152,7 @@ def insider_bootstrap(context: JobContext, triggered_by: str = "startup") -> Non
     name="carney.sec.insider_reparse",
     queue=QUEUE_INGEST,
     pass_context=True,
-    **_lock("carney.sec.insider_reparse"),
+    **job_lock("carney.sec.insider_reparse"),
 )
 def insider_reparse(
     context: JobContext,
@@ -157,7 +177,7 @@ def insider_reparse(
     name="carney.sec.insider_retry",
     queue=QUEUE_INGEST,
     pass_context=True,
-    **_lock("carney.sec.insider_retry"),
+    **job_lock("carney.sec.insider_retry"),
 )
 def insider_retry(
     context: JobContext, error_ids: list[int] | None = None, triggered_by: str = "ui"

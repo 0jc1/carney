@@ -192,6 +192,16 @@ def client(engine: Engine, tmp_path_factory: pytest.TempPathFactory) -> Iterator
             for i, status in enumerate(["pending", "pending", "failed"])
         )
         add_prices(session)
+        # A fund manager and a company held by funds, with no insider filings (13F, phase 2).
+        session.add(
+            Filer(
+                cik="0000999001",
+                name="Thomas Capital Management LLC",
+                name_as_of=date(2025, 1, 1),
+                kind="entity",
+            )
+        )
+        session.add(Issuer(cik="0000999002", name="Held Only Corp", name_as_of=date(2025, 1, 1)))
         session.commit()
     settings = Settings(
         _env_file=None,
@@ -430,6 +440,7 @@ def test_search_insiders_by_name_in_any_order(client: TestClient) -> None:
     assert hit["latest_issuer"]["name"] == "Woodward, Inc."
     assert hit["latest_roles"]["officer_title"] == "EVP and COO"
     names = [h["name"] for h in search(client, "thomas")["filers"]]
+    # The fund manager "Thomas Capital Management LLC" files no insider reports.
     assert set(names) == {"Cromwell Thomas G", "Knipper Thomas"}
 
 
@@ -646,10 +657,14 @@ def test_freshness(client: TestClient) -> None:
     assert (prices["source"], prices["label"]) == ("prices", "Daily prices")
 
 
-def test_status(client: TestClient) -> None:
+def test_status(client: TestClient, engine: Engine) -> None:
     [source] = client.get("/api/status").json()["sources"]
     assert source["counts"]["filings"] == 17
+    # Only companies and filers with insider filings: not "Held Only Corp" or the fund manager.
     assert source["counts"]["issuers"] == 12
+    with Session(engine) as session:
+        filers = session.scalar(select(func.count()).select_from(Filer))
+    assert source["counts"]["insiders"] == filers - 1
     assert source["errors"] == {"fetch": 1, "parse": 1}
     assert source["queue"] == {"pending": 2, "failed": 1}
     assert source["flags"] == {"price_equals_shares": 1}
