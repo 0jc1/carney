@@ -35,6 +35,20 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ✅ |
 | S-20 | As a user, search finds funds, and a company page shows its institutional holders. | UI-1, UI-2 | ✅ |
 
+Phase 2 checked by hand on the dev database (13F filings of March to August 2026), December 2026:
+
+- Eight filings' information tables, fetched from EDGAR and totaled with a separate parser, match
+  what carney stored: row count, dollar value and shares. They were Berkshire Hathaway's and
+  Renaissance's Q2 2026 reports; Oaktree's Q1 original and both restatements; and Vanguard
+  Capital Management's Q1 original, restatement and "new holdings" amendment.
+- Amendments applied: Oaktree's Q1 counts only its last restatement ($6.56B, 147 rows).
+  Vanguard's counts its restatement plus the new holdings ($4.04T), matching EDGAR to the dollar.
+- Splits: none in the price data for Q2 2026, so the eight largest were inferred from holders'
+  shares (VUG 6:1, KLAC 10:1, BKNG 25:1, HON 1:2, …). NVDA's June 2024 split falls outside the
+  loaded quarters.
+- Pages respond within NF-P1's 1 s: fund page, screener, company holders and search (see S-18
+  to S-20). They were clicked through in the browser and render at 390 px wide.
+
 ## Later phases (SRS Appendix A)
 
 - **Phase 3:** backtest engine with no-look-ahead tests, insider and 13F templates, attempt log, bias

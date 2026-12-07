@@ -3,7 +3,7 @@
 Self-hosted web app to collect, explore and backtest US public trading disclosures from corporate insiders,
 institutional managers (13F), 5%+ holders and members of Congress.
 
-> **Status:** under construction (delivery phase 2: 13F holdings). Requirements are in [docs/SRS.md](docs/SRS.md);
+> **Status:** under construction: delivery phases 1 (insider filings, prices) and 2 (13F holdings) are done; phase 3 (backtests) is next. Requirements are in [docs/SRS.md](docs/SRS.md);
 > what works so far is tracked in [STORIES.md](STORIES.md).
 
 ## What it does
