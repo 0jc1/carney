@@ -180,8 +180,10 @@ SELECT c.*,
     CASE
         WHEN c.change IN ('first_report', 'unchanged') THEN 0
         WHEN c.change = 'sold_out' THEN c.prev_value
+        -- Capped at what was held: a wrong share count or value in one report can't make a
+        -- sale bigger than the position was (a purchase is capped by its price already).
         WHEN c.change = 'reduced' AND c.shares > 0
-            THEN (c.prev_shares - c.shares) * c.value / c.shares
+            THEN least((c.prev_shares - c.shares) * c.value / c.shares, c.prev_value)
         WHEN c.change = 'reduced' AND c.prev_shares > 0
             THEN (c.prev_shares - c.shares) * c.prev_value / c.prev_shares
         ELSE 0

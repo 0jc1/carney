@@ -59,3 +59,8 @@ export type PositionPoint = Schemas['PositionPoint'];
 export type HoldingsQuery = NonNullable<
 	operations['manager_holdings_api_managers__cik__holdings_get']['parameters']['query']
 >;
+export type ConsensusPage = Schemas['ConsensusPage'];
+export type ConsensusRow = Schemas['ConsensusRow'];
+export type ConsensusQuery = NonNullable<
+	operations['consensus_screener_api_screeners_13f_get']['parameters']['query']
+>;

@@ -515,6 +515,47 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/screeners/13f': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Consensus Screener
+		 * @description Securities by how many managers held them (held), net dollars bought (bought) or sold
+		 *     (sold), or how many opened a new position (new).
+		 */
+		get: operations['consensus_screener_api_screeners_13f_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/screeners/13f.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Consensus Screener Csv
+		 * @description Every matching security (up to 100,000) as CSV.
+		 */
+		get: operations['consensus_screener_csv_api_screeners_13f_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/search': {
 		parameters: {
 			query?: never;
@@ -601,6 +642,104 @@ export interface components {
 			date: string;
 			/** Ratio */
 			ratio: number;
+		};
+		/**
+		 * Completeness
+		 * @description How many of the quarter's reports are in. 13F reports are due 45 days after the quarter's
+		 *     end, so a recent quarter's numbers move as filings arrive.
+		 */
+		Completeness: {
+			/** Days Since End */
+			days_since_end: number;
+			/**
+			 * Deadline
+			 * Format: date
+			 */
+			deadline: string;
+			/** Latest Complete */
+			latest_complete: string | null;
+			/** Managers */
+			managers: number;
+			/** Past Deadline */
+			past_deadline: boolean;
+			/** Previous Managers */
+			previous_managers: number;
+		};
+		/** ConsensusPage */
+		ConsensusPage: {
+			completeness: components['schemas']['Completeness'];
+			/** Items */
+			items: components['schemas']['ConsensusRow'][];
+			/** Kind */
+			kind: string;
+			/**
+			 * Previous
+			 * Format: date
+			 */
+			previous: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Quarters */
+			quarters: string[];
+			/** Total */
+			total: number;
+			view: components['schemas']['View'];
+		};
+		/**
+		 * ConsensusRow
+		 * @description A security in the quarter, by kind. Holder counts are managers; ``bought`` and ``sold``
+		 *     are dollars traded by managers that filed both quarters, at each one's implied price.
+		 */
+		ConsensusRow: {
+			/** Added */
+			added: number;
+			/** Bought */
+			bought: number;
+			/** Cusip */
+			cusip: string | null;
+			/** First Report */
+			first_report: number;
+			/** Flags */
+			flags: string[];
+			/** Holders */
+			holders: number;
+			/** Issuer Cik */
+			issuer_cik: string | null;
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string | null;
+			/** Net */
+			net: number;
+			/** New Holders */
+			new_holders: number;
+			/** Position Key */
+			position_key: string;
+			/** Prev Holders */
+			prev_holders: number;
+			/** Prev Shares */
+			prev_shares: number;
+			/** Prev Value */
+			prev_value: number;
+			/** Reduced */
+			reduced: number;
+			/** Shares */
+			shares: number;
+			/** Sold */
+			sold: number;
+			/** Sold Out */
+			sold_out: number;
+			/** Split Factor */
+			split_factor: number;
+			/** Ticker */
+			ticker: string | null;
+			/** Unchanged */
+			unchanged: number;
+			/** Value */
+			value: number;
 		};
 		/** Coverage */
 		Coverage: {
@@ -1990,6 +2129,11 @@ export interface components {
 			/** Error Type */
 			type: string;
 		};
+		/**
+		 * View
+		 * @enum {string}
+		 */
+		View: 'held' | 'bought' | 'sold' | 'new';
 		/** Worker */
 		Worker: {
 			/** Id */
@@ -2955,6 +3099,82 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	consensus_screener_api_screeners_13f_get: {
+		parameters: {
+			query?: {
+				/** @description Any day of the quarter (default: the latest complete one) */
+				quarter?: string | null;
+				view?: components['schemas']['View'];
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+				/** @description Fewest holders (for the new view: new holders) */
+				min_holders?: number;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConsensusPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	consensus_screener_csv_api_screeners_13f_csv_get: {
+		parameters: {
+			query?: {
+				/** @description Any day of the quarter (default: the latest complete one) */
+				quarter?: string | null;
+				view?: components['schemas']['View'];
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+				/** @description Fewest holders (for the new view: new holders) */
+				min_holders?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
 			};
 			/** @description Validation Error */
 			422: {

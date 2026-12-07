@@ -32,7 +32,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ✅ |
 | S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ✅ |
 | S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ✅ |
-| S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ⬜ |
+| S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ✅ |
 | S-20 | As a user, search finds funds, and a company page shows its institutional holders. | UI-1, UI-2 | ⬜ |
 
 ## Later phases (SRS Appendix A)
@@ -571,8 +571,9 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
   (CUSIPs held by at least 5 filings, at least 3 such rows). A median ratio of about 1000 or
   1/1000 sets `unit_fix` (×0.001 or ×1000) and the flag `units`; the reported values are kept.
 - `manager_quarter_13f`: the filings in the report, reported and long value, positions, options,
-  top-10 weight, counts of each change, bought and sold at the manager's own implied prices, and
-  turnover (min(bought, sold) over the average long value).
+  top-10 weight, counts of each change, bought and sold at the manager's own implied prices (a
+  sale capped at the position's value the quarter before, so one wrong share count can't make it
+  bigger than the position was), and turnover (min(bought, sold) over the average long value).
 - `security_quarter_13f`: holders, holders the quarter before (of managers that filed both), new,
   added, reduced, unchanged and sold-out holders, shares, value, bought, sold, and the split
   applied.
@@ -627,3 +628,34 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
 - Tests (`tests/integration/test_funds_api.py`): paging past the end, sorting, filters, CSV, unit
   corrections shown, a position held under two CUSIPs, sectors; the SIC parser and sectors; SIC
   filled during a mapping run.
+
+### S-19 Consensus screener
+
+- `/screeners`: the 13F consensus screener (AN-3) in four views: most held (by holders), most
+  bought and most sold (net dollars, bought minus sold, by managers that reported both quarters)
+  and new positions (by managers opening one). Filters: quarter, kind (shares, principal, calls,
+  puts) and a minimum number of holders (of new holders, in the new view). Paged; CSV of every
+  match (up to 100,000). Each row: holders, new, added, reduced and sold-out holders, value and net
+  bought, the split applied and split flags; companies link to their page.
+- The quarter defaults to the latest complete one: past the 45-day deadline (with 5 days' grace)
+  and with reports in numbers. Picking a more recent quarter shows how many managers have filed,
+  against the quarter before, and that the numbers will change. Managers reporting for the first
+  time count as holders, not buyers.
+- Reads the rebuilt `security_quarter_13f` (`carney/queries/consensus.py`). Insider clusters
+  (AN-1) and the other UI-7 screeners are not built yet; the page says so.
+- API: `GET /api/screeners/13f` (`quarter`, `view` = held | bought | sold | new, `kind`,
+  `min_holders`, `offset`, `limit`) with completeness, and `/api/screeners/13f.csv`.
+- Found on live data and fixed in the rebuild: GFS Advisors reported 55 shares of Cardinal Health
+  worth $76.8M ($1.4M a share), so its sale of 275,664 shares counted as $385B; and LM Advisors'
+  Berkshire class A fell from 7,181 shares worth $10 to 9. Sales are now capped at the position's
+  value the quarter before.
+- Live, on the dev database (Q2 2026, 8,857 managers; 9,822 securities held by 10 or more): each view in
+  0.04–0.09 s, the CSV of all held in 2.5 s (NF-P1). Most held: MSFT (6,215 holders), AMZN, AAPL,
+  NVDA. Most bought: SpaceX (SPCX, 1,708 new holders), NVDA, IVV. Most
+  sold are mostly companies acquired in the quarter (Hologic, Coterra, Air Lease) and CUSIPs
+  without a ticker: holders moving from Thomson Reuters' old CUSIP (884903709, which OpenFIGI
+  doesn't know) to its new one look like sellers until the old one is overridden on the mapping
+  review page.
+- Tests (`tests/integration/test_screeners_api.py`): each view's order and filters, paging past
+  the end, the completeness counts, an older quarter, the CSV, no quarters yet, and a misreported
+  share count that can't swamp the totals.

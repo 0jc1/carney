@@ -106,6 +106,9 @@ for listed companies Yahoo fails on.
   change from the quarter before (new, added, reduced, sold out; adjusted for splits), weights, long value
   by quarter, sectors, top-10 weight, turnover and the filings behind it. Each position opens to its
   history. Values are as reported at the quarter's end; 13F reports are public up to 45 days later.
+- **Screeners** (`/screeners`): the 13F consensus: which securities managers held most, bought and sold most
+  on net, and opened new positions in, for any quarter (by default the latest one whose 45-day filing
+  deadline has passed; a quarter still being filed is marked as incomplete).
 - **Status:** per source (insider filings, 13F holdings), the latest filing loaded, counts, queued and
   failed documents, rows with data-quality flags (implausible prices, holdings that don't add up, prices far
   outside the day's range, 13F totals that don't match the cover page, guessed amendment types), the
