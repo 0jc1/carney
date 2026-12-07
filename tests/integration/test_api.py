@@ -14,7 +14,17 @@ from sqlalchemy.orm import Session
 
 from carney.api.app import create_app
 from carney.config import Settings
-from carney.db.models import Filer, Filing, InsiderTxn, Issuer, SecIndexEntry
+from carney.db.models import (
+    CorporateAction,
+    Filer,
+    Filing,
+    InsiderTxn,
+    Issuer,
+    PriceBar,
+    PriceSeries,
+    SecIndexEntry,
+    Security,
+)
 from carney.ingest.bookkeeping import record_failure
 from carney.ingest.runs import start_run
 from carney.sources.sec.edgar import EASTERN
@@ -79,6 +89,61 @@ def synthetic() -> list:
     ]
 
 
+#: Test Co's daily closes as traded, around a 2-for-1 split on 2025-01-09.
+CLOSES = {
+    date(2025, 1, 6): 100.0,
+    date(2025, 1, 7): 102.0,
+    date(2025, 1, 8): 104.0,
+    date(2025, 1, 9): 52.0,
+    date(2025, 1, 10): 53.0,
+}
+SPLIT = date(2025, 1, 9)
+
+
+def add_prices(session: Session) -> None:
+    """Test Co has two share classes: TST with prices (and a split), TST-B not fetched yet."""
+    issuer_id = session.scalar(select(Issuer.id).where(Issuer.cik == "0000000001"))
+    tst = Security(ticker="TST", issuer_id=issuer_id, ticker_source="company_tickers", listed=True)
+    tst_b = Security(
+        ticker="TST-B",
+        issuer_id=issuer_id,
+        ticker_source="company_tickers",
+        listed=True,
+        is_primary=False,
+    )
+    session.add_all([tst, tst_b])
+    session.flush()
+    session.add(
+        PriceSeries(
+            security_id=tst.id,
+            status="ok",
+            provider="yahoo",
+            first_date=min(CLOSES),
+            last_date=max(CLOSES),
+            bars=len(CLOSES),
+            attempted_at=datetime.now(EASTERN),
+            succeeded_at=datetime.now(EASTERN),
+        )
+    )
+    session.add_all(
+        PriceBar(
+            security_id=tst.id,
+            date=d,
+            open=close,
+            high=close + 1,
+            low=close - 1,
+            close=close,
+            volume=1000,
+            adj_close=close,
+            provider="yahoo",
+        )
+        for d, close in CLOSES.items()
+    )
+    session.add(
+        CorporateAction(security_id=tst.id, date=SPLIT, kind="split", value=2.0, provider="yahoo")
+    )
+
+
 @pytest.fixture(scope="module")
 def client(engine: Engine, tmp_path_factory: pytest.TempPathFactory) -> Iterator[TestClient]:
     truncate_all(engine)
@@ -107,6 +172,7 @@ def client(engine: Engine, tmp_path_factory: pytest.TempPathFactory) -> Iterator
             )
             for i, status in enumerate(["pending", "pending", "failed"])
         )
+        add_prices(session)
         session.commit()
     settings = Settings(
         _env_file=None,
@@ -418,6 +484,60 @@ def test_joint_filers_each_get_the_company(client: TestClient) -> None:
         [company] = client.get(f"/api/filers/{cik}").json()["companies"]
         assert company["issuer"]["ticker"] == "ACR"
         assert company["sells"]["trades"] == 3
+
+
+def chart(client: TestClient, cik: str, **params) -> dict:
+    response = client.get(f"/api/issuers/{cik}/chart", params=params)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_chart_bars_are_split_adjusted(client: TestClient) -> None:
+    page = chart(client, "1")
+    assert [s["ticker"] for s in page["securities"]] == ["TST", "TST-B"]
+    shown = page["security"]
+    assert (shown["ticker"], shown["status"], shown["bars"]) == ("TST", "ok", 5)
+    assert [b["close"] for b in page["bars"]] == [50.0, 51.0, 52.0, 52.0, 53.0]
+    first = page["bars"][0]
+    assert (first["high"], first["low"], first["volume"]) == (50.5, 49.5, 2000)
+    assert page["splits"] == [{"date": SPLIT.isoformat(), "ratio": 2.0}]
+    since = chart(client, "1", since="2025-01-08")
+    assert [b["date"] for b in since["bars"]] == ["2025-01-08", "2025-01-09", "2025-01-10"]
+
+
+def test_chart_trades(client: TestClient) -> None:
+    trades = chart(client, "1")["trades"]
+    summary = [(t["txn_date"], t["side"], t["trades"], t["value"], t["insiders"]) for t in trades]
+    assert summary == [
+        ("2025-01-10", "sell", 1, 1000.0, ["Doe Jane"]),
+        # The amendment's two sales, not the superseded original's one.
+        ((TODAY - timedelta(days=30)).isoformat(), "sell", 2, 2000.0, ["Roe Richard"]),
+        ((TODAY - timedelta(days=5)).isoformat(), "buy", 1, 20000.0, ["Doe Jane"]),
+    ]
+    assert chart(client, "1", trades=False)["trades"] == []
+
+
+def test_chart_of_a_class_without_prices(client: TestClient) -> None:
+    page = chart(client, "1", ticker="TST-B")
+    assert page["security"]["ticker"] == "TST-B"
+    assert page["security"]["status"] is None
+    assert (page["bars"], page["splits"]) == ([], [])
+
+
+def test_chart_of_a_company_without_securities(client: TestClient) -> None:
+    page = chart(client, "108312")
+    assert (page["securities"], page["security"], page["bars"]) == ([], None, [])
+    [day] = page["trades"]
+    assert (day["side"], day["trades"], day["planned"]) == ("sell", 2, 2)
+    assert day["insiders"] == ["Cromwell Thomas G"]
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/api/issuers/999999/chart", "/api/issuers/1/chart?ticker=WWD"],
+)
+def test_chart_not_found(client: TestClient, path: str) -> None:
+    assert client.get(path).status_code == 404
 
 
 @pytest.mark.parametrize("path", ["/api/issuers/999999", "/api/issuers/abc", "/api/filers/42"])

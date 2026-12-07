@@ -9,6 +9,7 @@
 		IssuerDetail
 	} from '#lib/api/types.js';
 	import Freshness from '#lib/components/Freshness.svelte';
+	import PriceChart from '#lib/components/PriceChart.svelte';
 	import QuickFilters from '#lib/components/QuickFilters.svelte';
 	import RelationshipsTable from '#lib/components/RelationshipsTable.svelte';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
@@ -105,11 +106,12 @@
 			{/each}
 		</section>
 
-		<section
-			class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground"
-			aria-label="Price chart"
-		>
-			Price chart with insider trades marked on it: arrives with daily price data (story S-07).
+		<section class="space-y-2">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">Price and insider trades</h2>
+				<Freshness source="prices" noun="Prices" />
+			</div>
+			<PriceChart cik={detail.cik} />
 		</section>
 
 		<section class="space-y-3">

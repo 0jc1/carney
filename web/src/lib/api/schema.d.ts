@@ -212,6 +212,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/issuers/{cik}/chart': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Issuer Chart
+		 * @description Daily prices, split-adjusted, with the company's open-market insider trades (UI-2).
+		 */
+		get: operations['issuer_chart_api_issuers__cik__chart_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/jobs': {
 		parameters: {
 			query?: never;
@@ -368,6 +388,37 @@ export interface components {
 			/** Sellers */
 			sellers: number;
 			sells: components['schemas']['TradeTotals'];
+		};
+		/**
+		 * ChartBar
+		 * @description One day, adjusted for later splits.
+		 */
+		ChartBar: {
+			/** Close */
+			close: number;
+			/**
+			 * Date
+			 * Format: date
+			 */
+			date: string;
+			/** High */
+			high: number | null;
+			/** Low */
+			low: number | null;
+			/** Open */
+			open: number | null;
+			/** Volume */
+			volume: number | null;
+		};
+		/** ChartSplit */
+		ChartSplit: {
+			/**
+			 * Date
+			 * Format: date
+			 */
+			date: string;
+			/** Ratio */
+			ratio: number;
 		};
 		/** Coverage */
 		Coverage: {
@@ -634,6 +685,21 @@ export interface components {
 			 */
 			job: 'insider-retry';
 		};
+		/**
+		 * IssuerChart
+		 * @description The company's securities, the bars of the one shown and its open-market insider trades.
+		 */
+		IssuerChart: {
+			/** Bars */
+			bars: components['schemas']['ChartBar'][];
+			/** Securities */
+			securities: components['schemas']['SecurityPrices'][];
+			security: components['schemas']['SecurityPrices'] | null;
+			/** Splits */
+			splits: components['schemas']['ChartSplit'][];
+			/** Trades */
+			trades: components['schemas']['TradeDay'][];
+		};
 		/** IssuerDetail */
 		IssuerDetail: {
 			/** Activity */
@@ -875,6 +941,42 @@ export interface components {
 			/** Query */
 			query: string;
 		};
+		/**
+		 * SecurityPrices
+		 * @description A security and what is known about its price history (PX-3, PX-4).
+		 */
+		SecurityPrices: {
+			/** Attempted At */
+			attempted_at: string | null;
+			/** Bars */
+			bars: number;
+			/** Exchange */
+			exchange: string | null;
+			/** First Date */
+			first_date: string | null;
+			/** Flagged Bars */
+			flagged_bars: number;
+			/** Is Primary */
+			is_primary: boolean;
+			/** Last Date */
+			last_date: string | null;
+			/** Listed */
+			listed: boolean;
+			/** Mismatch */
+			mismatch: boolean;
+			/** Name */
+			name: string | null;
+			/** Provider */
+			provider: string | null;
+			/** Status */
+			status: string | null;
+			/** Ticker */
+			ticker: string;
+			/** Trades Checked */
+			trades_checked: number;
+			/** Trades Off */
+			trades_off: number;
+		};
 		/** SessionInfo */
 		SessionInfo: {
 			/** Auth Required */
@@ -954,6 +1056,37 @@ export interface components {
 			source: string;
 			/** Ticker */
 			ticker: string;
+		};
+		/**
+		 * TradeDay
+		 * @description Open-market trades of one side on one day, disclosed on one day.
+		 */
+		TradeDay: {
+			/** Insiders */
+			insiders: string[];
+			/** Planned */
+			planned: number;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Shares */
+			shares: number;
+			/**
+			 * Side
+			 * @enum {string}
+			 */
+			side: 'buy' | 'sell';
+			/** Trades */
+			trades: number;
+			/**
+			 * Txn Date
+			 * Format: date
+			 */
+			txn_date: string;
+			/** Value */
+			value: number;
 		};
 		/** TradeTotals */
 		TradeTotals: {
@@ -1425,6 +1558,42 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['IssuerDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	issuer_chart_api_issuers__cik__chart_get: {
+		parameters: {
+			query?: {
+				ticker?: string | null;
+				since?: string | null;
+				/** @description Include the open-market insider trades */
+				trades?: boolean;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IssuerChart'];
 				};
 			};
 			/** @description Validation Error */

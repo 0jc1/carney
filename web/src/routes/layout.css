@@ -33,6 +33,9 @@
 	--buy: oklch(0.6 0.15 150);
 	--sell: oklch(0.58 0.2 25);
 	--estimate: oklch(0.65 0.15 80);
+	/* Chart marks: a buy/sell pair told apart by lightness too (colour-blind safe). */
+	--chart-buy: oklch(0.48 0.13 150);
+	--chart-sell: oklch(0.68 0.18 30);
 }
 
 .dark {
@@ -56,6 +59,8 @@
 	--ring: oklch(0.556 0 0);
 	--buy: oklch(0.72 0.15 150);
 	--sell: oklch(0.7 0.18 25);
+	--chart-buy: oklch(0.69 0.14 150);
+	--chart-sell: oklch(0.55 0.18 27);
 }
 
 @theme inline {
@@ -92,6 +97,8 @@
 	--color-buy: var(--buy);
 	--color-sell: var(--sell);
 	--color-estimate: var(--estimate);
+	--color-chart-buy: var(--chart-buy);
+	--color-chart-sell: var(--chart-sell);
 }
 
 @layer base {

@@ -1,0 +1,165 @@
+"""Prices for the company page (UI-2): the chart's bars and the insider trades marked on it."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel
+
+from carney.api.deps import DbSession
+from carney.queries import entities
+from carney.queries import prices as queries
+from carney.sources.prices.base import round_price
+
+router = APIRouter(tags=["prices"])
+
+
+class SecurityPrices(BaseModel):
+    """A security and what is known about its price history (PX-3, PX-4)."""
+
+    ticker: str
+    name: str | None
+    exchange: str | None
+    #: In SEC's current list of tickers.
+    listed: bool
+    #: The company's main share class.
+    is_primary: bool
+    #: ok | no_data (no provider has prices) | failed | null (not fetched yet)
+    status: str | None
+    provider: str | None
+    first_date: date | None
+    last_date: date | None
+    bars: int
+    flagged_bars: int
+    attempted_at: datetime | None
+    #: Open-market trades in filings compared with the day's range, and how many fell outside.
+    trades_checked: int
+    trades_off: int
+    #: Most filing prices fall outside the day's range: probably another security's prices.
+    mismatch: bool
+
+    @classmethod
+    def of(cls, found: queries.SecurityPrices) -> SecurityPrices:
+        s, series = found.security, found.series
+        return cls(
+            ticker=s.ticker,
+            name=s.name,
+            exchange=s.exchange,
+            listed=s.listed,
+            is_primary=s.is_primary,
+            status=series.status if series else None,
+            provider=series.provider if series else None,
+            first_date=series.first_date if series else None,
+            last_date=series.last_date if series else None,
+            bars=series.bars if series else 0,
+            flagged_bars=series.flagged_bars if series else 0,
+            attempted_at=series.attempted_at if series else None,
+            trades_checked=series.trades_checked if series else 0,
+            trades_off=series.trades_off if series else 0,
+            mismatch=series.mismatch if series else False,
+        )
+
+
+class ChartBar(BaseModel):
+    """One day, adjusted for later splits."""
+
+    date: date
+    open: float | None
+    high: float | None
+    low: float | None
+    close: float
+    volume: int | None
+
+
+class ChartSplit(BaseModel):
+    date: date
+    #: New shares per old share.
+    ratio: float
+
+
+class TradeDay(BaseModel):
+    """Open-market trades of one side on one day, disclosed on one day."""
+
+    txn_date: date
+    public_date: date
+    side: Literal["buy", "sell"]
+    trades: int
+    #: Trades made under a Rule 10b5-1 plan.
+    planned: int
+    shares: float
+    #: Dollar value (trades with an implausible price count for nothing).
+    value: float
+    insiders: list[str]
+
+
+class IssuerChart(BaseModel):
+    """The company's securities, the bars of the one shown and its open-market insider trades."""
+
+    securities: list[SecurityPrices]
+    #: The security the bars belong to (the main class unless ``ticker`` asked otherwise).
+    security: SecurityPrices | None
+    bars: list[ChartBar]
+    splits: list[ChartSplit]
+    trades: list[TradeDay]
+
+
+@router.get("/issuers/{cik}/chart", response_model=IssuerChart)
+def issuer_chart(
+    db: DbSession,
+    cik: str,
+    ticker: str | None = None,
+    since: date | None = None,
+    trades: bool = Query(True, description="Include the open-market insider trades"),
+) -> IssuerChart:
+    """Daily prices, split-adjusted, with the company's open-market insider trades (UI-2)."""
+    issuer = entities.find_issuer(db, cik)
+    if issuer is None:
+        raise HTTPException(status_code=404, detail="No such company")
+    securities = queries.issuer_securities(db, issuer.id)
+    shown = next((s for s in securities if s.security.ticker == ticker), None)
+    if ticker is not None and shown is None:
+        raise HTTPException(status_code=404, detail=f"{ticker} is not a security of this company")
+    if shown is None:
+        shown = next(
+            (s for s in securities if s.series is not None and s.series.status == "ok"),
+            securities[0] if securities else None,
+        )
+    bars = (
+        queries.chart_bars(db, shown.security.id, since=since)
+        if shown is not None and shown.series is not None and shown.series.status == "ok"
+        else []
+    )
+    return IssuerChart(
+        securities=[SecurityPrices.of(s) for s in securities],
+        security=SecurityPrices.of(shown) if shown else None,
+        bars=[
+            ChartBar(
+                date=b.date,
+                open=None if b.open is None else round_price(b.open),
+                high=None if b.high is None else round_price(b.high),
+                low=None if b.low is None else round_price(b.low),
+                close=round_price(b.close),
+                volume=b.volume,
+            )
+            for b in bars
+        ],
+        splits=[
+            ChartSplit(date=a.date, ratio=a.value)
+            for a in (queries.splits(db, shown.security.id) if shown else [])
+        ],
+        trades=[
+            TradeDay(
+                txn_date=d.txn_date,
+                public_date=d.public_date,
+                side=d.side,  # type: ignore[arg-type]
+                trades=d.trades,
+                planned=d.planned,
+                shares=float(d.shares),
+                value=float(d.value),
+                insiders=d.insiders,
+            )
+            for d in (queries.trade_days(db, issuer.id) if trades else [])
+        ],
+    )

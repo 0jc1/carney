@@ -59,6 +59,11 @@ class PriceProvider(Protocol):
     def close(self) -> None: ...
 
 
+def round_price(value: float) -> float:
+    """Drop float noise (Yahoo's prices are 32-bit floats): 4 decimals, 6 below $1."""
+    return round(value, 4 if abs(value) >= 1 else 6)
+
+
 def split_factors(dates: list[date], actions: list[Action]) -> list[float]:
     """For each date, the product of the split ratios of splits after it: multiply a split-
     adjusted price by this to get the price as traded."""

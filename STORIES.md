@@ -17,7 +17,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-06 | As the operator, a status page shows each source's last run, coverage, counts, errors and running jobs; I can retry failed documents and trigger jobs. | ING-7, ING-10, ING-11, UI-10 | ✅ |
 | S-07 | As a user, daily prices, splits and dividends for every disclosed security and the benchmarks are fetched from free providers with fallback, with bad or missing data flagged. | PX-1 to PX-4 | ✅ |
 | S-08 | As a user, I search companies and insiders by name, ticker or CIK. | UI-1 | ✅ |
-| S-09 | As a user, a company page shows its price chart with insider trades marked and its insider transactions. | UI-2 | 🚧 |
+| S-09 | As a user, a company page shows its price chart with insider trades marked and its insider transactions. | UI-2 | ✅ |
 | S-10 | As a user, an insider page shows their roles, transactions and returns after each open-market trade. | UI-3 | 🚧 |
 | S-11 | As a user, a feed lists new insider disclosures, filterable by form, trade type, value and role. | UI-6, UI-8, UI-9 | ✅ |
 | S-12 | As a user, checks run after each ingest flag suspect rows (Form 4 share math, duplicate accessions, implausible prices), and the status page shows what they found. | NF-R3 | 🚧 |
@@ -286,15 +286,30 @@ Status: ✅ done · 🚧 partial · ⬜ planned
   - The status page's lists of runs, jobs and failures are operational, newest first, and not
     exported.
 
-### S-09 Company page (partial)
+### S-09 Company page
 
-- Done: `/company/{cik}` shows the name, ticker, CIK and a link to the company's filings on EDGAR.
+- `/company/{cik}` shows the name, ticker, CIK and a link to the company's filings on EDGAR (UI-2).
   It also shows:
   - open-market buying and selling over the last 90 and 365 days (value, trades, insiders);
+  - a price chart with the insiders' open-market trades marked on it (below);
   - every insider with their roles, filing count, first and latest filing, and what they bought
     and sold (with how many trades were under a 10b5-1 plan);
   - the company's transactions, with quick filters.
-- To do: the price chart with insider trades marked on it, after S-07.
+- The chart (`GET /api/issuers/{cik}/chart`, TradingView Lightweight Charts):
+  - daily closes, adjusted for later splits so splits don't show as cliffs; splits are marked;
+  - open-market purchases (▲ below the line) and sales (▼ above it) of shares, grouped by day,
+    from the current version of each filing. Markers are larger for days of $1M or more. Shape
+    and position tell buys from sells as well as colour, and the two colours stay apart for
+    colour-blind readers in light and dark mode;
+  - markers at the trade date or at the disclosure date (the first trading day on or after it),
+    with or without 10b5-1 plan trades;
+  - 3M, 1Y, 3Y and All. It opens on the shortest range that still shows the latest trade;
+  - a crosshair tooltip with the close and, on trade days, what was bought or sold and by whom;
+  - a share-class picker when the company has more than one class with prices;
+  - the bars shown as CSV (split-adjusted, not dividend-adjusted).
+- When there are no prices the chart says why: no ticker, not fetched yet, no provider has the
+  ticker, or fetching failed. It warns when most filing prices fall outside the day's range
+  (probably another security's prices, see S-07).
 
 ### S-10 Insider page (partial)
 

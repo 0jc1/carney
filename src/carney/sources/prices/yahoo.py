@@ -24,6 +24,7 @@ from carney.sources.prices.base import (
     NoPriceDataError,
     ProviderError,
     QuotaExceededError,
+    round_price,
     split_factors,
 )
 
@@ -76,7 +77,7 @@ def history_from_frame(frame: pd.DataFrame) -> History:
     for i, d in enumerate(dates):
         amount = _number(dividends.iloc[i]) if dividends is not None else None
         if amount and amount > 0:
-            actions.append(Action(d, "dividend", amount * factors[i]))
+            actions.append(Action(d, "dividend", round(amount * factors[i], 6)))
     for i, d in enumerate(dates):
         row = frame.iloc[i]
         close = _number(row.get("Close"))
@@ -86,7 +87,7 @@ def history_from_frame(frame: pd.DataFrame) -> History:
 
         def raw(column: str, f: float = f, row: Any = row) -> float | None:
             value = _number(row.get(column))
-            return None if value is None else value * f
+            return None if value is None else round_price(value * f)
 
         volume = _number(row.get("Volume"))
         history.bars.append(
@@ -95,7 +96,7 @@ def history_from_frame(frame: pd.DataFrame) -> History:
                 open=raw("Open"),
                 high=raw("High"),
                 low=raw("Low"),
-                close=close * f,
+                close=round_price(close * f),
                 volume=None if volume is None else round(volume / f),
             )
         )

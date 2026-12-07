@@ -82,8 +82,9 @@ for listed companies Yahoo fails on.
   bookmarked. Sort by disclosure date, trade date or value.
 - **Search** (also the box at the top of every page): companies by name, ticker, former ticker or CIK, and
   insiders by name in either order ("tim cook" finds COOK TIMOTHY D).
-- **Company page:** open-market buying and selling over the last 90 and 365 days, every insider with what
-  they bought and sold, and the company's transactions.
+- **Company page:** a price chart with the insiders' open-market buys and sells marked on it (at the trade
+  or the disclosure date), open-market buying and selling over the last 90 and 365 days, every insider with
+  what they bought and sold, and the company's transactions.
 - **Insider page:** the companies they report at, their roles, and their transactions.
 - **Status:** per source, the latest filing loaded, counts, queued and failed documents, rows with
   implausible prices, the worker, jobs and runs. Start, cancel and retry jobs from here.
