@@ -89,7 +89,8 @@ for listed companies Yahoo fails on.
   open-market purchase and sale: from the first open after the filing was public to 5, 20, 60 and 120 trading
   days later, raw and against SPY, with averages.
 - **Status:** per source, the latest filing loaded, counts, queued and failed documents, rows with
-  implausible prices, the worker, jobs and runs. Start, cancel and retry jobs from here.
+  data-quality flags (implausible prices, holdings that don't add up, prices far outside the day's range),
+  the worker, jobs and runs. Start, cancel and retry jobs from here.
 
 Every table can be sorted and exported to CSV; the transaction CSV includes every matching row (up to
 100,000). Every transaction links to the original filing on EDGAR, and every page says how fresh its data is.

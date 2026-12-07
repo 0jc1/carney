@@ -32,7 +32,15 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from carney.archive import RawArchive
 from carney.config import Settings
-from carney.db.models import CorporateAction, Issuer, IssuerTicker, PriceBar, PriceSeries, Security
+from carney.db.models import (
+    CorporateAction,
+    InsiderTxn,
+    Issuer,
+    IssuerTicker,
+    PriceBar,
+    PriceSeries,
+    Security,
+)
 from carney.ingest.runs import Run
 from carney.net.ratelimit import PostgresRateLimiter
 from carney.net.sec import SecClient, SecHttpError
@@ -53,6 +61,7 @@ from carney.sources.prices.tickers import (
     parse_company_tickers,
 )
 from carney.sources.sec.edgar import EASTERN
+from carney.sources.sec.ownership.classify import FLAG_OFF_MARKET
 from carney.sources.sec.ownership.loader import refresh_issuer_tickers
 
 logger = logging.getLogger(__name__)
@@ -717,7 +726,7 @@ _CHECK_FILINGS = text(
         WHERE t.trade_type IN ('open_market_buy', 'open_market_sell')
           AND NOT t.is_derivative
           AND t.price > 0
-          AND cardinality(t.flags) = 0
+          AND t.value IS NOT NULL  -- no price flag (implausible prices have no value)
         GROUP BY s.id
     ),
     target AS (
@@ -738,11 +747,72 @@ _CHECK_FILINGS = text(
 )
 
 
-def check_against_filings(session: Session) -> int:
-    """Compare filings' open-market prices with each day's range (NF-R3); returns how many
-    series now disagree with the filings."""
+#: Flags single open-market trades priced outside the day's range (plus the tolerance) of every
+#: security of the issuer with prices matching the filings: a typo in the filing, or a trade that
+#: wasn't at market. Series that disagree with most filings are left out (their prices are the
+#: suspects, see ``mismatch``), and flags no longer borne out are removed.
+_FLAG_OFF_MARKET = text(
+    """
+    WITH checked AS (
+        SELECT t.id,
+               bool_and(
+                   t.price::float8 < coalesce(b.low, b.close) * (1 - :tolerance)
+                   OR t.price::float8 > coalesce(b.high, b.close) * (1 + :tolerance)
+               ) AS off
+        FROM insider_txn AS t
+        JOIN filing AS f ON f.id = t.filing_id AND f.superseded_by_id IS NULL
+        JOIN security AS s ON s.issuer_id = t.issuer_id
+        JOIN price_series AS ps ON ps.security_id = s.id AND NOT ps.mismatch
+        JOIN price_bar AS b ON b.security_id = s.id AND b.date = t.txn_date
+        WHERE t.trade_type IN ('open_market_buy', 'open_market_sell')
+          AND NOT t.is_derivative
+          AND t.price > 0
+          AND t.value IS NOT NULL
+        GROUP BY t.id
+    ),
+    target AS (
+        SELECT id, off FROM checked
+        UNION ALL
+        SELECT t.id, false
+        FROM insider_txn AS t
+        WHERE cardinality(t.flags) > 0
+          AND CAST(:flag AS varchar) = ANY(t.flags)
+          AND NOT EXISTS (SELECT 1 FROM checked AS c WHERE c.id = t.id)
+    )
+    UPDATE insider_txn AS t
+    SET flags = CASE WHEN target.off THEN t.flags || ARRAY[CAST(:flag AS varchar)]
+                     ELSE array_remove(t.flags, CAST(:flag AS varchar)) END
+    FROM target
+    WHERE t.id = target.id AND (CAST(:flag AS varchar) = ANY(t.flags)) IS DISTINCT FROM target.off
+    """
+)
+
+
+@dataclass(frozen=True)
+class FilingCheck:
+    #: Series whose prices disagree with most filings.
+    mismatched: int
+    #: Open-market trades priced far outside the day's range.
+    off_market: int
+
+
+def check_against_filings(session: Session) -> FilingCheck:
+    """Compare filings' open-market prices with each day's range (NF-R3): per series, and per
+    trade (the ``off_market`` flag)."""
     session.execute(_CHECK_FILINGS, {"tolerance": RANGE_TOLERANCE})
-    return session.scalar(select(func.count()).where(PriceSeries.mismatch)) or 0
+    session.execute(_FLAG_OFF_MARKET, {"tolerance": RANGE_TOLERANCE, "flag": FLAG_OFF_MARKET})
+    return FilingCheck(
+        mismatched=session.scalar(select(func.count()).where(PriceSeries.mismatch)) or 0,
+        off_market=session.scalar(
+            select(func.count())
+            .select_from(InsiderTxn)
+            .where(
+                func.cardinality(InsiderTxn.flags) > 0,
+                InsiderTxn.flags.contains([FLAG_OFF_MARKET]),
+            )
+        )
+        or 0,
+    )
 
 
 # --- runs ---------------------------------------------------------------------------------------
@@ -789,4 +859,5 @@ def update_prices(
 
     run.note(stage="checks")
     with ctx.sessions.begin() as session:
-        run.note(mismatched=check_against_filings(session))
+        checked = check_against_filings(session)
+        run.note(mismatched=checked.mismatched, off_market=checked.off_market)

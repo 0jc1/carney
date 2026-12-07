@@ -1,12 +1,15 @@
 """Derived fields for insider transactions: normalized trade type (F4-4), dollar value, Rule
-10b5-1 plan flags (F4-3) and price sanity flags (NF-R3)."""
+10b5-1 plan flags (F4-3), and price sanity and share arithmetic flags (NF-R3)."""
 
 from __future__ import annotations
 
 import re
+from collections import defaultdict
+from collections.abc import Sequence
 from decimal import Decimal
+from itertools import pairwise
 
-from carney.sources.sec.ownership.model import OwnershipFiling
+from carney.sources.sec.ownership.model import OwnershipFiling, OwnershipRow
 
 OPEN_MARKET_BUY = "open_market_buy"
 OPEN_MARKET_SELL = "open_market_sell"
@@ -59,6 +62,14 @@ _SAME_NUMBER_FROM = Decimal(1000)
 FLAG_PRICE_IMPLAUSIBLE = "price_implausible"
 FLAG_PRICE_EQUALS_SHARES = "price_equals_shares"
 FLAG_VALUE_IMPLAUSIBLE = "value_implausible"
+PRICE_FLAGS = (FLAG_PRICE_IMPLAUSIBLE, FLAG_PRICE_EQUALS_SHARES, FLAG_VALUE_IMPLAUSIBLE)
+#: Warnings that leave the value alone: the holdings after a transaction don't follow from the
+#: row before (``share_math_breaks``), or, set by the price checks, a price far outside the
+#: day's trading range (``carney.sources.prices.ingest``).
+FLAG_SHARE_MATH = "share_math"
+FLAG_OFF_MARKET = "off_market"
+#: Fractional shares (dividend reinvestment) leave rounding differences in reported holdings.
+SHARE_MATH_TOLERANCE = Decimal(1)
 
 #: Direction each open-market type must have (A = acquired, D = disposed).
 _DIRECTION = {OPEN_MARKET_BUY: "A", OPEN_MARKET_SELL: "D"}
@@ -102,6 +113,56 @@ def price_flags(shares: Decimal | None, price: Decimal | None) -> list[str]:
     return []
 
 
+def _title(row: OwnershipRow) -> str:
+    return " ".join((row.security_title or "").lower().split())
+
+
+def share_math_breaks(rows: Sequence[OwnershipRow]) -> set[int]:
+    """Seqs of share transactions whose reported holdings don't follow from the rows before.
+
+    Within a filing, the shares directly owned after a transaction should equal the holdings
+    after the previous one in the same security, plus shares acquired or minus shares disposed.
+    The form allows one figure after several transactions ("following reported
+    transaction(s)"), so a run of rows reporting the same holdings is checked as a whole
+    against the run before it. Indirect holdings are left out: several trusts or companies
+    often share one row label, and their holdings can't be told apart. Rows are taken in filing
+    order, which follows the trades more often than their dates do.
+    """
+    chains: dict[str, list[OwnershipRow]] = defaultdict(list)
+    for row in rows:
+        if (
+            row.is_derivative
+            or row.is_holding
+            or row.direct_indirect != "D"
+            or row.shares is None
+            or row.shares_owned_after is None
+            or row.acquired_disposed not in ("A", "D")
+        ):
+            continue
+        chains[_title(row)].append(row)
+
+    def change(row: OwnershipRow) -> Decimal:
+        shares = row.shares or Decimal(0)
+        return shares if row.acquired_disposed == "A" else -shares
+
+    def after(row: OwnershipRow) -> Decimal:
+        return row.shares_owned_after or Decimal(0)
+
+    broken: set[int] = set()
+    for chain in chains.values():
+        runs: list[list[OwnershipRow]] = []
+        for row in sorted(chain, key=lambda r: r.seq):
+            if runs and after(runs[-1][-1]) == after(row):
+                runs[-1].append(row)
+            else:
+                runs.append([row])
+        for before, run in pairwise(runs):
+            expected = after(before[-1]) + sum((change(r) for r in run), Decimal(0))
+            if abs(after(run[0]) - expected) > SHARE_MATH_TOLERANCE:
+                broken.update(r.seq for r in run)
+    return broken
+
+
 def classify(filing: OwnershipFiling) -> OwnershipFiling:
     """Fill ``trade_type``, ``value``, ``flags``, ``is_10b5_1`` and ``plan_basis`` on every row,
     in place.
@@ -112,6 +173,7 @@ def classify(filing: OwnershipFiling) -> OwnershipFiling:
     """
     plan_footnotes = {fid for fid, text in filing.footnotes.items() if mentions_plan(text)}
     transactions = [r for r in filing.rows if not r.is_holding]
+    share_math = share_math_breaks(filing.rows)
 
     for row in filing.rows:
         if row.is_holding:
@@ -122,10 +184,11 @@ def classify(filing: OwnershipFiling) -> OwnershipFiling:
         row.trade_type = trade_type_for(
             row.txn_code, row.acquired_disposed, derivative=row.is_derivative
         )
-        row.flags = [] if row.is_derivative else price_flags(row.shares, row.price)
+        bad_price = [] if row.is_derivative else price_flags(row.shares, row.price)
+        row.flags = bad_price + ([FLAG_SHARE_MATH] if row.seq in share_math else [])
         if (
             not row.is_derivative
-            and not row.flags
+            and not bad_price
             and row.shares is not None
             and row.price is not None
             and row.price > 0

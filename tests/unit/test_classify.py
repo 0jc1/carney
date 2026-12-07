@@ -153,3 +153,69 @@ def test_derivative_and_holding_rows_are_not_price_checked() -> None:
     )
     c.classify(f)
     assert [r.flags for r in f.rows] == [[], []]
+
+
+# --- share arithmetic (NF-R3) -------------------------------------------------------------------
+
+
+def row(
+    seq: int,
+    acquired_disposed: str,
+    shares: str,
+    after: str,
+    *,
+    direct_indirect: str = "D",
+    title: str = "Common Stock",
+    derivative: bool = False,
+) -> OwnershipRow:
+    return OwnershipRow(
+        seq=seq,
+        is_derivative=derivative,
+        is_holding=False,
+        security_title=title,
+        txn_code="P" if acquired_disposed == "A" else "S",
+        acquired_disposed=acquired_disposed,
+        shares=Decimal(shares),
+        shares_owned_after=Decimal(after),
+        direct_indirect=direct_indirect,
+    )
+
+
+def test_share_math_follows_each_row() -> None:
+    rows = [row(0, "A", "100", "1100"), row(1, "D", "60", "1040"), row(2, "D", "40", "1000")]
+    assert c.share_math_breaks(rows) == set()
+
+
+def test_share_math_flags_a_row_that_does_not_follow() -> None:
+    rows = [row(0, "D", "100", "900"), row(1, "D", "100", "850")]
+    assert c.share_math_breaks(rows) == {1}
+
+
+def test_share_math_takes_one_figure_after_several_rows() -> None:
+    # Two sales reported with the holdings after both, then a third on its own.
+    rows = [row(0, "D", "100", "800"), row(1, "D", "100", "800"), row(2, "D", "50", "750")]
+    assert c.share_math_breaks(rows) == set()
+    # A run whose total doesn't add up: 800 - 200 is not 700.
+    rows = [row(0, "D", "100", "800"), row(1, "D", "100", "700"), row(2, "D", "100", "700")]
+    assert c.share_math_breaks(rows) == {1, 2}
+
+
+def test_share_math_tolerance_and_scope() -> None:
+    # Fractional shares round: within a share is fine.
+    assert c.share_math_breaks([row(0, "A", "10.4", "1010.4"), row(1, "D", "10", "1001")]) == set()
+    rows = [
+        row(0, "D", "100", "900"),
+        row(1, "D", "100", "5000", direct_indirect="I"),  # indirect: not checked
+        row(2, "D", "100", "800", title=" common  stock"),  # same security, spelled differently
+        row(3, "A", "5", "1", derivative=True),  # derivatives are not checked
+        row(4, "D", "10", "40", title="Preferred Stock"),  # another security: its own chain
+    ]
+    assert c.share_math_breaks(rows) == set()
+
+
+def test_share_math_flag_keeps_the_value() -> None:
+    f = make_filing("0000000000-24-000001", codes=("S", "S"), shares="100", price="10")
+    f.rows[1].shares_owned_after = Decimal(850)  # 1000 - 100 is 900
+    c.classify(f)
+    assert [r.flags for r in f.rows] == [[], [c.FLAG_SHARE_MATH]]
+    assert f.rows[1].value == Decimal("1000.00")

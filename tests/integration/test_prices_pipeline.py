@@ -22,7 +22,9 @@ from carney.sources.prices.base import (
     QuotaExceededError,
 )
 from carney.sources.prices.ingest import (
+    FilingCheck,
     PricesContext,
+    check_against_filings,
     due_securities,
     sync_securities,
     update_prices,
@@ -418,6 +420,16 @@ def test_filing_prices_are_checked_against_the_day_s_range(
             )
             for i, d in enumerate(weekdays(date(2024, 2, 5), date(2024, 2, 9)), start=10)
         ]
+        # One AAA purchase at twice the day's price.
+        trades.append(
+            make_filing(
+                OFF_MARKET,
+                issuer_cik="0000000001",
+                ticker="AAA",
+                filed=date(2024, 2, 7),
+                price="20",
+            )
+        )
         load_filings(session, trades)
         session.commit()
     sync(companies)
@@ -430,8 +442,38 @@ def test_filing_prices_are_checked_against_the_day_s_range(
     def check(ticker: str) -> tuple[int, int, bool]:
         return stored[ticker].trades_checked, stored[ticker].trades_off, stored[ticker].mismatch
 
-    # Six $10 purchases each (the fixture's own and five more): AAA trades around $10, while
-    # CCCN's prices (around $50) belong to something else.
-    assert check("AAA") == (6, 0, False)
+    # Six $10 purchases each (the fixture's own and five more) and AAA's $20 one: AAA trades
+    # around $10, while CCCN's prices (around $50) belong to something else.
+    assert check("AAA") == (7, 1, False)
     assert check("CCCN") == (6, 6, True)
-    assert run.stats["mismatched"] == 1
+    assert (run.stats["mismatched"], run.stats["off_market"]) == (1, 1)
+    # Only the $20 trade is flagged; CCC's trades aren't, since its prices are the suspects.
+    assert flagged(companies) == {OFF_MARKET: ["off_market"]}
+
+    # Corrected (an amendment, say): the flag goes, and checking again changes nothing.
+    with Session(companies) as session:
+        session.execute(
+            text(
+                "UPDATE insider_txn SET price = 10 FROM filing "
+                "WHERE filing.id = insider_txn.filing_id AND filing.accession = :accession"
+            ),
+            {"accession": OFF_MARKET},
+        )
+        assert check_against_filings(session) == FilingCheck(mismatched=1, off_market=0)
+        assert check_against_filings(session) == FilingCheck(mismatched=1, off_market=0)
+        session.commit()
+    assert flagged(companies) == {}
+
+
+OFF_MARKET = "0000000001-24-000099"
+
+
+def flagged(engine: Engine) -> dict[str, list[str]]:
+    with Session(engine) as session:
+        rows = session.execute(
+            text(
+                "SELECT f.accession, t.flags FROM insider_txn t JOIN filing f ON f.id = t.filing_id "
+                "WHERE cardinality(t.flags) > 0"
+            )
+        ).all()
+    return {accession: list(flags) for accession, flags in rows}

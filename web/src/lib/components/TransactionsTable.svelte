@@ -8,6 +8,7 @@
 	import { CSV_MAX_ROWS, csvUrl } from '#lib/feed.js';
 	import {
 		FLAG_LABELS,
+		PRICE_FLAGS,
 		dateTime,
 		day,
 		money,
@@ -147,7 +148,7 @@
 						{price(txn.price)}
 					</Table.Cell>
 					<Table.Cell class="tabular text-right" title={moneyExact(txn.value)}>
-						{#if txn.flags.length}
+						{#if txn.flags.some((f) => PRICE_FLAGS.has(f))}
 							<span
 								class="text-estimate"
 								title={txn.flags.map((f) => FLAG_LABELS[f] ?? f).join('\n')}
@@ -155,6 +156,15 @@
 								⚠ unchecked
 							</span>
 						{:else}
+							{#if txn.flags.length}
+								<span
+									class="text-estimate"
+									title={txn.flags.map((f) => FLAG_LABELS[f] ?? f).join('\n')}
+									aria-label={txn.flags.map((f) => FLAG_LABELS[f] ?? f).join('. ')}
+								>
+									⚠
+								</span>
+							{/if}
 							{money(txn.value)}
 						{/if}
 					</Table.Cell>

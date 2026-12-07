@@ -129,8 +129,18 @@ export function roleText(roles: Roles, { short = false } = {}): string {
 export const FLAG_LABELS: Record<string, string> = {
 	price_equals_shares: 'Price equals the share count (likely a filing error)',
 	price_implausible: 'Price above $1M a share',
-	value_implausible: 'Value above $50B'
+	value_implausible: 'Value above $50B',
+	share_math: 'Shares owned after the trade don’t follow from the row before',
+	off_market: 'Price more than 15% outside the day’s trading range'
 };
+
+/** Flags that leave a transaction without a value: its price can't be trusted. The others are
+ * warnings shown beside the value. */
+export const PRICE_FLAGS: ReadonlySet<string> = new Set([
+	'price_equals_shares',
+	'price_implausible',
+	'value_implausible'
+]);
 
 /** Suspicious price bars (PX-3). */
 export const PRICE_FLAG_LABELS: Record<string, string> = {

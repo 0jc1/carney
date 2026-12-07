@@ -20,7 +20,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-09 | As a user, a company page shows its price chart with insider trades marked and its insider transactions. | UI-2 | ✅ |
 | S-10 | As a user, an insider page shows their roles, transactions and returns after each open-market trade. | UI-3 | ✅ |
 | S-11 | As a user, a feed lists new insider disclosures, filterable by form, trade type, value and role. | UI-6, UI-8, UI-9 | ✅ |
-| S-12 | As a user, checks run after each ingest flag suspect rows (Form 4 share math, duplicate accessions, implausible prices), and the status page shows what they found. | NF-R3 | 🚧 |
+| S-12 | As a user, checks run after each ingest flag suspect rows (Form 4 share math, duplicate accessions, implausible prices), and the status page shows what they found. | NF-R3 | ✅ |
 
 ## Later phases (SRS Appendix A)
 
@@ -166,7 +166,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
   - the latest public date loaded and the last successful run;
   - filings and transactions loaded;
   - unresolved failures by stage, and the work queue (pending and failed);
-  - rows flagged by the price checks (S-12), by flag.
+  - rows flagged by the data checks (S-12), by flag.
 - It also shows the workers with their last heartbeat, in red when none is registered, so a stopped
   worker is obvious.
 - Jobs from the UI (ING-11): fetch latest filings, catch up from the daily indexes, parse failed or
@@ -334,15 +334,31 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 - The calculation is in `carney/analytics/returns.py`, without database access, for AN-5 and the
   phase 3 backtests to reuse.
 
-### S-12 Validation checks (partial)
+### S-12 Validation checks
 
-- Done: price sanity without market data. A price above $1M a share, a price equal to the share
-  count, or a value above $50B is flagged in `insider_txn.flags`, and the row gets no dollar value.
-  In 2024 Q4 that caught 23 rows, including a $95 quadrillion "trade". The status page counts
-  flagged rows by flag.
-- Done by construction: duplicate accessions. Filings are unique by accession number, and loading
-  replaces in place.
-- Done: filing prices against market prices, per security (see S-07).
-- To do: Form 4 share arithmetic (holdings after each transaction against the one before), and
-  flagging single trades far from the market price. 13F totals against the cover page come with
-  phase 2.
+Flags live in `insider_txn.flags`; the status page counts rows by flag, and transaction tables
+show them.
+
+- Price sanity without market data: a price above $1M a share, a price equal to the share count,
+  or a value above $50B. These rows get no dollar value ("⚠ unchecked"). In 2024 Q4 that caught
+  23 rows, including a $95 quadrillion "trade".
+- Form 4 share arithmetic (`share_math`): within a filing, the shares directly owned after a
+  transaction must equal the holdings after the row before, plus what was acquired or minus what
+  was disposed, within a share. Checked when a filing is parsed.
+  - A run of rows reporting the same holdings is checked as a whole, since the form allows one
+    figure after several transactions.
+  - Indirect holdings aren't checked: several trusts or companies often share one row label.
+  - Rows are taken in filing order, which breaks fewer chains than date order.
+  - In 2024 Q4 this flags 414 of 114,000 rows (in about 250 filings), for example holdings
+    typed a thousand times too small, or a sale marked as acquired.
+- Filing prices against market prices: per security (`mismatch`, see S-07), and per trade
+  (`off_market`). An open-market trade whose price is more than 15% outside the day's range for
+  every security of the company is flagged, unless that security's prices disagree with most
+  filings (then its prices are the suspects). This runs after each price update and removes flags
+  that no longer hold.
+- `share_math` and `off_market` are warnings: the value stays, with a ⚠ beside it.
+- Duplicate accessions: prevented by construction. Filings are unique by accession number, and
+  loading replaces in place.
+- Still to come: 13F totals against the cover page (phase 2). Holdings across filings (the first
+  row against the insider's previous filing) aren't compared: gifts, splits and unreported
+  changes break that chain too often to tell errors apart.

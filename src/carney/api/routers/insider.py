@@ -110,7 +110,9 @@ class Transaction(BaseModel):
     is_10b5_1: bool
     #: How the 10b5-1 flag was found: footnote | checkbox | remarks
     plan_basis: str | None
-    #: Data-quality flags (NF-R3), e.g. price_implausible
+    #: Data-quality flags (NF-R3). A price flag (price_implausible, price_equals_shares,
+    #: value_implausible) leaves the row without a value; share_math (holdings don't add up) and
+    #: off_market (price far outside the day's range) are warnings.
     flags: list[str]
 
 
