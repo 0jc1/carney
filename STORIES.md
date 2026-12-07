@@ -31,7 +31,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-15 | As a user, the securities in 13F filings are mapped to tickers and companies from free sources, with history. | ID-1 to ID-3 | ✅ |
 | S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ✅ |
 | S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ✅ |
-| S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ⬜ |
+| S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ✅ |
 | S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ⬜ |
 | S-20 | As a user, search finds funds, and a company page shows its institutional holders. | UI-1, UI-2 | ⬜ |
 
@@ -597,3 +597,33 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
   manager that hasn't filed yet, a filing in thousands; the turnover and top-10 arithmetic; page
   queries equal the rebuild; an incremental rebuild equals a full one; a new split marks its
   quarter dirty.
+
+### S-18 Fund page
+
+- `/fund/<CIK>`: the manager's name, CIK, file number, EDGAR link, the other managers its reports
+  include, and its latest notice (13F-NT: whose reports hold its positions) on one line. Filers
+  that also file Forms 3/4/5 link to their insider page; the insider page links back, and sends
+  a filer with only 13F reports to its fund page.
+- A quarter picker (period of report) and tiles for the quarter: long value and its change, positions
+  and options, top-10 weight, turnover, new and sold-out positions, and the public date. Filing
+  flags (totals, amendments, units) are listed; a notice says when the quarter awaits a rebuild.
+- Holdings, paged and sorted on the server: shares, value, weight, change, change in shares and
+  percent (after splits; a split applied is named), and the value the quarter before. Filters:
+  kind (long, options, shares, principal, calls, puts), change, and a search by ticker, name or
+  CUSIP. CSV of every matching row (up to 100,000). Each row opens to the position's history, as
+  reported each quarter. The quarter's filings link to EDGAR (UI-9) with their amendment type and
+  unit correction.
+- Long value by quarter (columns, one hue, the latest labeled, every value on hover and focus) and
+  the quarters table (sortable, CSV); sectors as ranked bars by SIC major group.
+- SIC codes: companies only held by funds get theirs from SEC's submissions API during mapping
+  runs, most valuable first, 500 a run (`sources/identifiers/sic.py`); a company without one is
+  marked so it isn't asked again.
+- API: `GET /api/managers/{cik}`, `/holdings` (`quarter`, `kind`, `change`, `q`, `sort`, `order`,
+  `offset`, `limit`), `/holdings.csv`, `/positions?key=`, `/sectors`; `GET /api/filers/{cik}`
+  says `is_manager` and `has_insider_filings`.
+- Live, on the dev database: BlackRock (6,007 positions) loads in 0.5 s, its CSV in 1.4 s;
+  State Street's holdings in 0.1 s; a position's history in 0.2 s (NF-P1).
+- Deferred: "as-held" versus "copy" performance (phase 3, BT-9); the page says so.
+- Tests (`tests/integration/test_funds_api.py`): paging past the end, sorting, filters, CSV, unit
+  corrections shown, a position held under two CUSIPs, sectors; the SIC parser and sectors; SIC
+  filled during a mapping run.

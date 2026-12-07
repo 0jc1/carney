@@ -10,7 +10,7 @@ from sqlalchemy import Engine
 
 from carney import __version__
 from carney.api import auth
-from carney.api.routers import cusips, entities, health, insider, prices, returns, status
+from carney.api.routers import cusips, entities, funds, health, insider, prices, returns, status
 from carney.config import Settings, get_settings
 from carney.db.engine import make_engine, session_factory
 
@@ -37,6 +37,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     app.include_router(auth.build_router(settings), prefix="/api")
     app.include_router(insider.router, prefix="/api")
     app.include_router(entities.router, prefix="/api")
+    app.include_router(funds.router, prefix="/api")
     app.include_router(status.router, prefix="/api")
     app.include_router(cusips.router, prefix="/api")
     app.include_router(prices.router, prefix="/api")

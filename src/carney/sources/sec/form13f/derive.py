@@ -108,7 +108,7 @@ held_rows AS (
             ELSE 'N:' || coalesce(upper(h.name), '')
         END AS position_key,
         coalesce(h.put_call, h.amount_type, 'SH') AS kind,
-        h.cusip, m.security_id, h.amount, h.value * r.unit AS dollars
+        h.cusip, h.name, m.security_id, h.amount, h.value * r.unit AS dollars
     FROM holding_13f AS h
     JOIN reports AS r ON r.filing_id = h.filing_id
     LEFT JOIN cusip_map AS m ON m.cusip = h.cusip
@@ -120,6 +120,7 @@ pos AS (
         coalesce(sum(amount), 0)::float8 AS shares,
         coalesce(sum(dollars), 0)::float8 AS value,
         (array_agg(cusip ORDER BY dollars DESC NULLS LAST))[1] AS cusip,
+        (array_agg(name ORDER BY dollars DESC NULLS LAST))[1] AS reported_name,
         max(security_id) AS security_id
     FROM held_rows
     GROUP BY manager_id, quarter, position_key, kind
@@ -127,6 +128,7 @@ pos AS (
 paired AS (
     SELECT manager_id, position_key, kind,
         coalesce(c.cusip, p.cusip) AS cusip,
+        coalesce(c.reported_name, p.reported_name) AS reported_name,
         coalesce(c.security_id, p.security_id) AS security_id,
         c.quarter IS NOT NULL AS held,
         p.quarter IS NOT NULL AS held_before,
@@ -199,7 +201,8 @@ def positions_query(*, manager: bool = False, cusips: bool = False) -> str:
     """SQL for positions with changes (see the module docstring), one row per position held
     this quarter or sold out since the last; parameters ``quarter``, ``previous``, ``within``,
     and ``manager_id`` or ``cusips`` (a text array) to filter. Columns: manager_id,
-    position_key, kind, cusip, security_id, held, held_before, shares, value, prev_shares_raw,
+    position_key, kind, cusip, reported_name, security_id, held, held_before, shares, value,
+    prev_shares_raw,
     prev_value, has_previous, split_factor, prev_shares, change, bought, sold."""
     raw = _RAW_POSITIONS.format(
         reports="AND f.manager_id = :manager_id" if manager else "",
@@ -470,6 +473,8 @@ _INSERT_SECURITIES = """
         SELECT c.position_key, c.kind,
             (array_agg(c.cusip ORDER BY c.value DESC, c.prev_value DESC))[1] AS cusip,
             max(c.security_id) AS security_id,
+            (array_agg(c.reported_name ORDER BY c.value DESC, c.prev_value DESC))[1]
+                AS reported_name,
             count(*) FILTER (WHERE c.held) AS holders,
             count(*) FILTER (WHERE c.held_before AND c.has_previous) AS prev_holders,
             count(*) FILTER (WHERE c.change = 'new') AS new_holders,
@@ -491,7 +496,7 @@ _INSERT_SECURITIES = """
     )
     SELECT :quarter, g.position_key, g.kind, g.cusip, m.issuer_id, g.security_id,
         coalesce(s.ticker, m.ticker),
-        coalesce(i.name, m.list_name, m.name),
+        coalesce(i.name, m.list_name, m.name, g.reported_name),
         g.holders, g.prev_holders, g.new_holders, g.added, g.reduced, g.unchanged, g.sold_out,
         g.first_report, g.shares, g.prev_shares, g.value, g.prev_value, g.bought, g.sold,
         coalesce(sp.factor, 1),

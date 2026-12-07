@@ -24,6 +24,7 @@ from carney.ingest.runs import start_run
 from carney.net.sec import SecClient
 from carney.sources.identifiers import mapping
 from carney.sources.identifiers.list13f import LIST_PAGE
+from carney.sources.identifiers.sic import SUBMISSIONS_URL
 from carney.sources.prices.tickers import COMPANY_TICKERS_URL
 from carney.sources.sec.context import SecContext, open_sec
 from carney.sources.sec.form13f.loader import load_filings
@@ -74,6 +75,7 @@ FIGI = {
 }
 
 
+CAESARS_CIK = "0001590895"
 LIST_URL = "https://www.sec.gov/files/investment/13flist2026q3.txt"
 
 
@@ -83,6 +85,9 @@ def fake_sec() -> FakeSec:
     fake.routes[COMPANY_TICKERS_URL] = json.dumps(LISTING).encode()
     fake.routes[LIST_PAGE] = b'<a href="/files/investment/13flist2026q3.txt">TXT</a>'
     fake.routes[LIST_URL] = (SEC_FIXTURES / "13flist2026q3_subset.txt").read_bytes()
+    fake.routes[SUBMISSIONS_URL.format(cik=CAESARS_CIK)] = json.dumps(
+        {"cik": "1590895", "sic": "7011", "sicDescription": "Hotels & Motels"}
+    ).encode()
     return fake
 
 
@@ -198,6 +203,11 @@ def test_mapping_run(ctx: SecContext, figi: FakeFigi, fake_sec: FakeSec) -> None
         assert session.scalar(select(Issuer.name).where(Issuer.cik == "0001590895")) == (
             "Caesars Entertainment, Inc."
         )
+        # SIC codes from SEC's submissions API; a company SEC has none for is marked checked.
+        sics = dict(session.execute(select(Issuer.cik, Issuer.sic)).all())
+        assert sics["0001590895"] == "7011"
+        assert "" in sics.values()
+        assert None not in {sics[cik] for cik in sics if cik != "0001415404"}
         quarters = {
             q.quarter: q for q in session.scalars(select(Quarter13F).order_by(Quarter13F.quarter))
         }
@@ -208,6 +218,7 @@ def test_mapping_run(ctx: SecContext, figi: FakeFigi, fake_sec: FakeSec) -> None
     again = run_mapping(ctx, figi)
     assert len(figi.requests) == 1
     assert fake_sec.requests.count(LIST_PAGE) == 1
+    assert again.stats.get("sic_looked_up", 0) == 0
     assert again.stats.get("cusip_quarters_collected", 0) == 0
 
 

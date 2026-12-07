@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from carney.api.deps import DbSession
 from carney.api.schemas import FilerRef, IssuerRef, Roles, filer_sec_url, issuer_sec_url
-from carney.queries import entities, search
+from carney.queries import entities, funds, search
 from carney.sources.sec.edgar import EASTERN
 
 router = APIRouter(tags=["entities"])
@@ -121,6 +121,10 @@ class FilerDetail(FilerRef):
     sec_url: str
     latest_public_date: date | None
     companies: list[Relationship]
+    #: Files Forms 3, 4, 5 (otherwise the insider page has nothing to show).
+    has_insider_filings: bool
+    #: Files 13F reports: it has a fund page.
+    is_manager: bool
 
 
 def _totals(totals: entities.TradeTotals) -> TradeTotals:
@@ -189,4 +193,6 @@ def filer_detail(db: DbSession, cik: str) -> FilerDetail:
         sec_url=filer_sec_url(filer.cik),
         latest_public_date=entities.latest_public_date(db, filer_id=filer.id),
         companies=[_relationship(r) for r in entities.relationships(db, filer_id=filer.id)],
+        has_insider_filings=funds.has_insider_filings(db, filer.id),
+        is_manager=funds.is_manager(db, filer.id),
     )

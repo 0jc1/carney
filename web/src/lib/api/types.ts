@@ -49,3 +49,13 @@ export type FeedQuery = Omit<
 >;
 export type FeedSort = NonNullable<FeedQuery['sort']>;
 export type SortOrder = NonNullable<FeedQuery['order']>;
+export type ManagerDetail = Schemas['ManagerDetail'];
+export type FundQuarter = Schemas['FundQuarter'];
+export type FundHolding = Schemas['FundHolding'];
+export type FundFiling = Schemas['FundFiling'];
+export type HoldingsPage = Schemas['HoldingsPage'];
+export type SectorWeight = Schemas['SectorWeight'];
+export type PositionPoint = Schemas['PositionPoint'];
+export type HoldingsQuery = NonNullable<
+	operations['manager_holdings_api_managers__cik__holdings_get']['parameters']['query']
+>;

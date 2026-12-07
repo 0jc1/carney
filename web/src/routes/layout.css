@@ -36,6 +36,8 @@
 	/* Chart marks: a buy/sell pair told apart by lightness too (colour-blind safe). */
 	--chart-buy: oklch(0.48 0.13 150);
 	--chart-sell: oklch(0.68 0.18 30);
+	/* One hue for magnitude (single-series bars), checked with the dataviz validator. */
+	--chart-value: oklch(0.55 0.13 250);
 }
 
 .dark {
@@ -61,6 +63,7 @@
 	--sell: oklch(0.7 0.18 25);
 	--chart-buy: oklch(0.69 0.14 150);
 	--chart-sell: oklch(0.55 0.18 27);
+	--chart-value: oklch(0.66 0.13 250);
 }
 
 @theme inline {
@@ -99,6 +102,7 @@
 	--color-estimate: var(--estimate);
 	--color-chart-buy: var(--chart-buy);
 	--color-chart-sell: var(--chart-sell);
+	--color-chart-value: var(--chart-value);
 }
 
 @layer base {

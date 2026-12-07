@@ -102,6 +102,10 @@ for listed companies Yahoo fails on.
 - **Insider page:** the companies they report at, their roles, their transactions, and the returns after each
   open-market purchase and sale: from the first open after the filing was public to 5, 20, 60 and 120 trading
   days later, raw and against SPY, with averages.
+- **Fund page** (`/fund/<CIK>`): a 13F manager's holdings for any quarter it reported, with each position's
+  change from the quarter before (new, added, reduced, sold out; adjusted for splits), weights, long value
+  by quarter, sectors, top-10 weight, turnover and the filings behind it. Each position opens to its
+  history. Values are as reported at the quarter's end; 13F reports are public up to 45 days later.
 - **Status:** per source (insider filings, 13F holdings), the latest filing loaded, counts, queued and
   failed documents, rows with data-quality flags (implausible prices, holdings that don't add up, prices far
   outside the day's range, 13F totals that don't match the cover page, guessed amendment types), the

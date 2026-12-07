@@ -358,6 +358,106 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/managers/{cik}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Detail
+		 * @description A 13F manager: its quarters (newest first), other managers named, and its latest notice.
+		 */
+		get: operations['manager_detail_api_managers__cik__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}/holdings': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Holdings
+		 * @description The manager's positions in a quarter with their changes, paged and sorted on the server.
+		 */
+		get: operations['manager_holdings_api_managers__cik__holdings_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}/holdings.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Holdings Csv
+		 * @description Every matching position of the quarter (up to 100,000) as CSV.
+		 */
+		get: operations['manager_holdings_csv_api_managers__cik__holdings_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}/positions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Position
+		 * @description One position's history across every quarter the manager reported it.
+		 */
+		get: operations['manager_position_api_managers__cik__positions_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}/sectors': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Sectors
+		 * @description Long value by SIC major group, largest first.
+		 */
+		get: operations['manager_sectors_api_managers__cik__sectors_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/runs': {
 		parameters: {
 			query?: never;
@@ -716,8 +816,12 @@ export interface components {
 			cik: string;
 			/** Companies */
 			companies: components['schemas']['Relationship'][];
+			/** Has Insider Filings */
+			has_insider_filings: boolean;
 			/** Id */
 			id: number;
+			/** Is Manager */
+			is_manager: boolean;
 			/** Kind */
 			kind: string;
 			/** Latest Public Date */
@@ -902,6 +1006,140 @@ export interface components {
 			 */
 			job: 'form13f-retry';
 		};
+		/** FundFiling */
+		FundFiling: {
+			/** Accession */
+			accession: string;
+			/** Amendment No */
+			amendment_no: number | null;
+			/** Confidential Omitted */
+			confidential_omitted: boolean | null;
+			/** Current */
+			current: boolean;
+			/** Effective Type */
+			effective_type: string | null;
+			/** Entry Total */
+			entry_total: number | null;
+			/**
+			 * Filed Date
+			 * Format: date
+			 */
+			filed_date: string;
+			/** Flags */
+			flags: string[];
+			/** Form Type */
+			form_type: string;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Report Type */
+			report_type: string;
+			/** Unit Fix */
+			unit_fix: number;
+			/** Url */
+			url: string | null;
+			/** Value Total */
+			value_total: number | null;
+			/** Value Unit */
+			value_unit: number;
+		};
+		/**
+		 * FundHolding
+		 * @description One position in the quarter, with its change from the quarter before (13F-5). Values in
+		 *     dollars; ``weight`` is the share of the long value (shares and principal amounts only).
+		 */
+		FundHolding: {
+			/** Change */
+			change: string;
+			/** Change Pct */
+			change_pct: number | null;
+			/** Change Shares */
+			change_shares: number | null;
+			/** Cusip */
+			cusip: string | null;
+			/** Issuer Cik */
+			issuer_cik: string | null;
+			/** Issuer Name */
+			issuer_name: string | null;
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string | null;
+			/** Position Key */
+			position_key: string;
+			/** Prev Shares */
+			prev_shares: number;
+			/** Prev Value */
+			prev_value: number;
+			/** Shares */
+			shares: number;
+			/** Split Factor */
+			split_factor: number;
+			/** Ticker */
+			ticker: string | null;
+			/** Title Of Class */
+			title_of_class: string | null;
+			/** Value */
+			value: number;
+			/** Weight */
+			weight: number | null;
+		};
+		/**
+		 * FundQuarter
+		 * @description One quarter of the manager's reports, summarized (values in dollars, corrected for
+		 *     units). ``quarter`` is the period of report; the public dates are when the filings were.
+		 */
+		FundQuarter: {
+			/** Added */
+			added: number;
+			/** Bought */
+			bought: number | null;
+			/**
+			 * First Public
+			 * Format: date
+			 */
+			first_public: string;
+			/** Flags */
+			flags: string[];
+			/** Has Previous */
+			has_previous: boolean;
+			/**
+			 * Last Public
+			 * Format: date
+			 */
+			last_public: string;
+			/** Long Value */
+			long_value: number;
+			/** New Positions */
+			new_positions: number;
+			/** Options */
+			options: number;
+			/** Positions */
+			positions: number;
+			/** Prev Long Value */
+			prev_long_value: number | null;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Reduced */
+			reduced: number;
+			/** Reported Value */
+			reported_value: number;
+			/** Sold */
+			sold: number | null;
+			/** Sold Out */
+			sold_out: number;
+			/** Top10 Weight */
+			top10_weight: number | null;
+			/** Turnover */
+			turnover: number | null;
+			/** Unchanged */
+			unchanged: number;
+		};
 		/** HTTPValidationError */
 		HTTPValidationError: {
 			/** Detail */
@@ -918,6 +1156,38 @@ export interface components {
 			status: 'ok' | 'degraded';
 			/** Version */
 			version: string;
+		};
+		/**
+		 * HoldingSort
+		 * @enum {string}
+		 */
+		HoldingSort:
+			| 'value'
+			| 'weight'
+			| 'shares'
+			| 'change_shares'
+			| 'change_pct'
+			| 'prev_value'
+			| 'name'
+			| 'ticker';
+		/** HoldingsPage */
+		HoldingsPage: {
+			/** Filings */
+			filings: components['schemas']['FundFiling'][];
+			/** Items */
+			items: components['schemas']['FundHolding'][];
+			/**
+			 * Previous
+			 * Format: date
+			 */
+			previous: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Total */
+			total: number;
 		};
 		/** HorizonReturn */
 		HorizonReturn: {
@@ -1125,10 +1395,70 @@ export interface components {
 			/** Job Ids */
 			job_ids: number[];
 		};
+		/**
+		 * Kind
+		 * @description Which rows: long positions (shares and principal amounts), options, or one kind.
+		 * @enum {string}
+		 */
+		Kind: 'long' | 'options' | 'SH' | 'PRN' | 'CALL' | 'PUT';
 		/** LoginRequest */
 		LoginRequest: {
 			/** Password */
 			password: string;
+		};
+		/** ManagerDetail */
+		ManagerDetail: {
+			/** Cik */
+			cik: string;
+			/** File Number */
+			file_number: string | null;
+			/** Has Insider Filings */
+			has_insider_filings: boolean;
+			/** Id */
+			id: number;
+			/** Included Managers */
+			included_managers: components['schemas']['OtherManager'][];
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string;
+			notice: components['schemas']['Notice'] | null;
+			/** Quarters */
+			quarters: components['schemas']['FundQuarter'][];
+			/** Rebuild Pending */
+			rebuild_pending: boolean;
+			/** Sec Url */
+			sec_url: string;
+		};
+		/**
+		 * Notice
+		 * @description The manager's latest 13F notice: its holdings are reported by other managers.
+		 */
+		Notice: {
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Reported By */
+			reported_by: components['schemas']['OtherManager'][];
+		};
+		/**
+		 * OtherManager
+		 * @description Another manager named on a cover or summary page.
+		 */
+		OtherManager: {
+			/** Cik */
+			cik?: string | null;
+			/** File Number */
+			file_number?: string | null;
+			/** Name */
+			name?: string | null;
 		};
 		/** Override */
 		Override: {
@@ -1158,6 +1488,23 @@ export interface components {
 			/** Name */
 			name: string;
 			roles: components['schemas']['Roles'];
+		};
+		/**
+		 * PositionPoint
+		 * @description A position in one quarter, as reported (shares not adjusted for later splits).
+		 */
+		PositionPoint: {
+			/** Kind */
+			kind: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Shares */
+			shares: number;
+			/** Value */
+			value: number;
 		};
 		/**
 		 * PriceStatus
@@ -1333,6 +1680,17 @@ export interface components {
 			issuers: components['schemas']['IssuerHit'][];
 			/** Query */
 			query: string;
+		};
+		/** SectorWeight */
+		SectorWeight: {
+			/** Name */
+			name: string;
+			/** Positions */
+			positions: number;
+			/** Value */
+			value: number;
+			/** Weight */
+			weight: number | null;
 		};
 		/**
 		 * SecurityPrices
@@ -2324,6 +2682,185 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_detail_api_managers__cik__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ManagerDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_holdings_api_managers__cik__holdings_get: {
+		parameters: {
+			query?: {
+				/** @description Any day of the quarter (default: latest) */
+				quarter?: string | null;
+				kind?: components['schemas']['Kind'] | null;
+				/** @description new | added | reduced | unchanged | sold_out | first_report */
+				change?: string[] | null;
+				q?: string | null;
+				sort?: components['schemas']['HoldingSort'];
+				order?: string;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HoldingsPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_holdings_csv_api_managers__cik__holdings_csv_get: {
+		parameters: {
+			query?: {
+				quarter?: string | null;
+				kind?: components['schemas']['Kind'] | null;
+				/** @description new | added | reduced | unchanged | sold_out | first_report */
+				change?: string[] | null;
+				q?: string | null;
+				sort?: components['schemas']['HoldingSort'];
+				order?: string;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_position_api_managers__cik__positions_get: {
+		parameters: {
+			query: {
+				/** @description A position_key */
+				key: string;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PositionPoint'][];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_sectors_api_managers__cik__sectors_get: {
+		parameters: {
+			query?: {
+				quarter?: string | null;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SectorWeight'][];
+				};
 			};
 			/** @description Validation Error */
 			422: {

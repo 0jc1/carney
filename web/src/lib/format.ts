@@ -162,3 +162,37 @@ export const PRICE_FLAG_LABELS: Record<string, string> = {
 	jump: 'Move larger than the jump threshold',
 	gap: 'More than six days after the previous bar'
 };
+
+/** A quarter end (period of report) as "Q2 2026". */
+export function quarterLabel(value: string | null | undefined): string {
+	if (!value) return '—';
+	const month = Number(value.slice(5, 7));
+	return `Q${Math.ceil(month / 3)} ${value.slice(0, 4)}`;
+}
+
+/** Quarter-over-quarter changes of a 13F position (13F-5). */
+export const CHANGE_LABELS: Record<string, { label: string; title: string }> = {
+	new: { label: 'New', title: 'Not held the quarter before' },
+	added: { label: 'Added', title: 'More shares than the quarter before (after splits)' },
+	reduced: { label: 'Reduced', title: 'Fewer shares than the quarter before (after splits)' },
+	unchanged: { label: 'Unchanged', title: 'Within 0.1% of the quarter before (after splits)' },
+	sold_out: { label: 'Sold out', title: 'Held the quarter before, not now' },
+	first_report: {
+		label: 'First report',
+		title: 'No holdings report for the quarter before, so no change is known'
+	}
+};
+
+/** 13F row kinds: shares, principal amounts (bonds) and options. */
+export const KIND_LABELS: Record<string, string> = {
+	SH: 'Shares',
+	PRN: 'Principal',
+	CALL: 'Call',
+	PUT: 'Put'
+};
+
+/** Flags on a security's quarter (splits). */
+export const SPLIT_FLAG_LABELS: Record<string, string> = {
+	split_unconfirmed: 'A split in the price data that holders’ shares don’t show: not applied',
+	split_inferred: 'A split inferred from holders’ shares (not in the price data)'
+};

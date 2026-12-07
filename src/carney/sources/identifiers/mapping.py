@@ -56,6 +56,7 @@ from carney.sources.identifiers.list13f import (
     parse_list,
 )
 from carney.sources.identifiers.names import any_agree, name_key
+from carney.sources.identifiers.sic import fill_sic
 from carney.sources.prices.tickers import (
     COMPANY_TICKERS_URL,
     ListedTicker,
@@ -829,6 +830,9 @@ def _map(
                 changed.add(row.cusip)
                 run.add(cusips_name_matched=1)
         session.commit()
+
+    run.note(stage="SIC codes")
+    fill_sic(ctx, run)
 
     run.note(stage="linking securities")
     with ctx.sessions() as session:

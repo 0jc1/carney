@@ -196,3 +196,19 @@ def test_preferreds_and_long_exchange_codes() -> None:
         "US",
         "Preferred Stock",
     )
+
+
+def test_sic_from_submissions_and_sectors() -> None:
+    from carney.sources.identifiers.sic import UNCLASSIFIED, parse_submissions, sector
+
+    assert parse_submissions(b'{"sic": "3571", "sicDescription": "Electronic Computers"}') == (
+        "3571",
+        "Electronic Computers",
+    )
+    assert parse_submissions(b'{"sic": "100", "sicDescription": "Agri"}') == ("0100", "Agri")
+    # Funds and trusts often have none: stored empty, so they aren't asked about again.
+    assert parse_submissions(b'{"sic": "", "sicDescription": ""}') == ("", None)
+    assert parse_submissions(b"[]") == ("", None)
+    assert sector("3674") == "Electronic Equipment and Semiconductors"
+    assert sector("7372") == "Business Services and Software"
+    assert sector("") == sector(None) == sector("0000") == UNCLASSIFIED
