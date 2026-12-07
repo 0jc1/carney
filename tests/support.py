@@ -18,6 +18,11 @@ FIXTURES = Path(__file__).parent / "fixtures"
 SEC_FIXTURES = FIXTURES / "sec"
 SUBMISSIONS = SEC_FIXTURES / "submissions"
 DATASET_SUBSET = SEC_FIXTURES / "2024q4_form345_subset.zip"
+#: Real 13F filings: data set subsets from before and after values went to dollars (2023), and
+#: full submissions of some of the same filings.
+FORM13F = SEC_FIXTURES / "form13f"
+FORM13F_2022 = FORM13F / "2022q4_form13f_subset.zip"
+FORM13F_2026 = FORM13F / "01jun2026-31aug2026_form13f_subset.zip"
 VALID_UA = "carney-tests tests@carney.invalid"
 
 
@@ -27,6 +32,14 @@ def submission(accession: str) -> bytes:
 
 def submission_accessions() -> list[str]:
     return sorted(p.stem for p in SUBMISSIONS.glob("*.txt"))
+
+
+def form13f_submission(accession: str) -> bytes:
+    return (FORM13F / f"{accession}.txt").read_bytes()
+
+
+def form13f_submission_accessions() -> list[str]:
+    return sorted(p.stem for p in FORM13F.glob("*.txt"))
 
 
 def make_filing(

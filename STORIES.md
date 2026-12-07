@@ -22,10 +22,21 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-11 | As a user, a feed lists new insider disclosures, filterable by form, trade type, value and role. | UI-6, UI-8, UI-9 | ✅ |
 | S-12 | As a user, checks run after each ingest flag suspect rows (Form 4 share math, duplicate accessions, implausible prices), and the status page shows what they found. | NF-R3 | ✅ |
 
+## Phase 2: 13F holdings, CUSIP mapping, fund pages, consensus screener
+
+| # | Story | SRS | Status |
+|---|---|---|---|
+| S-13 | As a user, 13F filings (holdings reports, notices, combination reports and their amendments) are stored as reported, with amendments applied, puts and calls kept apart and totals checked against the cover page. | 13F-1 to 13F-4, 13F-6, ING-8, NF-M2, NF-R3 | ✅ |
+| S-14 | As the operator, 13F filings are backfilled from 2020 with the quarterly data sets, the last two quarters load on first start, and new filings arrive hourly. | ING-1 to ING-3, ING-9, NF-U1 | ⬜ |
+| S-15 | As a user, the securities in 13F filings are mapped to tickers and companies from free sources, with history. | ID-1 to ID-3 | ⬜ |
+| S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ⬜ |
+| S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ⬜ |
+| S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ⬜ |
+| S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ⬜ |
+| S-20 | As a user, search finds funds, and a company page shows its institutional holders. | UI-1, UI-2 | ⬜ |
+
 ## Later phases (SRS Appendix A)
 
-- **Phase 2:** 13F bulk and incremental ingest, CUSIP→ticker mapping (OpenFIGI, SEC 13(f) list), fund
-  pages, quarter-over-quarter changes, consensus screener (13F-1 to 13F-5, ID-1 to ID-4, UI-4, AN-3).
 - **Phase 3:** backtest engine with no-look-ahead tests, insider and 13F templates, attempt log, bias
   report (BT-1 to BT-13, AN-5, NF-M3).
 - **Phase 4:** Congress PTRs (House, then Senate), member pages and templates (CG-1 to CG-8, UI-5).
@@ -359,6 +370,69 @@ show them.
 - `share_math` and `off_market` are warnings: the value stays, with a ⚠ beside it.
 - Duplicate accessions: prevented by construction. Filings are unique by accession number, and
   loading replaces in place.
-- Still to come: 13F totals against the cover page (phase 2). Holdings across filings (the first
+- 13F totals against the cover page: see S-13. Holdings across filings (the first
   row against the insider's previous filing) aren't compared: gifts, splits and unreported
   changes break that chain too often to tell errors apart.
+
+### S-13 13F filings
+
+Each 13F filing is a `filing` row (no issuer) plus a `filing_13f` row for its cover and summary
+pages. Its information table goes to `holding_13f` as reported. Code is in
+`carney/sources/sec/form13f/`; nothing fetches 13F filings yet (S-14).
+
+- Two parsers, one result (`Form13F`):
+  - the quarterly data sets (`bulk.py`);
+  - EDGAR full submissions (`xml_parser.py`).
+  - Tests check that both give the same filing, row for row, for five real filings: before and
+    after 2023, a notice, a combination report, and a "new holdings" amendment.
+- What is stored (13F-1, 13F-4, 13F-6):
+  - from the cover and summary pages: manager, quarter (period of report), report type
+    (holdings, notice or combination), amendment number and type, entry and value totals, and
+    whether confidential holdings were left out;
+  - the other managers included in the report;
+  - for notices and combination reports, the managers that report for this one;
+  - every row as filed. Puts and calls are separate rows (`put_call`), never added to shares.
+- Values stay in the units filed: `value_unit` is 1000 for filings before 2023-01-03, else 1
+  (13F-2). The ×1000 unit check needs prices across managers, so it comes with S-17.
+- CUSIPs (`carney/sources/identifiers/cusip.py`): check digits are validated. Lost leading zeros
+  and missing check digits are repaired when the check digit confirms the fix; the filed value is
+  kept in `cusip_reported`. Unfixable CUSIPs and placeholders (`000000000`) are flagged, not
+  dropped.
+- Unreadable numbers and codes become null, with a row flag (`bad_value`, `bad_code`, ...).
+- Checks (NF-R3), recomputed whenever rows change:
+  - `total_mismatch`: the rows' sum is off the cover total by more than rounding (one unit per row,
+    or 0.5%);
+  - `count_mismatch`: the row count differs from a non-zero entry total;
+  - `missing_table`: no rows, but an entry total above zero.
+  - An entry total of 0 with rows present is common filing-agent output and is not flagged.
+- Amendments (13F-3, ING-8) are resolved per manager and quarter (`amendments.py`), whatever order
+  the filings arrive in:
+  - the first 13F-HR is the report; a restatement replaces everything so far; a "new holdings"
+    amendment adds to it; a 13F-HR filed again replaces it (flag `refiled`);
+  - the label is checked: a "new holdings" amendment most of whose rows repeat positions already
+    reported (same CUSIP, amount and put/call) is a restatement, and an unlabeled amendment is
+    whichever its rows say (flag `amendment_type_guessed`). Amounts count because some "new
+    holdings" add rows in a security the report already lists;
+  - a restatement without rows amends the cover only (`empty_restatement`); one much smaller than
+    what it replaces is flagged `partial_restatement`;
+  - an amendment whose original isn't loaded stands alone (`orphan_amendment`) until it arrives;
+  - superseded filings point at the current version, and `effective_from`/`effective_to` record
+    when each filing's holdings were current, for phase 3's as-of-date views.
+  - Notices take no part.
+- Loading (`loader.py`): rows go in with COPY. A filing already loaded is skipped; an EDGAR
+  document replaces a data set row in place. Each write holds an advisory lock on its managers
+  (hashed into 64 buckets) before it reads anything, so a backfill and the hourly pass can't
+  resolve one manager's amendments from partial views. Loads mark their quarter and the next
+  dirty for S-17's rebuild (`quarter_13f`).
+- The data set reader streams the 400 MB information table. A filing's rows are contiguous but not
+  in document order, so they are sorted by `INFOTABLE_SK`. Quoted fields are unquoted per field,
+  so a stray quote can't swallow the rest of the file.
+- Measured on the Jun–Aug 2026 data set (11,852 filings, 3.83M rows):
+  - reading takes 24 s; loading takes 112 s in batches of 2,000 filings or 50,000 rows, with a peak
+    of 165 MB;
+  - it takes 700 MB in the database, so 2020 to now will be about 14 GB;
+  - a second load skips everything in 33 s;
+  - flags raised: 207 orphan amendments (originals in an earlier window), 131 count and 101 total
+    mismatches, 20 guessed amendment types, 5 partial restatements.
+- Fixtures (`tests/fixtures/sec/form13f/`): real data set subsets from 2022 Q4 (values in
+  thousands) and Jun–Aug 2026 (dollars), and five full submissions.
