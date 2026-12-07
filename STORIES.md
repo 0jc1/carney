@@ -29,7 +29,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-13 | As a user, 13F filings (holdings reports, notices, combination reports and their amendments) are stored as reported, with amendments applied, puts and calls kept apart and totals checked against the cover page. | 13F-1 to 13F-4, 13F-6, ING-8, NF-M2, NF-R3 | ✅ |
 | S-14 | As the operator, 13F filings are backfilled from 2020 with the quarterly data sets, the last two quarters load on first start, and new filings arrive hourly. | ING-1 to ING-3, ING-9, NF-U1 | ✅ |
 | S-15 | As a user, the securities in 13F filings are mapped to tickers and companies from free sources, with history. | ID-1 to ID-3 | ✅ |
-| S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ⬜ |
+| S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ✅ |
 | S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ⬜ |
 | S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ⬜ |
 | S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ⬜ |
@@ -536,3 +536,18 @@ source, its confidence and a note on why (ID-1). A run:
 - Tests: a fake OpenFIGI with real CUSIPs from a filing; the name checks; listing choice; the
   13(f) list parser on real lines from 2020 and 2026; 429 handling; overrides; time limit; links
   following securities; coverage.
+
+### S-16 Mapping review
+
+- `/status/cusips` (linked from the CUSIP card): mappings that need review are the ones not found,
+  invalid, low confidence or delisted, without an override, most valuable first. Other views:
+  all, and overrides. Search by CUSIP, ticker or name, sort, page.
+- Each row shows what filers, SEC's 13(f) list and OpenFIGI call the security, the quarters it was
+  held, its value and holders, and the mapping with its source, confidence and note.
+- An override sets a ticker, a company CIK, or "not a listed security", with a note (ID-4).
+  It is stored in `cusip_override` and applied at once: the mapping changes, the security is
+  relinked and the quarters holding it are marked for rebuilding. Mapping runs never look an
+  overridden CUSIP up again and reapply overrides each run. Removing an override sends the CUSIP
+  back to the queue.
+- API: `GET /api/cusips` (`view`, `status`, `confidence`, `q`, `sort`, `order`, `offset`,
+  `limit`), `GET /api/cusips/{cusip}`, `PUT` and `DELETE /api/cusips/{cusip}/override`.

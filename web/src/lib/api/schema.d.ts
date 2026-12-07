@@ -55,6 +55,68 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/cusips': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Cusips
+		 * @description CUSIP mappings, most valuable first. ``view``: review (not found, invalid, low confidence
+		 *     and delisted, without an override), all, or overrides.
+		 */
+		get: operations['list_cusips_api_cusips_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/cusips/{cusip}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get Cusip */
+		get: operations['get_cusip_api_cusips__cusip__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/cusips/{cusip}/override': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Put Override
+		 * @description Map a CUSIP by hand (ID-4); applied now, and kept through later mapping runs.
+		 */
+		put: operations['put_override_api_cusips__cusip__override_put'];
+		post?: never;
+		/**
+		 * Delete Override
+		 * @description Remove an override: the CUSIP is looked up again on the next mapping run.
+		 */
+		delete: operations['delete_override_api_cusips__cusip__override_delete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/failures': {
 		parameters: {
 			query?: never;
@@ -470,6 +532,62 @@ export interface components {
 			quarter: string;
 			/** Value */
 			value: number;
+		};
+		/** CusipMapping */
+		CusipMapping: {
+			/** Attempted At */
+			attempted_at: string | null;
+			/** Attempts */
+			attempts: number;
+			/** Confidence */
+			confidence: string | null;
+			/** Cusip */
+			cusip: string;
+			/** Exchange */
+			exchange: string | null;
+			/** Figi */
+			figi: string | null;
+			/** Figi Name */
+			figi_name: string | null;
+			/** First Quarter */
+			first_quarter: string | null;
+			/** Holders */
+			holders: number | null;
+			issuer: components['schemas']['IssuerRef'] | null;
+			/** Last Quarter */
+			last_quarter: string | null;
+			/** Linked */
+			linked: boolean;
+			/** List Class */
+			list_class: string | null;
+			/** List Name */
+			list_name: string | null;
+			/** Market Sector */
+			market_sector: string | null;
+			/** Name */
+			name: string | null;
+			/** Note */
+			note: string | null;
+			override: components['schemas']['Override'] | null;
+			/** Security Type */
+			security_type: string | null;
+			/** Source */
+			source: string | null;
+			/** Status */
+			status: string;
+			/** Ticker */
+			ticker: string | null;
+			/** Title Of Class */
+			title_of_class: string | null;
+			/** Value */
+			value: number | null;
+		};
+		/** CusipPage */
+		CusipPage: {
+			/** Items */
+			items: components['schemas']['CusipMapping'][];
+			/** Total */
+			total: number;
 		};
 		/**
 		 * CusipStatus
@@ -992,6 +1110,20 @@ export interface components {
 		LoginRequest: {
 			/** Password */
 			password: string;
+		};
+		/** Override */
+		Override: {
+			/** Issuer Cik */
+			issuer_cik?: string | null;
+			/**
+			 * No Security
+			 * @default false
+			 */
+			no_security: boolean;
+			/** Note */
+			note?: string | null;
+			/** Ticker */
+			ticker?: string | null;
 		};
 		/**
 		 * Owner
@@ -1565,6 +1697,141 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['SessionInfo'];
+				};
+			};
+		};
+	};
+	list_cusips_api_cusips_get: {
+		parameters: {
+			query?: {
+				view?: 'review' | 'all' | 'overrides';
+				status?: ('pending' | 'mapped' | 'unlisted' | 'not_found' | 'invalid') | null;
+				confidence?: ('high' | 'low') | null;
+				q?: string | null;
+				sort?: 'value' | 'holders' | 'last_quarter' | 'cusip';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CusipPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	get_cusip_api_cusips__cusip__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cusip: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CusipMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	put_override_api_cusips__cusip__override_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cusip: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['Override'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CusipMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	delete_override_api_cusips__cusip__override_delete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cusip: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CusipMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
 				};
 			};
 		};

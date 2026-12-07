@@ -393,7 +393,10 @@
 	{@const cov = c.coverage}
 	<section class="space-y-4 rounded-lg border p-4">
 		<div class="flex flex-wrap items-baseline justify-between gap-2">
-			<h2 class="text-lg font-semibold">CUSIP mapping (13F)</h2>
+			<h2 class="text-lg font-semibold">
+				CUSIP mapping (13F)
+				<a href="/status/cusips" class="ml-2 text-sm font-normal underline">Review mappings</a>
+			</h2>
 			<p class="text-sm">
 				Last successful run
 				<span title={dateTime(c.last_success?.finished_at)}>

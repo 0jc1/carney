@@ -105,7 +105,8 @@ for listed companies Yahoo fails on.
   worker, jobs and runs. Start, cancel and retry jobs from here.
 - **CUSIP mappings** (from the status page): 13F filings name securities by CUSIP. carney maps them to tickers
   and companies with OpenFIGI, then by name against SEC's lists, and shows how much of the latest complete
-  quarter's value has a ticker.
+  quarter's value has a ticker. The review page lists what it couldn't map or isn't sure of, most valuable
+  first; an override you set there is applied at once and kept.
 
 Every table can be sorted and exported to CSV; the transaction CSV includes every matching row (up to
 100,000). Every transaction links to the original filing on EDGAR, and every page says how fresh its data is.
