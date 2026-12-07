@@ -1,4 +1,4 @@
-"""Global search over companies and insiders by name, ticker or CIK (UI-1, NF-P2).
+"""Global search over companies, insiders and 13F managers by name, ticker or CIK (UI-1, NF-P2).
 
 Names match when every word of the query appears in them, in any order: SEC filer names are
 "LAST FIRST MIDDLE", so "tim cook" finds "COOK TIMOTHY D". The trigram indexes on both name
@@ -15,7 +15,7 @@ from typing import Any, Literal
 from sqlalchemy import and_, case, exists, func, or_, select, true
 from sqlalchemy.orm import Session
 
-from carney.db.models import Filer, Filing, FilingOwner, Issuer, IssuerTicker
+from carney.db.models import Filer, Filing, FilingOwner, Issuer, IssuerTicker, ManagerQuarter13F
 
 Match = Literal["cik", "ticker", "former_ticker", "name"]
 MAX_WORDS = 8
@@ -152,4 +152,54 @@ def search_filers(session: Session, query: str, *, limit: int = 10) -> list[File
             owners.get((filing_id, filer.id)) if filing_id else None,
         )
         for filer, rank_value, filing_id, issuer_id, public_date in rows
+    ]
+
+
+@dataclass
+class ManagerHit:
+    filer: Filer
+    match: Match
+    #: Its latest summarized quarter.
+    latest: ManagerQuarter13F | None
+
+
+def search_managers(session: Session, query: str, *, limit: int = 10) -> list[ManagerHit]:
+    """13F managers (filers with a summarized quarter) by name or CIK; larger ones first among
+    equally good name matches."""
+    query = query.strip()
+    if not query:
+        return []
+    cik = _cik(query)
+    whens: list[tuple[Any, int]] = [(Filer.cik == cik, 0)] if cik else []
+    whens += [
+        (func.upper(Filer.name) == query.upper(), 1),
+        (Filer.name.istartswith(query, autoescape=True), 2),
+    ]
+    rank = case(*whens, else_=3)
+    conditions = [_name_matches(Filer.name, query)]
+    if cik:
+        conditions.append(Filer.cik == cik)
+    summary = ManagerQuarter13F
+    latest = (
+        select(func.max(ManagerQuarter13F.quarter))
+        .where(ManagerQuarter13F.manager_id == Filer.id)
+        .correlate(Filer)
+        .scalar_subquery()
+    )
+    stmt = (
+        select(Filer, rank.label("rank"), summary)
+        .select_from(Filer)
+        .join(summary, and_(summary.manager_id == Filer.id, summary.quarter == latest))
+        .where(or_(*conditions))
+        .order_by(
+            rank,
+            summary.long_value.desc(),
+            func.similarity(Filer.name, query).desc(),
+            Filer.id,
+        )
+        .limit(limit)
+    )
+    return [
+        ManagerHit(filer, "cik" if rank_value == 0 else "name", quarter)
+        for filer, rank_value, quarter in session.execute(stmt).all()
     ]

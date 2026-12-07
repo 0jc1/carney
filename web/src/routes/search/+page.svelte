@@ -4,7 +4,7 @@
 	import { api, unwrap } from '#lib/api/client.js';
 	import type { SearchResults } from '#lib/api/types.js';
 	import Freshness from '#lib/components/Freshness.svelte';
-	import { day, roleText } from '#lib/format.js';
+	import { day, integer, money, quarterLabel, roleText } from '#lib/format.js';
 
 	const q = $derived(page.url.searchParams.get('q') ?? '');
 
@@ -70,15 +70,15 @@
 		bind:value={text}
 		oninput={typed}
 		type="search"
-		placeholder="Company name, ticker or CIK; insider name (any order)"
-		aria-label="Search companies and insiders"
+		placeholder="Company name, ticker or CIK; insider or fund name (any order)"
+		aria-label="Search companies, insiders and funds"
 		class="h-10 w-full max-w-xl rounded-md border bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 	/>
 
 	{#if error}
 		<p class="text-sm text-destructive" role="alert">Search failed: {error}</p>
 	{:else if results}
-		<div class="grid gap-8 md:grid-cols-2">
+		<div class="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
 			<section class="space-y-2">
 				<h2 class="text-sm font-medium text-muted-foreground">Companies</h2>
 				{#each results.issuers as hit (hit.id)}
@@ -132,6 +132,34 @@
 					</a>
 				{:else}
 					<p class="text-sm text-muted-foreground">No insiders found.</p>
+				{/each}
+			</section>
+			<section class="space-y-2">
+				<h2 class="text-sm font-medium text-muted-foreground">Funds (13F managers)</h2>
+				{#each results.managers as hit (hit.id)}
+					<a
+						href="/fund/{hit.cik}"
+						class="block rounded-md border p-3 transition-colors hover:bg-muted"
+					>
+						<div class="flex items-baseline gap-2">
+							<span class="font-medium">{hit.name}</span>
+							{#if MATCH[hit.match]}
+								<span class="ml-auto text-xs text-muted-foreground">
+									matched {MATCH[hit.match]}
+								</span>
+							{/if}
+						</div>
+						<div class="text-xs text-muted-foreground">
+							CIK {hit.cik}
+							{#if hit.quarter}
+								· {money(hit.long_value)} in {integer(hit.positions)} positions, {quarterLabel(
+									hit.quarter
+								)}
+							{/if}
+						</div>
+					</a>
+				{:else}
+					<p class="text-sm text-muted-foreground">No funds found.</p>
 				{/each}
 			</section>
 		</div>

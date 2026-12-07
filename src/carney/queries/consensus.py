@@ -150,3 +150,12 @@ def screen(
         ).scalar()
         total = count or 0
     return [dict(row) for row in rows], total
+
+
+def manager_counts(session: Session) -> dict[date, int]:
+    """Managers with a report, per quarter."""
+    return dict(
+        session.execute(
+            select(ManagerQuarter13F.quarter, func.count()).group_by(ManagerQuarter13F.quarter)
+        ).all()
+    )

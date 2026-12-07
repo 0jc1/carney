@@ -314,6 +314,67 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/issuers/{cik}/holders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Issuer Holders
+		 * @description The managers holding one of the company's securities in a quarter (and those that sold
+		 *     out of it since the last), with their changes; paged and sorted on the server.
+		 */
+		get: operations['issuer_holders_api_issuers__cik__holders_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/issuers/{cik}/holders.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Issuer Holders Csv
+		 * @description Every matching holder of the quarter (up to 100,000) as CSV.
+		 */
+		get: operations['issuer_holders_csv_api_issuers__cik__holders_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/issuers/{cik}/ownership': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Issuer Ownership
+		 * @description The company's institutional holders by quarter, from 13F reports.
+		 */
+		get: operations['issuer_ownership_api_issuers__cik__ownership_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/jobs': {
 		parameters: {
 			query?: never;
@@ -565,7 +626,7 @@ export interface paths {
 		};
 		/**
 		 * Search Entities
-		 * @description Companies and insiders by name (every word, any order), ticker or CIK.
+		 * @description Companies, insiders and 13F managers by name (every word, any order), ticker or CIK.
 		 */
 		get: operations['search_entities_api_search_get'];
 		put?: never;
@@ -691,7 +752,8 @@ export interface components {
 		/**
 		 * ConsensusRow
 		 * @description A security in the quarter, by kind. Holder counts are managers; ``bought`` and ``sold``
-		 *     are dollars traded by managers that filed both quarters, at each one's implied price.
+		 *     are dollars traded by managers that filed both quarters, at each one's implied price
+		 *     (a sale capped at the position's value the quarter before).
 		 */
 		ConsensusRow: {
 			/** Added */
@@ -1297,6 +1359,61 @@ export interface components {
 			version: string;
 		};
 		/**
+		 * Holder
+		 * @description A manager's position in the security that quarter, with its change from the quarter
+		 *     before (13F-5). ``weight`` is its share of the manager's long value.
+		 */
+		Holder: {
+			/** Change */
+			change: string;
+			/** Change Pct */
+			change_pct: number | null;
+			/** Change Shares */
+			change_shares: number | null;
+			/** Cusip */
+			cusip: string | null;
+			manager: components['schemas']['FilerRef'];
+			/** Prev Shares */
+			prev_shares: number;
+			/** Prev Value */
+			prev_value: number;
+			/** Shares */
+			shares: number;
+			/** Split Factor */
+			split_factor: number;
+			/** Value */
+			value: number;
+			/** Weight */
+			weight: number | null;
+		};
+		/**
+		 * HolderSort
+		 * @enum {string}
+		 */
+		HolderSort:
+			'value' | 'shares' | 'weight' | 'change_shares' | 'change_pct' | 'prev_value' | 'name';
+		/** HoldersPage */
+		HoldersPage: {
+			/** Items */
+			items: components['schemas']['Holder'][];
+			/** Kind */
+			kind: string;
+			/** Position Key */
+			position_key: string;
+			/**
+			 * Previous
+			 * Format: date
+			 */
+			previous: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Total */
+			total: number;
+		};
+		/**
 		 * HoldingSort
 		 * @enum {string}
 		 */
@@ -1487,6 +1604,17 @@ export interface components {
 			/** Ticker */
 			ticker: string | null;
 		};
+		/** IssuerOwnership */
+		IssuerOwnership: {
+			/** Latest Complete */
+			latest_complete: string | null;
+			/** Managers */
+			managers: {
+				[key: string]: number;
+			};
+			/** Quarters */
+			quarters: components['schemas']['OwnershipQuarter'][];
+		};
 		/** IssuerRef */
 		IssuerRef: {
 			/** Cik */
@@ -1569,6 +1697,25 @@ export interface components {
 			/** Sec Url */
 			sec_url: string;
 		};
+		/** ManagerHit */
+		ManagerHit: {
+			/** Cik */
+			cik: string;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Long Value */
+			long_value: number | null;
+			/** Match */
+			match: string;
+			/** Name */
+			name: string;
+			/** Positions */
+			positions: number | null;
+			/** Quarter */
+			quarter: string | null;
+		};
 		/**
 		 * Notice
 		 * @description The manager's latest 13F notice: its holdings are reported by other managers.
@@ -1627,6 +1774,61 @@ export interface components {
 			/** Name */
 			name: string;
 			roles: components['schemas']['Roles'];
+		};
+		/**
+		 * OwnershipQuarter
+		 * @description One of the company's securities in one quarter's 13F reports. Holders are managers; the
+		 *     previous-quarter numbers count managers that reported both quarters; ``bought`` and ``sold``
+		 *     are dollars at each manager's implied price.
+		 */
+		OwnershipQuarter: {
+			/** Added */
+			added: number;
+			/** Bought */
+			bought: number;
+			/** Cusip */
+			cusip: string | null;
+			/** First Report */
+			first_report: number;
+			/** Flags */
+			flags: string[];
+			/** Holders */
+			holders: number;
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string | null;
+			/** New Holders */
+			new_holders: number;
+			/** Position Key */
+			position_key: string;
+			/** Prev Holders */
+			prev_holders: number;
+			/** Prev Shares */
+			prev_shares: number;
+			/** Prev Value */
+			prev_value: number;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Reduced */
+			reduced: number;
+			/** Shares */
+			shares: number;
+			/** Sold */
+			sold: number;
+			/** Sold Out */
+			sold_out: number;
+			/** Split Factor */
+			split_factor: number;
+			/** Ticker */
+			ticker: string | null;
+			/** Unchanged */
+			unchanged: number;
+			/** Value */
+			value: number;
 		};
 		/**
 		 * PositionPoint
@@ -1817,6 +2019,8 @@ export interface components {
 			filers: components['schemas']['FilerHit'][];
 			/** Issuers */
 			issuers: components['schemas']['IssuerHit'][];
+			/** Managers */
+			managers: components['schemas']['ManagerHit'][];
 			/** Query */
 			query: string;
 		};
@@ -2710,6 +2914,129 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['IssuerChart'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	issuer_holders_api_issuers__cik__holders_get: {
+		parameters: {
+			query: {
+				/** @description A position_key from the ownership history */
+				key: string;
+				/** @description Any day of the quarter */
+				quarter: string;
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+				/** @description new | added | reduced | unchanged | sold_out | first_report */
+				change?: string[] | null;
+				/** @description Manager name */
+				q?: string | null;
+				sort?: components['schemas']['HolderSort'];
+				order?: string;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HoldersPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	issuer_holders_csv_api_issuers__cik__holders_csv_get: {
+		parameters: {
+			query: {
+				/** @description A position_key from the ownership history */
+				key: string;
+				/** @description Any day of the quarter */
+				quarter: string;
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+				/** @description new | added | reduced | unchanged | sold_out | first_report */
+				change?: string[] | null;
+				q?: string | null;
+				sort?: components['schemas']['HolderSort'];
+				order?: string;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	issuer_ownership_api_issuers__cik__ownership_get: {
+		parameters: {
+			query?: {
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IssuerOwnership'];
 				};
 			};
 			/** @description Validation Error */

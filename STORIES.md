@@ -33,7 +33,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ✅ |
 | S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ✅ |
 | S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ✅ |
-| S-20 | As a user, search finds funds, and a company page shows its institutional holders. | UI-1, UI-2 | ⬜ |
+| S-20 | As a user, search finds funds, and a company page shows its institutional holders. | UI-1, UI-2 | ✅ |
 
 ## Later phases (SRS Appendix A)
 
@@ -659,3 +659,33 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
 - Tests (`tests/integration/test_screeners_api.py`): each view's order and filters, paging past
   the end, the completeness counts, an older quarter, the CSV, no quarters yet, and a misreported
   share count that can't swamp the totals.
+
+### S-20 Company ownership and fund search
+
+- Company page, "Institutional ownership (13F)": holders by quarter (columns for the last 12
+  quarters) and tiles for the latest complete quarter (holders, new and sold out, value held,
+  holders adding and reducing, net bought). A table of quarters (the last 12, or all) with
+  managers reporting, holders, new, sold out, shares and their change, value and net bought;
+  quarters still being filed are marked. A company with several classes or unlinked CUSIPs gets
+  a security picker; kind picks shares, principal, calls or puts.
+- The chosen quarter's holders, paged and sorted on the server: shares, value, weight in the
+  manager's portfolio, change, change in shares and percent (after splits), and the value the
+  quarter before. Filters: change and manager name. CSV of every match (up to 100,000). Each
+  manager links to its fund page.
+- Search has a third column, Funds (13F managers), with each one's latest quarter, long value and
+  positions; larger managers first among equally good matches. Filers that only file 13F reports
+  stay out of Insiders.
+- API: `GET /api/issuers/{cik}/ownership` (`kind`), `/api/issuers/{cik}/holders` and
+  `/holders.csv` (`key`, `quarter`, `kind`, `change`, `q`, `sort`, `order`, `offset`, `limit`);
+  `GET /api/search` returns `managers`.
+- Holders come from the same positions SQL as the fund pages and the rebuild, for the company's
+  CUSIPs. Postgres guesses one position where a security has thousands and then joins by nested
+  loop (12 s for Apple); that query runs with nested loops and JIT off, in 0.13 s.
+- Live, on the dev database: Apple's ownership history in 0.07 s, its 6,214 Q2 2026 holders in
+  0.13 s (any page, sort or filter), their CSV in 0.9 s; search in 0.02–0.03 s (NF-P1). Hand
+  checks: BlackRock, Vanguard and State Street are Apple's largest holders; Berkshire Hathaway's
+  227.9M shares are unchanged from Q1 and 22% of its portfolio.
+- Tests (`tests/integration/test_ownership_api.py`): ownership by quarter (a manager yet to file
+  isn't a seller; a company under two CUSIPs is one security; calls), holders' order, changes,
+  filters, sorting, paging past the end and CSV, another company's CUSIP refused, and funds in
+  search by name and CIK, larger first.

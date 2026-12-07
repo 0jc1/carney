@@ -64,3 +64,11 @@ export type ConsensusRow = Schemas['ConsensusRow'];
 export type ConsensusQuery = NonNullable<
 	operations['consensus_screener_api_screeners_13f_get']['parameters']['query']
 >;
+export type ManagerHit = Schemas['ManagerHit'];
+export type IssuerOwnership = Schemas['IssuerOwnership'];
+export type OwnershipQuarter = Schemas['OwnershipQuarter'];
+export type Holder = Schemas['Holder'];
+export type HoldersPage = Schemas['HoldersPage'];
+export type HoldersQuery = NonNullable<
+	operations['issuer_holders_api_issuers__cik__holders_get']['parameters']['query']
+>;

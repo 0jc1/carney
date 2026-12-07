@@ -220,7 +220,7 @@ ChangeQuery = Annotated[
 ]
 
 
-def _changes(change: list[str] | None) -> list[str] | None:
+def parse_changes(change: list[str] | None) -> list[str] | None:
     if not change:
         return None
     unknown = set(change) - set(derive.CHANGES)
@@ -252,7 +252,7 @@ def manager_holdings(
         manager.id,
         chosen,
         kind=kind,
-        changes=_changes(change),
+        changes=parse_changes(change),
         q=q,
         sort=sort,
         descending=order == "desc",
@@ -311,7 +311,7 @@ def manager_holdings_csv(
         manager.id,
         chosen,
         kind=kind,
-        changes=_changes(change),
+        changes=parse_changes(change),
         q=q,
         sort=sort,
         descending=order == "desc",

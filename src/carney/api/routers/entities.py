@@ -1,18 +1,29 @@
-"""Search (UI-1) and the company and insider pages (UI-2, UI-3). Entities are addressed by CIK,
-which stays stable across rebuilds of the database (ID-3)."""
+"""Search (UI-1), the company page with its institutional ownership (UI-2) and the insider page
+(UI-3). Entities are addressed by CIK, which stays stable across rebuilds of the database
+(ID-3)."""
 
 from __future__ import annotations
 
+import csv
+import io
+from collections.abc import Iterator
 from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from carney.api.deps import DbSession
+from carney.api.routers.funds import ChangeQuery, parse_changes
 from carney.api.schemas import FilerRef, IssuerRef, Roles, filer_sec_url, issuer_sec_url
-from carney.queries import entities, funds, search
+from carney.db.models import Issuer
+from carney.queries import consensus, entities, funds, ownership, search
+from carney.queries.ownership import HolderSort
+from carney.sources.identifiers.mapping import latest_complete_quarter
 from carney.sources.sec.edgar import EASTERN
+from carney.sources.sec.form13f import derive
+from carney.sources.sec.form13f.model import quarter_end
 
 router = APIRouter(tags=["entities"])
 
@@ -32,10 +43,20 @@ class FilerHit(FilerRef):
     latest_roles: Roles | None
 
 
+class ManagerHit(FilerRef):
+    match: str
+    #: Its latest summarized quarter (period of report), long value and positions.
+    quarter: date | None
+    long_value: float | None
+    positions: int | None
+
+
 class SearchResults(BaseModel):
     query: str
     issuers: list[IssuerHit]
     filers: list[FilerHit]
+    #: 13F managers (funds).
+    managers: list[ManagerHit]
 
 
 @router.get("/search", response_model=SearchResults)
@@ -44,7 +65,7 @@ def search_entities(
     q: Annotated[str, Query(min_length=1, max_length=100, description="Name, ticker or CIK")],
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> SearchResults:
-    """Companies and insiders by name (every word, any order), ticker or CIK."""
+    """Companies, insiders and 13F managers by name (every word, any order), ticker or CIK."""
     issuers = [
         IssuerHit(
             **IssuerRef.of(hit.issuer).model_dump(),
@@ -64,7 +85,17 @@ def search_entities(
         )
         for hit in search.search_filers(db, q, limit=limit)
     ]
-    return SearchResults(query=q, issuers=issuers, filers=filers)
+    managers = [
+        ManagerHit(
+            **FilerRef.of(hit.filer).model_dump(),
+            match=hit.match,
+            quarter=hit.latest.quarter if hit.latest else None,
+            long_value=hit.latest.long_value if hit.latest else None,
+            positions=hit.latest.positions if hit.latest else None,
+        )
+        for hit in search.search_managers(db, q, limit=limit)
+    ]
+    return SearchResults(query=q, issuers=issuers, filers=filers, managers=managers)
 
 
 class TradeTotals(BaseModel):
@@ -195,4 +226,287 @@ def filer_detail(db: DbSession, cik: str) -> FilerDetail:
         companies=[_relationship(r) for r in entities.relationships(db, filer_id=filer.id)],
         has_insider_filings=funds.has_insider_filings(db, filer.id),
         is_manager=funds.is_manager(db, filer.id),
+    )
+
+
+# --- institutional ownership (13F) ---------------------------------------------------------------
+
+
+def _issuer(db: DbSession, cik: str) -> Issuer:
+    issuer = entities.find_issuer(db, cik)
+    if issuer is None:
+        raise HTTPException(status_code=404, detail="No company with this CIK")
+    return issuer
+
+
+Kind13F = Annotated[str, Query(pattern="^(SH|PRN|CALL|PUT)$", description="SH | PRN | CALL | PUT")]
+
+
+class OwnershipQuarter(BaseModel):
+    """One of the company's securities in one quarter's 13F reports. Holders are managers; the
+    previous-quarter numbers count managers that reported both quarters; ``bought`` and ``sold``
+    are dollars at each manager's implied price."""
+
+    quarter: date
+    #: ``T:<ticker>`` for CUSIPs linked to a priced security, else ``C:<cusip>``.
+    position_key: str
+    kind: str
+    cusip: str | None
+    ticker: str | None
+    name: str | None
+    holders: int
+    prev_holders: int
+    new_holders: int
+    added: int
+    reduced: int
+    unchanged: int
+    sold_out: int
+    first_report: int
+    shares: float
+    #: Adjusted for splits by ``split_factor``.
+    prev_shares: float
+    value: float
+    prev_value: float
+    bought: float
+    sold: float
+    split_factor: float
+    flags: list[str]
+
+
+class IssuerOwnership(BaseModel):
+    #: Oldest first, every security of the company.
+    quarters: list[OwnershipQuarter]
+    #: The latest quarter whose reports are in; later ones are still being filed.
+    latest_complete: date | None
+    #: Managers that reported for each quarter shown.
+    managers: dict[date, int]
+
+
+@router.get("/issuers/{cik}/ownership", response_model=IssuerOwnership)
+def issuer_ownership(db: DbSession, cik: str, kind: Kind13F = "SH") -> IssuerOwnership:
+    """The company's institutional holders by quarter, from 13F reports."""
+    issuer = _issuer(db, cik)
+    rows = ownership.history(db, issuer.id, kind)
+    quarters = {row.quarter for row in rows}
+    return IssuerOwnership(
+        quarters=[OwnershipQuarter.model_validate(row, from_attributes=True) for row in rows],
+        latest_complete=latest_complete_quarter(db, datetime.now(EASTERN).date()),
+        managers={q: n for q, n in consensus.manager_counts(db).items() if q in quarters},
+    )
+
+
+class Holder(BaseModel):
+    """A manager's position in the security that quarter, with its change from the quarter
+    before (13F-5). ``weight`` is its share of the manager's long value."""
+
+    manager: FilerRef
+    cusip: str | None
+    shares: float
+    value: float
+    weight: float | None
+    #: Adjusted for splits by ``split_factor``.
+    prev_shares: float
+    prev_value: float
+    #: new | added | reduced | unchanged | sold_out | first_report
+    change: str
+    change_shares: float | None
+    change_pct: float | None
+    split_factor: float
+
+    @classmethod
+    def of(cls, h: ownership.Holder) -> Holder:
+        return cls(
+            manager=FilerRef(
+                id=h.manager_id, cik=h.manager_cik, name=h.manager_name, kind=h.manager_kind
+            ),
+            cusip=h.cusip,
+            shares=h.shares,
+            value=h.value,
+            weight=h.weight,
+            prev_shares=h.prev_shares,
+            prev_value=h.prev_value,
+            change=h.change,
+            change_shares=h.change_shares,
+            change_pct=h.change_pct,
+            split_factor=h.split_factor,
+        )
+
+
+class HoldersPage(BaseModel):
+    quarter: date
+    previous: date
+    position_key: str
+    kind: str
+    total: int
+    items: list[Holder]
+
+
+KeyQuery = Annotated[
+    str,
+    Query(min_length=3, max_length=200, description="A position_key from the ownership history"),
+]
+
+
+def _holders(
+    db: DbSession,
+    cik: str,
+    key: str,
+    kind: str,
+    quarter: date,
+    *,
+    change: list[str] | None,
+    q: str | None,
+    sort: HolderSort,
+    order: str,
+    offset: int = 0,
+    limit: int,
+    paged: bool = True,
+) -> tuple[date, list[ownership.Holder], int]:
+    issuer = _issuer(db, cik)
+    chosen = quarter_end(quarter)
+    cusips = ownership.cusips_of(db, issuer.id)
+    if key.startswith("C:") and key[2:] not in cusips:
+        raise HTTPException(status_code=404, detail="Not a security of this company")
+    items, total = ownership.holders(
+        db,
+        cusips,
+        key,
+        kind,
+        chosen,
+        changes=parse_changes(change),
+        q=q,
+        sort=sort,
+        descending=order == "desc",
+        offset=offset,
+        limit=limit,
+        paged=paged,
+    )
+    return chosen, items, total
+
+
+QuarterParam = Annotated[date, Query(description="Any day of the quarter")]
+OrderQuery = Annotated[str, Query(pattern="^(asc|desc)$")]
+
+
+@router.get("/issuers/{cik}/holders", response_model=HoldersPage)
+def issuer_holders(
+    db: DbSession,
+    cik: str,
+    key: KeyQuery,
+    quarter: QuarterParam,
+    kind: Kind13F = "SH",
+    change: ChangeQuery = None,
+    q: Annotated[str | None, Query(max_length=100, description="Manager name")] = None,
+    sort: HolderSort = HolderSort.value,
+    order: OrderQuery = "desc",
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+) -> HoldersPage:
+    """The managers holding one of the company's securities in a quarter (and those that sold
+    out of it since the last), with their changes; paged and sorted on the server."""
+    chosen, items, total = _holders(
+        db,
+        cik,
+        key,
+        kind,
+        quarter,
+        change=change,
+        q=q,
+        sort=sort,
+        order=order,
+        offset=offset,
+        limit=limit,
+    )
+    return HoldersPage(
+        quarter=chosen,
+        previous=derive.previous_quarter(chosen),
+        position_key=key,
+        kind=kind,
+        total=total,
+        items=[Holder.of(h) for h in items],
+    )
+
+
+_HOLDER_CSV = [
+    "quarter",
+    "manager_cik",
+    "manager_name",
+    "cusip",
+    "kind",
+    "shares",
+    "value_usd",
+    "weight",
+    "change",
+    "prev_shares_split_adjusted",
+    "prev_value_usd",
+    "change_shares",
+    "change_pct",
+    "split_factor",
+]
+
+
+@router.get(
+    "/issuers/{cik}/holders.csv",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"text/csv": {}}, "description": "CSV file"}},
+)
+def issuer_holders_csv(
+    db: DbSession,
+    cik: str,
+    key: KeyQuery,
+    quarter: QuarterParam,
+    kind: Kind13F = "SH",
+    change: ChangeQuery = None,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    sort: HolderSort = HolderSort.value,
+    order: OrderQuery = "desc",
+) -> StreamingResponse:
+    """Every matching holder of the quarter (up to 100,000) as CSV."""
+    chosen, items, _ = _holders(
+        db,
+        cik,
+        key,
+        kind,
+        quarter,
+        change=change,
+        q=q,
+        sort=sort,
+        order=order,
+        limit=ownership.CSV_LIMIT,
+        paged=False,
+    )
+
+    def lines() -> Iterator[str]:
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(_HOLDER_CSV)
+        for h in items:
+            writer.writerow(
+                [
+                    chosen.isoformat(),
+                    h.manager_cik,
+                    h.manager_name,
+                    h.cusip,
+                    kind,
+                    h.shares,
+                    round(h.value, 2),
+                    h.weight,
+                    h.change,
+                    h.prev_shares,
+                    round(h.prev_value, 2),
+                    h.change_shares,
+                    h.change_pct,
+                    h.split_factor,
+                ]
+            )
+            yield buffer.getvalue()
+            buffer.seek(0)
+            buffer.truncate()
+
+    slug = key.replace(":", "-").replace("/", "-")
+    name = f"carney-holders-{slug}-{kind}-{chosen.isoformat()}.csv"
+    return StreamingResponse(
+        lines(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )

@@ -94,11 +94,14 @@ for listed companies Yahoo fails on.
 - **Feed:** new insider transactions, newest disclosure first. Filter by trade type, role, form, value,
   dates, 10b5-1 plan and derivative or not; the filters are kept in the URL, so a filtered feed can be
   bookmarked. Sort by disclosure date, trade date or value.
-- **Search** (also the box at the top of every page): companies by name, ticker, former ticker or CIK, and
-  insiders by name in either order ("tim cook" finds COOK TIMOTHY D).
+- **Search** (also the box at the top of every page): companies by name, ticker, former ticker or CIK,
+  insiders by name in either order ("tim cook" finds COOK TIMOTHY D), and funds (13F managers) by name or
+  CIK.
 - **Company page:** a price chart with the insiders' open-market buys and sells marked on it (at the trade
   or the disclosure date), open-market buying and selling over the last 90 and 365 days, every insider with
-  what they bought and sold, and the company's transactions.
+  what they bought and sold, and the company's transactions. Its institutional ownership from 13F reports:
+  holders by quarter, how many opened, added to, reduced and sold out of positions, and each quarter's holders
+  with their changes.
 - **Insider page:** the companies they report at, their roles, their transactions, and the returns after each
   open-market purchase and sale: from the first open after the filing was public to 5, 20, 60 and 120 trading
   days later, raw and against SPY, with averages.

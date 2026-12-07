@@ -58,11 +58,17 @@
 			{/each}
 		</div>
 	</div>
-	<div class="flex gap-0.5 text-xs text-muted-foreground">
-		{#each points as point, i (point.label)}
-			<div class="min-w-6 flex-1 truncate text-center">
-				{i === 0 || i === points.length - 1 || points.length <= 8 ? point.label : ''}
-			</div>
-		{/each}
-	</div>
+	{#if points.length <= 8}
+		<div class="flex gap-0.5 text-xs text-muted-foreground">
+			{#each points as point (point.label)}
+				<div class="min-w-6 flex-1 truncate text-center">{point.label}</div>
+			{/each}
+		</div>
+	{:else}
+		<!-- Too many columns to label each: the first and last, at the ends of the axis. -->
+		<div class="flex justify-between text-xs whitespace-nowrap text-muted-foreground">
+			<span>{points[0].label}</span>
+			<span>{points[points.length - 1].label}</span>
+		</div>
+	{/if}
 </figure>
