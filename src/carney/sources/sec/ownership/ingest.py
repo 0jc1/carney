@@ -23,10 +23,10 @@ from pathlib import Path
 from lxml import etree
 from sqlalchemy.orm import Session
 
-from carney.db.models import RawDocument
 from carney.ingest.bookkeeping import get_state, put_state
 from carney.ingest.runs import Run
 from carney.sources.sec.context import SecContext
+from carney.sources.sec.datasets import dataset_file
 from carney.sources.sec.ownership.bulk import (
     DATASETS_PAGE,
     DatasetError,
@@ -41,7 +41,6 @@ from carney.sources.sec.ownership.xml_parser import (
     parse_ownership_submission,
 )
 from carney.sources.sec.queue import (
-    ARCHIVE_SOURCE,
     DONE,
     FormHandler,
     discover_current,
@@ -111,33 +110,15 @@ def _state_date(state: dict | None, key: str) -> date | None:
 
 def _dataset_file(ctx: SecContext, run: Run, ref: DatasetRef, force: bool) -> tuple[Path, int]:
     """The data set zip in the archive, downloaded unless an archived copy is recorded."""
-    key = f"dataset:{ref.label}"
-    with ctx.sessions() as session:
-        state = get_state(session, SOURCE, key) or {}
-        doc_id = state.get("raw_document_id")
-        doc = session.get(RawDocument, doc_id) if doc_id and not force else None
-        if doc is not None and ctx.archive.path_of(doc).exists():
-            return ctx.archive.path_of(doc), doc.id
-    ctx.tmp_dir.mkdir(parents=True, exist_ok=True)
-    tmp = ctx.tmp_dir / f"{ref.label}_form345.zip"
-    run.note(stage=f"downloading {ref.label}")
-    downloaded = ctx.client.download(ref.url, tmp)
-    if downloaded is None:
-        raise DatasetError(f"{ref.url} not found")
-    sha256, size = downloaded
-    with ctx.sessions() as session:
-        doc = ctx.archive.put_file(
-            session,
-            source=ARCHIVE_SOURCE,
-            url=ref.url,
-            path=tmp,
-            sha256=sha256,
-            content_type="application/zip",
-        )
-        put_state(session, SOURCE, key, {"status": "downloaded", "raw_document_id": doc.id})
-        session.commit()
-        run.add(datasets_downloaded=1, bytes_downloaded=size)
-        return ctx.archive.path_of(doc), doc.id
+    return dataset_file(
+        ctx,
+        run,
+        source=SOURCE,
+        label=ref.label,
+        url=ref.url,
+        filename=f"{ref.label}_form345.zip",
+        force=force,
+    )
 
 
 def _batches(filings: Iterator[OwnershipFiling], size: int) -> Iterator[list[OwnershipFiling]]:

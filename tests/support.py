@@ -139,10 +139,10 @@ def _records(data: bytes) -> list[bytes]:
     return out
 
 
-def dataset_without(accessions: set[str]) -> bytes:
-    """The fixture data set zip minus some filings."""
+def dataset_without(accessions: set[str], path: Path = DATASET_SUBSET) -> bytes:
+    """A fixture data set zip (the Form 3/4/5 one by default) minus some filings."""
     out = io.BytesIO()
-    with zipfile.ZipFile(DATASET_SUBSET) as src, zipfile.ZipFile(out, "w") as dst:
+    with zipfile.ZipFile(path) as src, zipfile.ZipFile(out, "w") as dst:
         for name in src.namelist():
             header, *rows = _records(src.read(name))
             kept = [r for r in rows if r.split(b"\t", 1)[0].decode() not in accessions]

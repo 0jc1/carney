@@ -36,6 +36,13 @@ yahoo_requests_per_hour = 1800
 tiingo_requests_per_hour = 50  # Tiingo's free tier
 # tiingo_api_key = ""            # better kept in .env as CARNEY_PRICES__TIINGO_API_KEY
 
+[form13f]
+# Institutional holdings (Form 13F). On first start the worker loads the last two quarters
+# (filings from the last 6 months), after the insider filings; `carney ingest backfill` loads
+# history from start_date. The 2020+ history takes about 14 GB of database space.
+enabled = true
+bootstrap_months = 6
+
 [openfigi]
 # api_key = ""                   # optional; raises the free CUSIP-mapping rate limit
 

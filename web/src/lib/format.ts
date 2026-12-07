@@ -134,6 +134,18 @@ export const FLAG_LABELS: Record<string, string> = {
 	off_market: 'Price more than 15% outside the day’s trading range'
 };
 
+/** Data-quality flags on 13F filings (13F-2, 13F-3, NF-R3). */
+export const FORM13F_FLAG_LABELS: Record<string, string> = {
+	total_mismatch: 'Holdings don’t add up to the cover page’s total value',
+	count_mismatch: 'Number of holdings differs from the cover page’s count',
+	missing_table: 'Cover page lists holdings, but no holdings table was filed',
+	amendment_type_guessed: 'Amendment type missing or contradicted by its rows, so guessed',
+	partial_restatement: 'Restatement much smaller than the report it replaces',
+	orphan_amendment: 'Amendment whose original report isn’t loaded',
+	empty_restatement: 'Restatement without holdings: amends the cover page only',
+	refiled: 'Report filed again as a new 13F-HR, replacing the earlier one'
+};
+
 /** Flags that leave a transaction without a value: its price can't be trusted. The others are
  * warnings shown beside the value. */
 export const PRICE_FLAGS: ReadonlySet<string> = new Set([

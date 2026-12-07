@@ -20,6 +20,7 @@ from carney.db.models import (
     Filing,
     InsiderTxn,
     Issuer,
+    ParseError,
     PriceBar,
     PriceSeries,
     SecIndexEntry,
@@ -28,10 +29,13 @@ from carney.db.models import (
 from carney.ingest.bookkeeping import record_failure
 from carney.ingest.runs import start_run
 from carney.sources.sec.edgar import EASTERN
+from carney.sources.sec.form13f import loader as form13f_loader
+from carney.sources.sec.form13f.xml_parser import parse_13f_submission
 from carney.sources.sec.ownership.loader import load_filings
 from carney.sources.sec.ownership.xml_parser import parse_ownership_submission
 from tests.support import (
     VALID_UA,
+    form13f_submission,
     make_filing,
     submission,
     submission_accessions,
@@ -45,6 +49,7 @@ WOODWARD = "0000950170-24-127503"
 ORIGINAL = "0000000001-26-000003"
 AMENDMENT = "0000000001-26-000004"
 FLAGGED = "0000000002-26-000005"
+KITE_13F = "0000919574-26-005428"
 
 
 def synthetic() -> list:
@@ -192,6 +197,7 @@ def client(engine: Engine, tmp_path_factory: pytest.TempPathFactory) -> Iterator
             for i, status in enumerate(["pending", "pending", "failed"])
         )
         add_prices(session)
+        form13f_loader.load_filings(session, [parse_13f_submission(form13f_submission(KITE_13F))])
         # A fund manager and a company held by funds, with no insider filings (13F, phase 2).
         session.add(
             Filer(
@@ -650,25 +656,30 @@ def test_unknown_entities(client: TestClient, path: str) -> None:
 
 
 def test_freshness(client: TestClient) -> None:
-    source, prices = client.get("/api/freshness").json()
+    source, form13f, prices = client.get("/api/freshness").json()
     assert source["source"] == "sec-insider"
     assert source["latest_public_date"] == (TODAY - timedelta(days=5)).isoformat()
     assert source["running"] is False
+    assert (form13f["source"], form13f["latest_public_date"]) == ("sec-13f", "2026-08-14")
     assert (prices["source"], prices["label"]) == ("prices", "Daily prices")
 
 
 def test_status(client: TestClient, engine: Engine) -> None:
-    [source] = client.get("/api/status").json()["sources"]
+    source, form13f = client.get("/api/status").json()["sources"]
     assert source["counts"]["filings"] == 17
-    # Only companies and filers with insider filings: not "Held Only Corp" or the fund manager.
+    # Only companies and filers with insider filings: not "Held Only Corp" or the fund managers.
     assert source["counts"]["issuers"] == 12
     with Session(engine) as session:
         filers = session.scalar(select(func.count()).select_from(Filer))
-    assert source["counts"]["insiders"] == filers - 1
+    assert source["counts"]["insiders"] == filers - 2
     assert source["errors"] == {"fetch": 1, "parse": 1}
     assert source["queue"] == {"pending": 2, "failed": 1}
     assert source["flags"] == {"price_equals_shares": 1}
     assert source["coverage"]["start_date"] == "2020-01-01"
+
+    assert form13f["label"] == "Institutional holdings (Form 13F)"
+    assert form13f["counts"] == {"filings": 1, "managers": 1, "holdings": 16, "quarters": 1}
+    assert (form13f["errors"], form13f["queue"], form13f["flags"]) == ({}, {}, {})
 
 
 def test_price_status(client: TestClient) -> None:
@@ -763,3 +774,72 @@ def test_queueing_and_cancelling_jobs(client: TestClient, engine: Engine) -> Non
     assert client.post("/api/jobs", json={"job": "make-coffee"}).status_code == 422
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+
+def test_queueing_13f_jobs(client: TestClient, engine: Engine) -> None:
+    calls = {
+        "form13f-latest": ("carney.sec.form13f_hourly", {}),
+        "form13f-catch-up": ("carney.sec.form13f_nightly", {}),
+        "form13f-bootstrap": ("carney.sec.form13f_bootstrap", {"months": 3}),
+        "form13f-backfill": (
+            "carney.sec.form13f_backfill",
+            {"since": "2024-01-01", "until": None, "force": False},
+        ),
+        "form13f-reparse": ("carney.sec.form13f_reparse", {"failed": False, "outdated": True}),
+    }
+    bodies = {
+        "form13f-bootstrap": {"months": 3},
+        "form13f-backfill": {"since": "2024-01-01"},
+        "form13f-reparse": {"failed": False, "outdated": True},
+    }
+    queued = {}
+    for job in calls:
+        response = client.post("/api/jobs", json={"job": job, **bodies.get(job, {})})
+        assert response.status_code == 201, response.text
+        assert response.json()["job_ids"] == [response.json()["job_id"]]
+        queued[job] = response.json()["job_id"]
+    active = {j["id"]: j for j in client.get("/api/jobs", params={"active": True}).json()}
+    for job, (task, args) in calls.items():
+        assert active[queued[job]]["task_name"] == task
+        assert active[queued[job]]["args"] == {**args, "triggered_by": "ui"}
+    assert (
+        client.post("/api/jobs", json={"job": "form13f-bootstrap", "months": 0}).status_code == 422
+    )
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+
+def test_retry_queues_one_job_per_source(client: TestClient, engine: Engine) -> None:
+    with Session(engine) as session:
+        record_failure(
+            session, source="sec-13f", document_key="X-13F", stage="fetch", error="gone (404)"
+        )
+        session.commit()
+        ids = dict(session.execute(select(ParseError.document_key, ParseError.id)).all())
+    try:
+        both = client.post(
+            "/api/jobs", json={"job": "retry", "failure_ids": [ids["X-1"], ids["X-13F"]]}
+        )
+        assert both.status_code == 201, both.text
+        active = {j["id"]: j for j in client.get("/api/jobs", params={"active": True}).json()}
+        assert {
+            active[job_id]["task_name"]: active[job_id]["args"]["error_ids"]
+            for job_id in both.json()["job_ids"]
+        } == {
+            "carney.sec.insider_retry": [ids["X-1"]],
+            "carney.sec.form13f_retry": [ids["X-13F"]],
+        }
+        # Both are queued already.
+        assert client.post("/api/jobs", json={"job": "retry"}).status_code == 409
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+        every = client.post("/api/jobs", json={"job": "retry"}).json()
+        args = [a["args"]["error_ids"] for a in client.get("/api/jobs").json()]
+        assert (len(every["job_ids"]), args) == (2, [None, None])
+        nothing = client.post("/api/jobs", json={"job": "retry", "failure_ids": [999999]})
+        assert nothing.status_code == 422
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM procrastinate_jobs"))
+            conn.execute(text("DELETE FROM parse_error WHERE id = :id"), {"id": ids["X-13F"]})

@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from carney.db.models import (
     Filer,
     Filing,
+    Filing13F,
     FilingOwner,
     IngestRun,
     InsiderTxn,
@@ -28,6 +29,7 @@ from carney.db.models import (
 )
 from carney.ingest.bookkeeping import get_state
 from carney.ingest.runs import CANCELLING, RUNNING, SUCCEEDED
+from carney.sources.sec.form13f.model import FORMS_13F
 from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
 
 
@@ -49,7 +51,13 @@ INSIDER = SourceInfo(
     filing_source="sec",
     forms=tuple(sorted(OWNERSHIP_FORMS)),
 )
-SOURCES: dict[str, SourceInfo] = {source.name: source for source in (INSIDER,)}
+FORM13F = SourceInfo(
+    name="sec-13f",
+    label="Institutional holdings (Form 13F)",
+    filing_source="sec",
+    forms=tuple(sorted(FORMS_13F)),
+)
+SOURCES: dict[str, SourceInfo] = {source.name: source for source in (INSIDER, FORM13F)}
 #: Daily prices: not a filing source, shown on its own (PX-1 to PX-4).
 PRICES = SourceInfo(name="prices", label="Daily prices", filing_source="", forms=())
 
@@ -173,6 +181,20 @@ def _counted(session: Session, stmt: Any) -> dict[str, int]:
     return dict(session.execute(stmt).all())
 
 
+def _flag_counts(session: Session, table: Any, column: Any) -> dict[str, int]:
+    """Rows by data-quality flag, for a table with a ``flags`` array (NF-R3)."""
+    flag = func.unnest(column).table_valued("flag").alias("flag")
+    return _counted(
+        session,
+        select(flag.c.flag, func.count())
+        .select_from(table)
+        .join(flag, text("true"))
+        .where(func.cardinality(column) > 0)
+        .group_by(flag.c.flag)
+        .order_by(flag.c.flag),
+    )
+
+
 def _state_date(value: dict[str, Any] | None, key: str) -> date | None:
     text_value = (value or {}).get(key)
     return date.fromisoformat(text_value) if text_value else None
@@ -215,16 +237,18 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
             )
             or 0
         )
-        flag = func.unnest(InsiderTxn.flags).table_valued("flag").alias("flag")
-        flags = _counted(
-            session,
-            select(flag.c.flag, func.count())
-            .select_from(InsiderTxn)
-            .join(flag, text("true"))
-            .where(func.cardinality(InsiderTxn.flags) > 0)
-            .group_by(flag.c.flag)
-            .order_by(flag.c.flag),
-        )
+        flags = _flag_counts(session, InsiderTxn, InsiderTxn.flags)
+    elif source is FORM13F:
+        managers, holdings, quarters = session.execute(
+            select(
+                func.count(func.distinct(Filing13F.manager_id)),
+                func.coalesce(func.sum(Filing13F.row_count), 0),
+                func.count(func.distinct(Filing13F.quarter)),
+            )
+        ).one()
+        counts.update(managers=managers, holdings=int(holdings), quarters=quarters)
+        # Per filing (totals, amendments); per-row flags are counted per quarter (S-17).
+        flags = _flag_counts(session, Filing13F, Filing13F.flags)
     return SourceStatus(
         source=source,
         latest_public_date=latest_public_date(session, source),
@@ -273,7 +297,6 @@ def price_status(session: Session) -> PriceStatus:
             func.coalesce(func.sum(PriceSeries.trades_off), 0),
         )
     ).one()
-    flag = func.unnest(PriceBar.flags).table_valued("flag").alias("flag")
     return PriceStatus(
         latest_date=latest_price_date(session),
         last_success=_last_run(session, PRICES.name, succeeded=True),
@@ -294,15 +317,7 @@ def price_status(session: Session) -> PriceStatus:
             .group_by(PriceSeries.provider)
             .order_by(PriceSeries.provider),
         ),
-        flags=_counted(
-            session,
-            select(flag.c.flag, func.count())
-            .select_from(PriceBar)
-            .join(flag, text("true"))
-            .where(func.cardinality(PriceBar.flags) > 0)
-            .group_by(flag.c.flag)
-            .order_by(flag.c.flag),
-        ),
+        flags=_flag_counts(session, PriceBar, PriceBar.flags),
         trades_checked=int(series[4]),
         trades_off=int(series[5]),
     )

@@ -8,8 +8,8 @@ A manager's report for a quarter is its first 13F-HR plus any amendments:
 
 Filers mislabel amendments, so the label is checked against the rows: a "new holdings"
 amendment most of whose rows repeat positions already reported (same CUSIP, amount and put/call)
-is a restatement, and an unlabeled one is whichever its rows say. Amendments filed the same day apply in amendment number
-order. Notices (13F-NT) hold no rows and take no part.
+is a restatement, and an unlabeled one is whichever its rows say. Amendments filed the same day
+apply in amendment number order. Notices (13F-NT) hold no rows and take no part.
 
 ``resolve`` is pure: given every filing of one manager and quarter, in any order, it returns
 the same answer, so filings may arrive in any order (bulk, per filing, amendments first).

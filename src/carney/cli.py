@@ -5,8 +5,11 @@ from __future__ import annotations
 import json
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from pathlib import Path
+from types import ModuleType
 from typing import Annotated
 
 import typer
@@ -154,21 +157,57 @@ def worker(
     job_app.run_worker(queues=queue or None, concurrency=concurrency, name="carney-worker")
 
 
-def _ingest(kind: str, params: dict, body: Callable[..., None]) -> None:
-    """Run an SEC Form 3/4/5 pipeline in this process, recorded as an ingest run."""
+class Source(StrEnum):
+    insider = "insider"
+    form13f = "13f"
+    all = "all"
+
+
+SourceOption = Annotated[
+    Source,
+    typer.Option(help="insider (Forms 3, 4, 5), 13f (Form 13F), or all (13F only if enabled)"),
+]
+
+
+@dataclass(frozen=True)
+class _Pipeline:
+    #: The pipeline module (``backfill``, ``hourly``, ... and ``SOURCE``).
+    module: ModuleType
+    #: Task names are this prefix plus the pipeline kind, e.g. ``carney.sec.form13f_backfill``.
+    task_prefix: str
+    label: str
+
+
+def _pipelines(source: Source) -> list[_Pipeline]:
+    from carney.sources.sec.form13f import ingest as form13f
+    from carney.sources.sec.ownership import ingest as insider
+
+    chosen = []
+    if source in (Source.insider, Source.all):
+        chosen.append(_Pipeline(insider, "carney.sec.insider_", "Forms 3, 4, 5"))
+    if source == Source.form13f or (source == Source.all and _settings().form13f.enabled):
+        chosen.append(_Pipeline(form13f, "carney.sec.form13f_", "Form 13F"))
+    return chosen
+
+
+def _ingest(
+    pipeline: _Pipeline, kind: str, params: dict, body: Callable[..., None], *, header: bool
+) -> None:
+    """Run an SEC pipeline in this process, recorded as an ingest run of its source."""
     from carney.db.engine import get_engine
     from carney.ingest.runs import RunCancelled, start_run
     from carney.sources.sec.context import open_sec
-    from carney.sources.sec.ownership import ingest as insider
 
     settings = _settings()
     settings.sec.require_user_agent()
     engine = get_engine()
+    if header:
+        typer.secho(f"{pipeline.label}:", bold=True)
     try:
         with (
             open_sec(settings, engine) as ctx,
             start_run(
-                engine, source=insider.SOURCE, kind=kind, triggered_by="cli", params=params
+                engine, source=pipeline.module.SOURCE, kind=kind, triggered_by="cli", params=params
             ) as run,
         ):
             body(ctx, run)
@@ -176,6 +215,27 @@ def _ingest(kind: str, params: dict, body: Callable[..., None]) -> None:
         typer.secho("stopped; run the command again to resume", fg=typer.colors.YELLOW, err=True)
         raise typer.Exit(130) from None
     typer.echo(json.dumps(run.stats, indent=2, sort_keys=True, default=str))
+
+
+def _run_each(
+    source: Source,
+    *,
+    kind: str,
+    task: str,
+    params: dict,
+    body: Callable[[ModuleType], Callable[..., None]],
+    queue: bool,
+    task_kwargs: dict | None = None,
+) -> None:
+    """Run (or queue) one pipeline kind for each chosen source, in order."""
+    pipelines = _pipelines(source)
+    for pipeline in pipelines:
+        if queue:
+            if len(pipelines) > 1:
+                typer.echo(f"{pipeline.label}: ", nl=False)
+            _enqueue(pipeline.task_prefix + task, **(task_kwargs or {}))
+        else:
+            _ingest(pipeline, kind, params, body(pipeline.module), header=len(pipelines) > 1)
 
 
 def _enqueue(task_name: str, **kwargs: object) -> None:
@@ -204,62 +264,74 @@ def ingest_backfill(
     force: Annotated[
         bool, typer.Option(help="Reload data sets already loaded, replacing their rows")
     ] = False,
+    source: SourceOption = Source.all,
     queue: QueueOption = False,
 ) -> None:
-    """Load Forms 3/4/5 history: quarterly data sets, then filings after the latest one."""
+    """Load history: the SEC's bulk data sets, then filing by filing after the latest one."""
     start = since.date() if since else None
     end = until.date() if until else None
-    if queue:
-        _enqueue(
-            "carney.sec.insider_backfill",
-            since=start.isoformat() if start else None,
-            until=end.isoformat() if end else None,
-            force=force,
-        )
-        return
-    from carney.sources.sec.ownership import ingest as insider
-
-    _ingest(
-        "backfill",
-        {"since": str(start), "until": str(end), "force": force},
-        lambda ctx, run: insider.backfill(ctx, run, start=start, end=end, force=force),
+    _run_each(
+        source,
+        kind="backfill",
+        task="backfill",
+        params={"since": str(start), "until": str(end), "force": force},
+        body=lambda m: lambda ctx, run: m.backfill(ctx, run, start=start, end=end, force=force),
+        queue=queue,
+        task_kwargs={
+            "since": start.isoformat() if start else None,
+            "until": end.isoformat() if end else None,
+            "force": force,
+        },
     )
 
 
 @ingest_app.command("bootstrap")
 def ingest_bootstrap(
-    days: Annotated[int, typer.Option(help="Days back from today")] = 30,
+    source: Annotated[
+        Source, typer.Option(help="insider (the last N days) or 13f (the last N months)")
+    ] = Source.insider,
+    days: Annotated[int, typer.Option(help="Forms 3/4/5: days back from today")] = 30,
+    months: Annotated[
+        int | None, typer.Option(help="13F: months back from today (default: from config)")
+    ] = None,
     queue: QueueOption = False,
 ) -> None:
-    """Load the last N days of Forms 3/4/5, newest first (done automatically on first start)."""
-    if queue:
-        _enqueue("carney.sec.insider_bootstrap")
+    """Load recent filings, newest first (done automatically on first start)."""
+    if source == Source.all:
+        raise typer.BadParameter("choose insider or 13f", param_hint="--source")
+    if source == Source.insider:
+        _run_each(
+            source,
+            kind="bootstrap",
+            task="bootstrap",
+            params={"days": days},
+            body=lambda m: lambda ctx, run: m.bootstrap(ctx, run, days=days),
+            queue=queue,
+        )
         return
-    from carney.sources.sec.ownership import ingest as insider
-
-    _ingest("bootstrap", {"days": days}, lambda ctx, run: insider.bootstrap(ctx, run, days=days))
+    _run_each(
+        source,
+        kind="bootstrap",
+        task="bootstrap",
+        params={"months": months},
+        body=lambda m: lambda ctx, run: m.bootstrap(ctx, run, months=months),
+        queue=queue,
+        task_kwargs={"months": months},
+    )
 
 
 @ingest_app.command("latest")
-def ingest_latest(queue: QueueOption = False) -> None:
-    """Load new Forms 3/4/5 from EDGAR's latest-filings feed (the hourly job)."""
-    if queue:
-        _enqueue("carney.sec.insider_hourly")
-        return
-    from carney.sources.sec.ownership import ingest as insider
-
-    _ingest("hourly", {}, insider.hourly)
+def ingest_latest(source: SourceOption = Source.all, queue: QueueOption = False) -> None:
+    """Load new filings from EDGAR's latest-filings feed (the hourly job)."""
+    _run_each(source, kind="hourly", task="hourly", params={}, body=lambda m: m.hourly, queue=queue)
 
 
 @ingest_app.command("catch-up")
-def ingest_catch_up(queue: QueueOption = False) -> None:
+def ingest_catch_up(source: SourceOption = Source.all, queue: QueueOption = False) -> None:
     """Read the daily indexes since the last pass and retry failed fetches (the nightly job)."""
-    if queue:
-        _enqueue("carney.sec.insider_nightly")
-        return
-    from carney.sources.sec.ownership import ingest as insider
-
-    _ingest("nightly", {}, insider.nightly)
+    _run_each(
+        source, kind="nightly", task="nightly", params={}, body=lambda m: m.nightly, queue=queue
+    )
 
 
 @ingest_app.command("reparse")
@@ -271,22 +343,23 @@ def ingest_reparse(
     outdated: Annotated[
         bool, typer.Option(help="Re-parse filings parsed by an older parser version")
     ] = False,
+    source: SourceOption = Source.all,
     queue: QueueOption = False,
 ) -> None:
-    """Parse archived Forms 3/4/5 again, without downloading them (ING-7)."""
-    if queue:
-        _enqueue(
-            "carney.sec.insider_reparse", accessions=accession, failed=failed, outdated=outdated
-        )
-        return
-    from carney.sources.sec.ownership import ingest as insider
-
-    _ingest(
-        "reparse",
-        {"accessions": accession, "failed": failed, "outdated": outdated},
-        lambda ctx, run: insider.reparse(
-            ctx, run, accessions=accession, failed=failed, outdated=outdated
+    """Parse archived filings again, without downloading them (ING-7)."""
+    params = {"accessions": accession, "failed": failed, "outdated": outdated}
+    _run_each(
+        source,
+        kind="reparse",
+        task="reparse",
+        params=params,
+        body=lambda m: (
+            lambda ctx, run: m.reparse(
+                ctx, run, accessions=accession, failed=failed, outdated=outdated
+            )
         ),
+        queue=queue,
+        task_kwargs=params,
     )
 
 
@@ -296,18 +369,18 @@ def ingest_retry(
         list[int] | None,
         typer.Option("--id", help="Retry this failure (repeatable; default: all unresolved)"),
     ] = None,
+    source: SourceOption = Source.all,
     queue: QueueOption = False,
 ) -> None:
-    """Retry failed Forms 3/4/5 now: fetch them again, or parse the archived copy again."""
-    if queue:
-        _enqueue("carney.sec.insider_retry", error_ids=error_id)
-        return
-    from carney.sources.sec.ownership import ingest as insider
-
-    _ingest(
-        "retry",
-        {"error_ids": error_id},
-        lambda ctx, run: insider.retry_failures(ctx, run, error_ids=error_id),
+    """Retry failed filings now: fetch them again, or parse the archived copy again."""
+    _run_each(
+        source,
+        kind="retry",
+        task="retry",
+        params={"error_ids": error_id},
+        body=lambda m: lambda ctx, run: m.retry_failures(ctx, run, error_ids=error_id),
+        queue=queue,
+        task_kwargs={"error_ids": error_id},
     )
 
 

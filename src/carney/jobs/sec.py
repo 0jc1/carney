@@ -1,4 +1,5 @@
-"""SEC ingestion jobs: Forms 3, 4 and 5 (ING-1, ING-2, ING-11, NF-U1).
+"""SEC ingestion jobs: Forms 3, 4 and 5 (ING-1, ING-2, ING-11, NF-U1), and what all SEC jobs
+share (13F jobs are in ``carney.jobs.form13f``).
 
 Each job opens an ``ingest_run`` for the status page. A job aborted from the queue, or a run
 cancelled from the status page, stops at its next heartbeat. Work done so far is committed, and
@@ -144,8 +145,11 @@ def insider_backfill(
     **job_lock("carney.sec.insider_bootstrap"),
 )
 def insider_bootstrap(context: JobContext, triggered_by: str = "startup") -> None:
-    """First run: the last 30 days of Forms 3/4/5."""
+    """First run: the last 30 days of Forms 3/4/5, then the 13F bootstrap is queued."""
     _run(context, kind="bootstrap", triggered_by=triggered_by, params={}, body=insider.bootstrap)
+    from carney.jobs import form13f  # here: that module imports this one
+
+    form13f.queue_bootstrap(get_engine())
 
 
 @app.task(
@@ -193,9 +197,13 @@ def insider_retry(
 
 
 def on_worker_start(engine: Engine) -> None:
-    """Queue the first-run bootstrap until it has completed once (NF-U1)."""
+    """Queue the first-run bootstraps until they have completed once (NF-U1): Forms 3/4/5
+    first, then (queued when that finishes) 13F."""
+    from carney.jobs import form13f
+
     with session_scope(engine) as session:
         if insider.is_bootstrapped(session):
+            form13f.queue_bootstrap(engine)
             return
     try:
         with app.open():

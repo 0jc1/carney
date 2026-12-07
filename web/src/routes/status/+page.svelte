@@ -14,6 +14,7 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import {
 		FLAG_LABELS,
+		FORM13F_FLAG_LABELS,
 		PRICE_FLAG_LABELS,
 		ago,
 		dateTime,
@@ -29,6 +30,12 @@
 		'carney.sec.insider_bootstrap': 'Insider: last 30 days',
 		'carney.sec.insider_reparse': 'Insider: parse again',
 		'carney.sec.insider_retry': 'Insider: retry failures',
+		'carney.sec.form13f_hourly': '13F: latest filings',
+		'carney.sec.form13f_nightly': '13F: catch up',
+		'carney.sec.form13f_backfill': '13F: backfill',
+		'carney.sec.form13f_bootstrap': '13F: last two quarters',
+		'carney.sec.form13f_reparse': '13F: parse again',
+		'carney.sec.form13f_retry': '13F: retry failures',
 		'carney.prices.update': 'Prices: update',
 		'carney.retry_stalled_jobs': 'Requeue stalled jobs',
 		'carney.prune_jobs': 'Prune old jobs'
@@ -38,7 +45,13 @@
 		transactions: 'Transactions',
 		holdings: 'Holdings',
 		issuers: 'Companies',
-		insiders: 'Insiders'
+		insiders: 'Insiders',
+		managers: 'Managers',
+		quarters: 'Quarters'
+	};
+	const SOURCE_FLAG_LABELS: Record<string, Record<string, string>> = {
+		'sec-insider': FLAG_LABELS,
+		'sec-13f': FORM13F_FLAG_LABELS
 	};
 	const PRICE_COUNTS: Record<string, { label: string; title: string }> = {
 		securities: {
@@ -58,7 +71,17 @@
 				'Most open-market prices in filings fall outside the day’s range: probably another security'
 		}
 	};
-	const RUN_SOURCES: Record<string, string> = { 'sec-insider': 'Insider', prices: 'Prices' };
+	const RUN_SOURCES: Record<string, string> = {
+		'sec-insider': 'Insider',
+		'sec-13f': '13F',
+		prices: 'Prices'
+	};
+	/** Filing sources jobs can be queued for, by the prefix of their job names. */
+	const JOB_SOURCES = {
+		insider: 'insider filings (Forms 3, 4, 5)',
+		form13f: '13F holdings'
+	} as const;
+	type JobSource = keyof typeof JOB_SOURCES;
 	const WORKER_STALE_MS = 60_000;
 
 	let status = $state<Status | null>(null);
@@ -72,6 +95,7 @@
 	let selected = $state<number[]>([]);
 	let details = $state<Record<number, FailureDetail>>({});
 	let backfill = $state({ since: '', until: '', force: false });
+	let jobSource = $state<JobSource>('insider');
 	let now = $state(Date.now());
 
 	async function refresh() {
@@ -126,9 +150,18 @@
 		message = '';
 		const result = await api.POST('/api/jobs', { body });
 		if (result.response.status === 409) message = `${label}: already queued.`;
-		else if (result.data) message = `${label}: queued as job ${result.data.job_id}.`;
+		else if (result.data)
+			message =
+				result.data.job_ids.length > 1
+					? `${label}: queued as jobs ${result.data.job_ids.join(', ')}.`
+					: `${label}: queued as job ${result.data.job_id}.`;
 		else message = `${label}: could not queue (${result.response.status}).`;
 		await refresh();
+	}
+
+	/** A job of the selected filing source: ``insider-latest``, ``form13f-latest``, … */
+	function sourceJob(kind: string, args: Record<string, unknown> = {}): JobRequest {
+		return { job: `${jobSource}-${kind}`, ...args } as JobRequest;
 	}
 
 	async function cancelJob(job: Job) {
@@ -205,8 +238,7 @@
 
 	function coverageText(c: Coverage): string {
 		const parts = [`history from ${day(c.start_date)}`];
-		if (c.datasets_through)
-			parts.push(`quarterly data sets loaded through ${day(c.datasets_through)}`);
+		if (c.datasets_through) parts.push(`SEC data sets loaded through ${day(c.datasets_through)}`);
 		if (c.per_filing_from) parts.push(`filing by filing from ${day(c.per_filing_from)}`);
 		return parts.join(' · ');
 	}
@@ -261,13 +293,14 @@
 				</p>
 			</div>
 			<div>
-				<h3 class="text-xs font-medium text-muted-foreground">Data-quality flags (NF-R3)</h3>
+				<h3 class="text-xs font-medium text-muted-foreground">
+					Data-quality flags (NF-R3){s.source === 'sec-13f' ? ', by filing' : ''}
+				</h3>
 				{#if Object.keys(s.flags).length}
 					<ul>
 						{#each Object.entries(s.flags) as [flag, n] (flag)}
-							<li title={FLAG_LABELS[flag] ?? flag}>
-								{integer(n)} × {lowerFirst(FLAG_LABELS[flag] ?? flag)}
-							</li>
+							{@const label = SOURCE_FLAG_LABELS[s.source]?.[flag] ?? flag}
+							<li title={flag}>{integer(n)} × {lowerFirst(label)}</li>
 						{/each}
 					</ul>
 				{:else}
@@ -368,19 +401,27 @@
 
 		<section class="space-y-3">
 			<h2 class="text-lg font-semibold">Run a job</h2>
+			<label class="flex items-center gap-2 text-sm">
+				<span class="text-muted-foreground">Filing jobs for</span>
+				<select class={control} bind:value={jobSource}>
+					{#each Object.entries(JOB_SOURCES) as [value, label] (value)}
+						<option {value}>{label}</option>
+					{/each}
+				</select>
+			</label>
 			<div class="flex flex-wrap gap-2">
 				<button
 					type="button"
 					class={button}
-					onclick={() => queue({ job: 'insider-latest' }, 'Latest filings')}
-					title="Read EDGAR's latest-filings feed and load new Forms 3, 4 and 5 (the hourly job)"
+					onclick={() => queue(sourceJob('latest'), 'Latest filings')}
+					title="Read EDGAR's latest-filings feed and load new filings (the hourly job)"
 				>
 					Fetch latest filings
 				</button>
 				<button
 					type="button"
 					class={button}
-					onclick={() => queue({ job: 'insider-catch-up' }, 'Catch up')}
+					onclick={() => queue(sourceJob('catch-up'), 'Catch up')}
 					title="Read the daily indexes since the last pass and load anything missing (the nightly job)"
 				>
 					Catch up from daily indexes
@@ -389,7 +430,7 @@
 					type="button"
 					class={button}
 					onclick={() =>
-						queue({ job: 'insider-reparse', failed: true, outdated: false }, 'Parse again')}
+						queue(sourceJob('reparse', { failed: true, outdated: false }), 'Parse again')}
 					title="Parse failed documents again from the archive, without downloading"
 				>
 					Parse failed documents again
@@ -398,7 +439,7 @@
 					type="button"
 					class={button}
 					onclick={() =>
-						queue({ job: 'insider-reparse', failed: false, outdated: true }, 'Parse again')}
+						queue(sourceJob('reparse', { failed: false, outdated: true }), 'Parse again')}
 					title="Parse filings read by an older parser version again, from the archive"
 				>
 					Parse outdated filings again
@@ -417,25 +458,24 @@
 				onsubmit={(e) => {
 					e.preventDefault();
 					void queue(
-						{
-							job: 'insider-backfill',
+						sourceJob('backfill', {
 							since: backfill.since || null,
 							until: backfill.until || null,
 							force: backfill.force
-						},
+						}),
 						'Backfill'
 					);
 				}}
 			>
-				<span class="text-muted-foreground">Backfill history</span>
+				<span class="text-muted-foreground">Backfill {JOB_SOURCES[jobSource]}</span>
 				<label class="flex items-center gap-1">
 					from <input type="date" class={control} bind:value={backfill.since} />
 				</label>
 				<label class="flex items-center gap-1">
 					to <input type="date" class={control} bind:value={backfill.until} />
 				</label>
-				<label class="flex items-center gap-1.5" title="Reload quarters already loaded">
-					<input type="checkbox" bind:checked={backfill.force} /> reload loaded quarters
+				<label class="flex items-center gap-1.5" title="Reload data sets already loaded">
+					<input type="checkbox" bind:checked={backfill.force} /> reload loaded data sets
 				</label>
 				<button type="submit" class={button}>Queue backfill</button>
 			</form>
@@ -558,14 +598,14 @@
 						class={button}
 						disabled={!selected.length}
 						onclick={() =>
-							queue({ job: 'insider-retry', failure_ids: selected }, `Retry ${selected.length}`)}
+							queue({ job: 'retry', failure_ids: selected }, `Retry ${selected.length}`)}
 					>
 						Retry selected ({selected.length})
 					</button>
 					<button
 						type="button"
 						class={button}
-						onclick={() => queue({ job: 'insider-retry', failure_ids: null }, 'Retry all')}
+						onclick={() => queue({ job: 'retry', failure_ids: null }, 'Retry all')}
 					>
 						Retry all
 					</button>
@@ -597,6 +637,9 @@
 								/>
 							</Table.Cell>
 							<Table.Cell class="tabular">
+								<span class="text-muted-foreground" title={failure.source}>
+									{RUN_SOURCES[failure.source] ?? failure.source}
+								</span>
 								{#if failure.url}
 									<a
 										href={failure.url}

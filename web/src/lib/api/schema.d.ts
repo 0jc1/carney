@@ -616,6 +616,97 @@ export interface components {
 			/** Url */
 			url: string | null;
 		};
+		/**
+		 * Form13FBackfill
+		 * @description Load 13F history from the SEC's data sets, then per filing after the latest one.
+		 */
+		Form13FBackfill: {
+			/**
+			 * Force
+			 * @default false
+			 */
+			force: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * Form13FBootstrap
+		 * @description Load the 13F filings of the last few months: the last two quarters (done automatically
+		 *     on first start).
+		 */
+		Form13FBootstrap: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-bootstrap';
+			/** Months */
+			months?: number | null;
+		};
+		/**
+		 * Form13FCatchUp
+		 * @description Read the daily indexes since the last pass and load missing 13F filings (the nightly
+		 *     job).
+		 */
+		Form13FCatchUp: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-catch-up';
+		};
+		/**
+		 * Form13FLatest
+		 * @description Read EDGAR's latest-filings feed and load new 13F filings (the hourly job).
+		 */
+		Form13FLatest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-latest';
+		};
+		/**
+		 * Form13FReparse
+		 * @description Parse archived 13F filings again, without downloading them.
+		 */
+		Form13FReparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * Form13FRetry
+		 * @description Retry 13F failures now: fetch again, or parse the archived copy again.
+		 */
+		Form13FRetry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-retry';
+		};
 		/** HTTPValidationError */
 		HTTPValidationError: {
 			/** Detail */
@@ -836,6 +927,8 @@ export interface components {
 		JobQueued: {
 			/** Job Id */
 			job_id: number;
+			/** Job Ids */
+			job_ids: number[];
 		};
 		/** LoginRequest */
 		LoginRequest: {
@@ -925,6 +1018,19 @@ export interface components {
 			last_public_date: string;
 			roles: components['schemas']['Roles'];
 			sells: components['schemas']['TradeTotals'];
+		};
+		/**
+		 * Retry
+		 * @description Retry failures of any source now: one job per source the failures belong to.
+		 */
+		Retry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'retry';
 		};
 		/** ReturnStats */
 		ReturnStats: {
@@ -1818,6 +1924,13 @@ export interface operations {
 					| components['schemas']['InsiderBackfill']
 					| components['schemas']['InsiderReparse']
 					| components['schemas']['InsiderRetry']
+					| components['schemas']['Form13FLatest']
+					| components['schemas']['Form13FCatchUp']
+					| components['schemas']['Form13FBootstrap']
+					| components['schemas']['Form13FBackfill']
+					| components['schemas']['Form13FReparse']
+					| components['schemas']['Form13FRetry']
+					| components['schemas']['Retry']
 					| components['schemas']['PricesUpdate'];
 			};
 		};
@@ -1838,14 +1951,12 @@ export interface operations {
 				};
 				content?: never;
 			};
-			/** @description Validation Error */
+			/** @description Nothing to retry */
 			422: {
 				headers: {
 					[name: string]: unknown;
 				};
-				content: {
-					'application/json': components['schemas']['HTTPValidationError'];
-				};
+				content?: never;
 			};
 		};
 	};

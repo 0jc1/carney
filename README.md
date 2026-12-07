@@ -3,7 +3,7 @@
 Self-hosted web app to collect, explore and backtest US public trading disclosures from corporate insiders,
 institutional managers (13F), 5%+ holders and members of Congress.
 
-> **Status:** under construction (delivery phase 1). Requirements are in [docs/SRS.md](docs/SRS.md);
+> **Status:** under construction (delivery phase 2: 13F holdings). Requirements are in [docs/SRS.md](docs/SRS.md);
 > what works so far is tracked in [STORIES.md](STORIES.md).
 
 ## What it does
@@ -57,8 +57,11 @@ Both `app` and `worker` apply database migrations on start. The worker refuses t
 `sec.user_agent` contains a real contact email.
 
 On first start the worker loads the last 30 days of insider filings (Forms 3, 4 and 5), newest first. At the
-default 6 requests a second this takes about an hour. After that it checks EDGAR's latest filings every hour on
-business days and catches up from the daily indexes every night.
+default 6 requests a second this takes about an hour. Then it loads the last two quarters of institutional
+holdings (13F filings from the last 6 months, about 1.5 GB of database): from the SEC's 13F data sets where
+they exist (about 90 MB each, two minutes to load), and filing by filing for the recent months they don't cover
+yet, which can take another hour. After that it checks EDGAR's latest filings every hour on business days and
+catches up from the daily indexes every night.
 
 For history back to `general.start_date` (2020-01-01 by default), run the backfill once:
 
@@ -66,9 +69,13 @@ For history back to `general.start_date` (2020-01-01 by default), run the backfi
 docker compose exec worker carney ingest backfill
 ```
 
-The backfill loads the SEC's quarterly data sets (about 30 downloads, under an hour), then fetches filings one
-by one for the months after the latest data set. You can stop it and run it again: it picks up where it left
-off.
+The backfill loads the SEC's bulk data sets, then fetches filings one by one for the months after the latest
+data set. You can stop it and run it again: it picks up where it left off.
+
+- Forms 3, 4 and 5: about 30 quarterly downloads, under an hour.
+- 13F holdings: about 28 downloads of about 90 MB, two minutes or so of loading each, and about 14 GB of
+  database for 2020 to now (about 3 million holdings a quarter). `--source insider` or `--source 13f` runs
+  one of them; `form13f.enabled = false` in `carney.toml` leaves 13F out of everything.
 
 Prices are fetched every weekday evening after the US close, for every company in the filings and the benchmarks
 (SPY, IWM, QQQ). The first run fetches full histories and takes a few hours at Yahoo's default pace; later runs
@@ -88,9 +95,10 @@ for listed companies Yahoo fails on.
 - **Insider page:** the companies they report at, their roles, their transactions, and the returns after each
   open-market purchase and sale: from the first open after the filing was public to 5, 20, 60 and 120 trading
   days later, raw and against SPY, with averages.
-- **Status:** per source, the latest filing loaded, counts, queued and failed documents, rows with
-  data-quality flags (implausible prices, holdings that don't add up, prices far outside the day's range),
-  the worker, jobs and runs. Start, cancel and retry jobs from here.
+- **Status:** per source (insider filings, 13F holdings), the latest filing loaded, counts, queued and
+  failed documents, rows with data-quality flags (implausible prices, holdings that don't add up, prices far
+  outside the day's range, 13F totals that don't match the cover page, guessed amendment types), the
+  worker, jobs and runs. Start, cancel and retry jobs from here.
 
 Every table can be sorted and exported to CSV; the transaction CSV includes every matching row (up to
 100,000). Every transaction links to the original filing on EDGAR, and every page says how fresh its data is.
@@ -106,8 +114,8 @@ overridden as `CARNEY_<SECTION>__<KEY>` (for example `CARNEY_SEC__RATE_LIMIT=4`)
 ```text
 carney serve                 run the API and web UI
 carney worker                run scheduled ingestion and background jobs
-carney ingest backfill       Forms 3/4/5 history (--since, --until, --force)
-carney ingest bootstrap      the last 30 days of Forms 3/4/5 (run automatically on first start)
+carney ingest backfill       history: bulk data sets, then filing by filing (--since, --until, --force)
+carney ingest bootstrap      recent filings: --source insider (30 days) or 13f (6 months); run on first start
 carney ingest latest         new filings from EDGAR's latest-filings feed (the hourly job)
 carney ingest catch-up       the daily indexes since the last pass, retrying failures (the nightly job)
 carney ingest reparse        parse archived filings again: failed ones, --outdated, or --accession
@@ -121,7 +129,8 @@ carney openapi               print the API schema
 ```
 
 `ingest` commands run in the terminal and print a summary; add `--queue` to hand the job to the worker
-instead. In Docker: `docker compose exec worker carney <command>`.
+instead. Except for `bootstrap`, they work on every source unless `--source insider` or `--source 13f` picks
+one. In Docker: `docker compose exec worker carney <command>`.
 
 Everything fetched from the SEC is kept, compressed, under `<data_dir>/raw`, so filings can be parsed again
 without downloading them.
@@ -161,7 +170,8 @@ src/carney/
   jobs/            procrastinate job queue: tasks and schedules
   ingest/          run records, resume cursors, failure records
   net/             SEC HTTP client and the shared rate limiter
-  sources/sec/     EDGAR formats, the per-filing work queue, Forms 3/4/5 (ownership/)
+  sources/sec/     EDGAR formats, the per-filing work queue, Forms 3/4/5 (ownership/), 13F (form13f/)
+  sources/identifiers/  CUSIP validation and repair
   sources/prices/  price providers (Yahoo, Tiingo), adjustments and checks, the nightly update
   archive.py       write-once archive of fetched documents
 web/               SvelteKit UI (static build, TypeScript, Tailwind, shadcn-svelte)

@@ -27,7 +27,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | # | Story | SRS | Status |
 |---|---|---|---|
 | S-13 | As a user, 13F filings (holdings reports, notices, combination reports and their amendments) are stored as reported, with amendments applied, puts and calls kept apart and totals checked against the cover page. | 13F-1 to 13F-4, 13F-6, ING-8, NF-M2, NF-R3 | ✅ |
-| S-14 | As the operator, 13F filings are backfilled from 2020 with the quarterly data sets, the last two quarters load on first start, and new filings arrive hourly. | ING-1 to ING-3, ING-9, NF-U1 | ⬜ |
+| S-14 | As the operator, 13F filings are backfilled from 2020 with the quarterly data sets, the last two quarters load on first start, and new filings arrive hourly. | ING-1 to ING-3, ING-9, NF-U1 | ✅ |
 | S-15 | As a user, the securities in 13F filings are mapped to tickers and companies from free sources, with history. | ID-1 to ID-3 | ⬜ |
 | S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ⬜ |
 | S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ⬜ |
@@ -378,7 +378,7 @@ show them.
 
 Each 13F filing is a `filing` row (no issuer) plus a `filing_13f` row for its cover and summary
 pages. Its information table goes to `holding_13f` as reported. Code is in
-`carney/sources/sec/form13f/`; nothing fetches 13F filings yet (S-14).
+`carney/sources/sec/form13f/`; S-14 fetches them.
 
 - Two parsers, one result (`Form13F`):
   - the quarterly data sets (`bulk.py`);
@@ -436,3 +436,47 @@ pages. Its information table goes to `holding_13f` as reported. Code is in
     mismatches, 20 guessed amendment types, 5 partial restatements.
 - Fixtures (`tests/fixtures/sec/form13f/`): real data set subsets from 2022 Q4 (values in
   thousands) and Jun–Aug 2026 (dollars), and five full submissions.
+
+### S-14 13F backfill, bootstrap, hourly and nightly
+
+The 13F pipelines (`carney/sources/sec/form13f/ingest.py`) run like the Form 3/4/5 ones (S-04, S-05)
+under their own source, `sec-13f`: their own runs, cursors, failures and jobs.
+
+- Backfill (ING-2, ING-9): `carney ingest backfill` loads 13F alongside Forms 3/4/5 (`--source 13f`
+  for 13F alone), or the `carney.sec.form13f_backfill` job.
+  - The data set page lists quarterly zips through 2023, then windows named by filing date
+    (`01jun2026-31aug2026`). Both are read from the link, and each loads only the filings filed
+    in the requested range, so a window can be loaded in parts.
+  - Batches of 2,000 filings or 50,000 rows, a commit and a heartbeat after each. An interrupted
+    window loads again from the archived zip, skipping what is already in (tested by failing the
+    second batch).
+  - After the latest data set: the daily indexes, then filing by filing. An amendment fetched this
+    way joins the data set's filings of the same report.
+  - Loading code shared with Forms 3/4/5: `carney/sources/sec/datasets.py` downloads, archives and
+    remembers each zip.
+- First start (NF-U1): once the Form 3/4/5 bootstrap finishes, the worker queues a 13F bootstrap:
+  a backfill of the last `form13f.bootstrap_months` months (6), which holds the last two
+  quarters. It is queued again on each start until it finishes once.
+- Hourly: EDGAR's latest-filings feed for 13F-HR and 13F-NT, then filings from the last 3 days.
+  Amendments the feed doesn't list under those types arrive with the nightly pass.
+- Nightly: the daily indexes since the start of coverage, skipping days the data sets cover, and
+  failed fetches again.
+- `reparse` and `retry` work for 13F as for Forms 3/4/5. Every `carney ingest` command but
+  `bootstrap` takes `--source insider|13f|all` (default all); `bootstrap` takes `--source` and
+  `--months`.
+- `[form13f] enabled = false` stops the scheduled 13F jobs and the bootstrap, and leaves 13F out of
+  `--source all`. Jobs queued by hand still run.
+- Status page:
+  - a 13F card: filings, managers, holdings, quarters, failures, queue, and filings by flag;
+  - a selector picks which filings the job buttons and the backfill form work on;
+  - retrying failures queues one job per source the failures belong to (`{"job": "retry"}`);
+  - failures and runs show their source.
+- API: job kinds `form13f-latest`, `-catch-up`, `-bootstrap` (`months`), `-backfill`, `-reparse`,
+  `-retry`, and `retry`. `POST /api/jobs` returns every job it queued (`job_ids`).
+- Tests (`tests/integration/test_form13f_pipeline.py`) use a fake SEC serving the listing, both zip
+  styles, daily indexes, the feed and full submissions.
+  - Backfill with the tail; a rerun downloads no zips.
+  - Interrupted and partial windows completed later without duplicates.
+  - Bootstrap range; hourly feed; parse failures recorded under `sec-13f`.
+  - The bootstrap ordering (`tests/integration/test_jobs.py`).
+  - The CLI's source choice (`tests/unit/test_cli.py`).
