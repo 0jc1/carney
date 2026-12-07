@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, time
 from typing import Any
 
 from sqlalchemy import case, delete, func, select, text, update
@@ -18,7 +18,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from carney.db.models import Filer, Filing, FilingOwner, InsiderTxn, Issuer, IssuerTicker
-from carney.sources.sec.edgar import filing_index_url
+from carney.sources.sec.edgar import EASTERN, filing_index_url
 from carney.sources.sec.ownership.model import PARSER_VERSION, OwnershipFiling
 
 SOURCE = "sec"
@@ -147,6 +147,11 @@ def _filing_values(f: OwnershipFiling, issuer_id: int, raw_document_id: int | No
     }
 
 
+def public_time(accepted_at: datetime | None, public_date: date) -> datetime:
+    """When a filing became public: its acceptance time, else the start of its public date."""
+    return accepted_at or datetime.combine(public_date, time(), tzinfo=EASTERN)
+
+
 def _row_values(f: OwnershipFiling, filing_id: int, issuer_id: int) -> list[dict]:
     rows = []
     for r in f.rows:
@@ -155,6 +160,7 @@ def _row_values(f: OwnershipFiling, filing_id: int, issuer_id: int) -> list[dict
                 "filing_id": filing_id,
                 "issuer_id": issuer_id,
                 "public_date": f.filed_date,
+                "public_at": public_time(f.accepted_at, f.filed_date),
                 "seq": r.seq,
                 "is_derivative": r.is_derivative,
                 "is_holding": r.is_holding,

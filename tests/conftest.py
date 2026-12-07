@@ -16,7 +16,7 @@ from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from tests.support import VALID_UA
+from tests.support import VALID_UA, truncate_all
 
 TEST_DB_URL = os.environ.get(
     "CARNEY_TEST_DATABASE_URL",
@@ -113,9 +113,4 @@ def db(engine: Engine) -> Iterator[Session]:
 def clean_db(engine: Engine) -> Iterator[Engine]:
     """For tests that need real commits across connections: truncates carney tables afterwards."""
     yield engine
-    from carney.db.base import Base
-
-    tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
-    with engine.begin() as conn:
-        conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
-        conn.execute(text("DELETE FROM procrastinate_jobs"))
+    truncate_all(engine)

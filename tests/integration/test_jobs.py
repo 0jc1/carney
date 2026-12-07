@@ -28,7 +28,7 @@ def test_sec_tasks_are_scheduled_from_settings(settings: Settings) -> None:
         "carney.sec.insider_nightly",
         settings.schedules.sec_nightly,
     )
-    for name in ("insider_backfill", "insider_bootstrap", "insider_reparse"):
+    for name in ("insider_backfill", "insider_bootstrap", "insider_reparse", "insider_retry"):
         assert f"carney.sec.{name}" in app.tasks
 
 

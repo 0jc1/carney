@@ -55,6 +55,83 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/failures': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Failures
+		 * @description Failed documents, newest first: unresolved ones, or resolved ones.
+		 */
+		get: operations['failures_api_failures_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/failures/{failure_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Failure Detail */
+		get: operations['failure_detail_api_failures__failure_id__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/filers/{cik}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Filer Detail
+		 * @description An insider: the companies they report on, with their roles and open-market trading.
+		 */
+		get: operations['filer_detail_api_filers__cik__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/freshness': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Freshness
+		 * @description Latest public date ingested and last successful run, per source (UI-10).
+		 */
+		get: operations['freshness_api_freshness_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/health': {
 		parameters: {
 			query?: never;
@@ -75,10 +152,384 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/insider/transactions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Transactions
+		 * @description Insider transactions, newest disclosed first by default; current versions only.
+		 */
+		get: operations['transactions_api_insider_transactions_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/insider/transactions.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Transactions Csv
+		 * @description The feed as CSV (UI-8), with full-precision numbers, up to ``max_rows`` rows.
+		 */
+		get: operations['transactions_csv_api_insider_transactions_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/issuers/{cik}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Issuer Detail
+		 * @description A company: tickers, insiders and their recent open-market activity.
+		 */
+		get: operations['issuer_detail_api_issuers__cik__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/jobs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Jobs
+		 * @description Jobs in the queue, newest first (``active``: only queued and running ones).
+		 */
+		get: operations['jobs_api_jobs_get'];
+		put?: never;
+		/**
+		 * Queue Job
+		 * @description Queue an ingestion job (ING-11). A worker must be running to pick it up.
+		 */
+		post: operations['queue_job_api_jobs_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/jobs/{job_id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel Job
+		 * @description Cancel a queued job, or ask a running one to stop at its next heartbeat.
+		 */
+		post: operations['cancel_job_api_jobs__job_id__cancel_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/runs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Runs
+		 * @description Ingestion runs, newest first.
+		 */
+		get: operations['runs_api_runs_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/runs/{run_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Run Detail */
+		get: operations['run_detail_api_runs__run_id__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/runs/{run_id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel Run
+		 * @description Ask a running run to stop at its next heartbeat; running it again resumes it.
+		 */
+		post: operations['cancel_run_api_runs__run_id__cancel_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/search': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Search Entities
+		 * @description Companies and insiders by name (every word, any order), ticker or CIK.
+		 */
+		get: operations['search_entities_api_search_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/status': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Status
+		 * @description Per source: last runs, coverage, counts, errors, queue and flags; and the job queue
+		 *     (ING-10).
+		 */
+		get: operations['status_api_status_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 }
 export type webhooks = Record<string, never>;
 export interface components {
 	schemas: {
+		/** ActivityWindow */
+		ActivityWindow: {
+			/** Buyers */
+			buyers: number;
+			buys: components['schemas']['TradeTotals'];
+			/** Days */
+			days: number;
+			/** Sellers */
+			sellers: number;
+			sells: components['schemas']['TradeTotals'];
+		};
+		/** Coverage */
+		Coverage: {
+			/** Datasets Through */
+			datasets_through: string | null;
+			/** Per Filing From */
+			per_filing_from: string | null;
+			/**
+			 * Start Date
+			 * Format: date
+			 */
+			start_date: string;
+		};
+		/**
+		 * Failure
+		 * @description A document that failed to fetch, parse or load (ING-7).
+		 */
+		Failure: {
+			/** Archived */
+			archived: boolean;
+			/** Attempts */
+			attempts: number;
+			/** Document Key */
+			document_key: string;
+			/** Error Type */
+			error_type: string;
+			/**
+			 * First Seen At
+			 * Format: date-time
+			 */
+			first_seen_at: string;
+			/** Id */
+			id: number;
+			/**
+			 * Last Seen At
+			 * Format: date-time
+			 */
+			last_seen_at: string;
+			/** Message */
+			message: string;
+			/** Parser Version */
+			parser_version: string | null;
+			/** Resolved At */
+			resolved_at: string | null;
+			/** Source */
+			source: string;
+			/** Stage */
+			stage: string;
+			/** Url */
+			url: string | null;
+		};
+		/** FailureDetail */
+		FailureDetail: {
+			/** Archived */
+			archived: boolean;
+			/** Attempts */
+			attempts: number;
+			/** Detail */
+			detail: string | null;
+			/** Document Key */
+			document_key: string;
+			/** Error Type */
+			error_type: string;
+			/**
+			 * First Seen At
+			 * Format: date-time
+			 */
+			first_seen_at: string;
+			/** Id */
+			id: number;
+			/**
+			 * Last Seen At
+			 * Format: date-time
+			 */
+			last_seen_at: string;
+			/** Message */
+			message: string;
+			/** Parser Version */
+			parser_version: string | null;
+			/** Resolved At */
+			resolved_at: string | null;
+			/** Source */
+			source: string;
+			/** Stage */
+			stage: string;
+			/** Url */
+			url: string | null;
+		};
+		/** FailurePage */
+		FailurePage: {
+			/** Items */
+			items: components['schemas']['Failure'][];
+			/** Next Before Id */
+			next_before_id: number | null;
+		};
+		/** FilerDetail */
+		FilerDetail: {
+			/** Cik */
+			cik: string;
+			/** Companies */
+			companies: components['schemas']['Relationship'][];
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Latest Public Date */
+			latest_public_date: string | null;
+			/** Name */
+			name: string;
+			/** Sec Url */
+			sec_url: string;
+		};
+		/** FilerHit */
+		FilerHit: {
+			/** Cik */
+			cik: string;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Last Public Date */
+			last_public_date: string | null;
+			latest_issuer: components['schemas']['IssuerRef'] | null;
+			latest_roles: components['schemas']['Roles'] | null;
+			/** Match */
+			match: string;
+			/** Name */
+			name: string;
+		};
+		/** FilerRef */
+		FilerRef: {
+			/** Cik */
+			cik: string;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string;
+		};
+		/** FilingRef */
+		FilingRef: {
+			/** Accepted At */
+			accepted_at: string | null;
+			/** Accession */
+			accession: string;
+			/** Amends Filing Id */
+			amends_filing_id: number | null;
+			/** Dataset */
+			dataset: string;
+			/** Form Type */
+			form_type: string;
+			/** Id */
+			id: number;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Url */
+			url: string | null;
+		};
 		/** HTTPValidationError */
 		HTTPValidationError: {
 			/** Detail */
@@ -96,10 +547,287 @@ export interface components {
 			/** Version */
 			version: string;
 		};
+		/**
+		 * InsiderBackfill
+		 * @description Load history from the quarterly data sets, then per filing after the latest one.
+		 */
+		InsiderBackfill: {
+			/**
+			 * Force
+			 * @default false
+			 */
+			force: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'insider-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * InsiderBootstrap
+		 * @description Load the last 30 days, newest first (done automatically on first start).
+		 */
+		InsiderBootstrap: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'insider-bootstrap';
+		};
+		/**
+		 * InsiderCatchUp
+		 * @description Read the daily indexes since the last pass and load what's missing (the nightly job).
+		 */
+		InsiderCatchUp: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'insider-catch-up';
+		};
+		/**
+		 * InsiderLatest
+		 * @description Read EDGAR's latest-filings feed and load new Forms 3/4/5 (the hourly job).
+		 */
+		InsiderLatest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'insider-latest';
+		};
+		/**
+		 * InsiderReparse
+		 * @description Parse archived filings again, without downloading them.
+		 */
+		InsiderReparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'insider-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * InsiderRetry
+		 * @description Retry failures now: fetch again, or parse the archived copy again.
+		 */
+		InsiderRetry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'insider-retry';
+		};
+		/** IssuerDetail */
+		IssuerDetail: {
+			/** Activity */
+			activity: components['schemas']['ActivityWindow'][];
+			/** Cik */
+			cik: string;
+			/** Id */
+			id: number;
+			/** Insiders */
+			insiders: components['schemas']['Relationship'][];
+			/** Latest Public Date */
+			latest_public_date: string | null;
+			/** Name */
+			name: string;
+			/** Sec Url */
+			sec_url: string;
+			/** Sic */
+			sic: string | null;
+			/** Sic Description */
+			sic_description: string | null;
+			/** Ticker */
+			ticker: string | null;
+			/** Tickers */
+			tickers: components['schemas']['TickerSpan'][];
+		};
+		/** IssuerHit */
+		IssuerHit: {
+			/** Cik */
+			cik: string;
+			/** Id */
+			id: number;
+			/** Last Public Date */
+			last_public_date: string | null;
+			/** Match */
+			match: string;
+			/** Name */
+			name: string;
+			/** Sic Description */
+			sic_description: string | null;
+			/** Ticker */
+			ticker: string | null;
+		};
+		/** IssuerRef */
+		IssuerRef: {
+			/** Cik */
+			cik: string;
+			/** Id */
+			id: number;
+			/** Name */
+			name: string;
+			/** Ticker */
+			ticker: string | null;
+		};
+		/** Job */
+		Job: {
+			/** Abort Requested */
+			abort_requested: boolean;
+			/** Args */
+			args: {
+				[key: string]: unknown;
+			};
+			/** Attempts */
+			attempts: number;
+			/** Finished At */
+			finished_at: string | null;
+			/** Id */
+			id: number;
+			/** Queue */
+			queue: string;
+			/** Queued At */
+			queued_at: string | null;
+			/** Run Id */
+			run_id: number | null;
+			/** Scheduled At */
+			scheduled_at: string | null;
+			/** Started At */
+			started_at: string | null;
+			/** Status */
+			status: string;
+			/** Task Name */
+			task_name: string;
+		};
+		/** JobQueued */
+		JobQueued: {
+			/** Job Id */
+			job_id: number;
+		};
 		/** LoginRequest */
 		LoginRequest: {
 			/** Password */
 			password: string;
+		};
+		/**
+		 * Owner
+		 * @description A reporting owner of a filing, with their roles in it.
+		 */
+		Owner: {
+			/** Cik */
+			cik: string;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string;
+			roles: components['schemas']['Roles'];
+		};
+		/**
+		 * Relationship
+		 * @description A filer reporting on a company: roles as of the latest filing, and their history.
+		 */
+		Relationship: {
+			buys: components['schemas']['TradeTotals'];
+			filer: components['schemas']['FilerRef'];
+			/** Filings */
+			filings: number;
+			/**
+			 * First Public Date
+			 * Format: date
+			 */
+			first_public_date: string;
+			issuer: components['schemas']['IssuerRef'];
+			/**
+			 * Last Public Date
+			 * Format: date
+			 */
+			last_public_date: string;
+			roles: components['schemas']['Roles'];
+			sells: components['schemas']['TradeTotals'];
+		};
+		/** Roles */
+		Roles: {
+			/** Is Director */
+			is_director: boolean;
+			/** Is Officer */
+			is_officer: boolean;
+			/** Is Other */
+			is_other: boolean;
+			/** Is Ten Percent Owner */
+			is_ten_percent_owner: boolean;
+			/** Officer Title */
+			officer_title: string | null;
+			/** Other Text */
+			other_text: string | null;
+		};
+		/** Run */
+		Run: {
+			/** Error */
+			error: string | null;
+			/** Finished At */
+			finished_at: string | null;
+			/** Heartbeat At */
+			heartbeat_at: string | null;
+			/** Id */
+			id: number;
+			/** Job Id */
+			job_id: number | null;
+			/** Kind */
+			kind: string;
+			/** Params */
+			params: {
+				[key: string]: unknown;
+			};
+			/** Source */
+			source: string;
+			/**
+			 * Started At
+			 * Format: date-time
+			 */
+			started_at: string;
+			/** Stats */
+			stats: {
+				[key: string]: unknown;
+			};
+			/** Status */
+			status: string;
+			/** Triggered By */
+			triggered_by: string;
+		};
+		/** RunPage */
+		RunPage: {
+			/** Items */
+			items: components['schemas']['Run'][];
+			/** Next Before Id */
+			next_before_id: number | null;
+		};
+		/** SearchResults */
+		SearchResults: {
+			/** Filers */
+			filers: components['schemas']['FilerHit'][];
+			/** Issuers */
+			issuers: components['schemas']['IssuerHit'][];
+			/** Query */
+			query: string;
 		};
 		/** SessionInfo */
 		SessionInfo: {
@@ -107,6 +835,166 @@ export interface components {
 			auth_required: boolean;
 			/** Authenticated */
 			authenticated: boolean;
+		};
+		/**
+		 * SourceFreshness
+		 * @description How fresh a source's data is (UI-10).
+		 */
+		SourceFreshness: {
+			/** Label */
+			label: string;
+			/** Last Success At */
+			last_success_at: string | null;
+			/** Latest Public Date */
+			latest_public_date: string | null;
+			/** Running */
+			running: boolean;
+			/** Source */
+			source: string;
+		};
+		/** SourceStatus */
+		SourceStatus: {
+			/** Counts */
+			counts: {
+				[key: string]: number;
+			};
+			coverage: components['schemas']['Coverage'];
+			/** Errors */
+			errors: {
+				[key: string]: number;
+			};
+			/** Flags */
+			flags: {
+				[key: string]: number;
+			};
+			/** Label */
+			label: string;
+			last_run: components['schemas']['Run'] | null;
+			last_success: components['schemas']['Run'] | null;
+			/** Latest Public Date */
+			latest_public_date: string | null;
+			/** Queue */
+			queue: {
+				[key: string]: number;
+			};
+			/** Running */
+			running: components['schemas']['Run'][];
+			/** Source */
+			source: string;
+		};
+		/** Status */
+		Status: {
+			/** Jobs */
+			jobs: components['schemas']['Job'][];
+			/** Sources */
+			sources: components['schemas']['SourceStatus'][];
+			/** Workers */
+			workers: components['schemas']['Worker'][];
+		};
+		/** TickerSpan */
+		TickerSpan: {
+			/**
+			 * First Seen
+			 * Format: date
+			 */
+			first_seen: string;
+			/**
+			 * Last Seen
+			 * Format: date
+			 */
+			last_seen: string;
+			/** Source */
+			source: string;
+			/** Ticker */
+			ticker: string;
+		};
+		/** TradeTotals */
+		TradeTotals: {
+			/** Last Date */
+			last_date: string | null;
+			/** Planned */
+			planned: number;
+			/** Trades */
+			trades: number;
+			/** Value */
+			value: number | null;
+		};
+		/**
+		 * Transaction
+		 * @description One row of a Form 3/4/5 table: a transaction, or a holding.
+		 */
+		Transaction: {
+			/** Acquired Disposed */
+			acquired_disposed: string | null;
+			/** Conversion Price */
+			conversion_price: number | null;
+			/** Direct Indirect */
+			direct_indirect: string | null;
+			/** Exercise Date */
+			exercise_date: string | null;
+			/** Expiration Date */
+			expiration_date: string | null;
+			filing: components['schemas']['FilingRef'];
+			/** Flags */
+			flags: string[];
+			/** Id */
+			id: number;
+			/** Is 10B5 1 */
+			is_10b5_1: boolean;
+			/** Is Derivative */
+			is_derivative: boolean;
+			/** Is Holding */
+			is_holding: boolean;
+			issuer: components['schemas']['IssuerRef'];
+			/** Nature Of Ownership */
+			nature_of_ownership: string | null;
+			/** Owners */
+			owners: components['schemas']['Owner'][];
+			/** Plan Basis */
+			plan_basis: string | null;
+			/** Price */
+			price: number | null;
+			/**
+			 * Public At
+			 * Format: date-time
+			 */
+			public_at: string;
+			/** Security Title */
+			security_title: string | null;
+			/** Shares */
+			shares: number | null;
+			/** Shares Owned After */
+			shares_owned_after: number | null;
+			/** Trade Type */
+			trade_type:
+				| (
+						| 'open_market_buy'
+						| 'open_market_sell'
+						| 'grant_award'
+						| 'option_exercise'
+						| 'tax_withholding'
+						| 'gift'
+						| 'conversion'
+						| 'other'
+				  )
+				| null;
+			/** Txn Code */
+			txn_code: string | null;
+			/** Txn Date */
+			txn_date: string | null;
+			/** Underlying Shares */
+			underlying_shares: number | null;
+			/** Underlying Title */
+			underlying_title: string | null;
+			/** Value */
+			value: number | null;
+		};
+		/** TransactionPage */
+		TransactionPage: {
+			/** Items */
+			items: components['schemas']['Transaction'][];
+			/** Next Cursor */
+			next_cursor: string | null;
 		};
 		/** ValidationError */
 		ValidationError: {
@@ -120,6 +1008,16 @@ export interface components {
 			msg: string;
 			/** Error Type */
 			type: string;
+		};
+		/** Worker */
+		Worker: {
+			/** Id */
+			id: number;
+			/**
+			 * Last Heartbeat
+			 * Format: date-time
+			 */
+			last_heartbeat: string;
 		};
 	};
 	responses: never;
@@ -199,6 +1097,123 @@ export interface operations {
 			};
 		};
 	};
+	failures_api_failures_get: {
+		parameters: {
+			query?: {
+				source?: string | null;
+				stage?: ('fetch' | 'parse' | 'load') | null;
+				resolved?: boolean;
+				before_id?: number | null;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['FailurePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	failure_detail_api_failures__failure_id__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				failure_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['FailureDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	filer_detail_api_filers__cik__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['FilerDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	freshness_api_freshness_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SourceFreshness'][];
+				};
+			};
+		};
+	};
 	health_api_health_get: {
 		parameters: {
 			query?: never;
@@ -215,6 +1230,417 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['Health'];
+				};
+			};
+		};
+	};
+	transactions_api_insider_transactions_get: {
+		parameters: {
+			query?: {
+				/** @description Base form types; amendments are included */
+				form?: ('3' | '4' | '5')[];
+				trade_type?: (
+					| 'open_market_buy'
+					| 'open_market_sell'
+					| 'grant_award'
+					| 'option_exercise'
+					| 'tax_withholding'
+					| 'gift'
+					| 'conversion'
+					| 'other'
+				)[];
+				/** @description Any reporting owner has one of these roles */
+				role?: ('director' | 'officer' | 'ten_percent_owner' | 'other')[];
+				/** @description Minimum dollar value */
+				min_value?: number | null;
+				issuer_id?: number | null;
+				filer_id?: number | null;
+				/** @description First public date */
+				since?: string | null;
+				/** @description Last public date */
+				until?: string | null;
+				/** @description Leave out Rule 10b5-1 plan trades */
+				exclude_planned?: boolean;
+				/** @description Include holdings (no transaction) */
+				holdings?: boolean;
+				/** @description true: derivative rows only; false: non-derivative only */
+				derivative?: boolean | null;
+				/** @description public: by disclosure time. Sorting by another column leaves out rows without a value for it */
+				sort?: 'public' | 'txn_date' | 'value';
+				order?: 'desc' | 'asc';
+				/** @description next_cursor of the previous page */
+				cursor?: string | null;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TransactionPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	transactions_csv_api_insider_transactions_csv_get: {
+		parameters: {
+			query?: {
+				/** @description Base form types; amendments are included */
+				form?: ('3' | '4' | '5')[];
+				trade_type?: (
+					| 'open_market_buy'
+					| 'open_market_sell'
+					| 'grant_award'
+					| 'option_exercise'
+					| 'tax_withholding'
+					| 'gift'
+					| 'conversion'
+					| 'other'
+				)[];
+				/** @description Any reporting owner has one of these roles */
+				role?: ('director' | 'officer' | 'ten_percent_owner' | 'other')[];
+				/** @description Minimum dollar value */
+				min_value?: number | null;
+				issuer_id?: number | null;
+				filer_id?: number | null;
+				/** @description First public date */
+				since?: string | null;
+				/** @description Last public date */
+				until?: string | null;
+				/** @description Leave out Rule 10b5-1 plan trades */
+				exclude_planned?: boolean;
+				/** @description Include holdings (no transaction) */
+				holdings?: boolean;
+				/** @description true: derivative rows only; false: non-derivative only */
+				derivative?: boolean | null;
+				/** @description public: by disclosure time. Sorting by another column leaves out rows without a value for it */
+				sort?: 'public' | 'txn_date' | 'value';
+				order?: 'desc' | 'asc';
+				max_rows?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	issuer_detail_api_issuers__cik__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IssuerDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	jobs_api_jobs_get: {
+		parameters: {
+			query?: {
+				active?: boolean;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['Job'][];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	queue_job_api_jobs_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json':
+					| components['schemas']['InsiderLatest']
+					| components['schemas']['InsiderCatchUp']
+					| components['schemas']['InsiderBootstrap']
+					| components['schemas']['InsiderBackfill']
+					| components['schemas']['InsiderReparse']
+					| components['schemas']['InsiderRetry'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['JobQueued'];
+				};
+			};
+			/** @description The same job is already queued */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	cancel_job_api_jobs__job_id__cancel_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				job_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	runs_api_runs_get: {
+		parameters: {
+			query?: {
+				source?: string | null;
+				status?: string | null;
+				before_id?: number | null;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RunPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	run_detail_api_runs__run_id__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['Run'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	cancel_run_api_runs__run_id__cancel_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	search_entities_api_search_get: {
+		parameters: {
+			query: {
+				/** @description Name, ticker or CIK */
+				q: string;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SearchResults'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	status_api_status_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['Status'];
 				};
 			};
 		};

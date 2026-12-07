@@ -11,7 +11,7 @@ unreachable or blocking us.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -291,9 +291,11 @@ def process_pending(
     handlers: Sequence[FormHandler],
     newest_first: bool = False,
     since: date | None = None,
+    accessions: Collection[str] | None = None,
     limit: int | None = None,
 ) -> int:
-    """Fetch, archive and load pending entries; returns how many were processed."""
+    """Fetch, archive and load pending entries (only ``accessions``, if given); returns how many
+    were processed."""
     by_form = {form: h for h in handlers for form in h.forms}
     order = (
         (SecIndexEntry.filed_date.desc(), SecIndexEntry.accession.desc())
@@ -310,6 +312,8 @@ def process_pending(
             )
             if since is not None:
                 stmt = stmt.where(SecIndexEntry.filed_date >= since)
+            if accessions is not None:
+                stmt = stmt.where(SecIndexEntry.accession.in_(list(accessions)))
             entry = session.scalars(
                 stmt.order_by(*order).limit(1).with_for_update(skip_locked=True)
             ).first()
@@ -348,4 +352,19 @@ def requeue_failed(
             SecIndexEntry.accession.in_(failed),
         )
         .values(status=PENDING)
+    ).rowcount
+
+
+def requeue(session: Session, accessions: Collection[str]) -> int:
+    """Put entries back in the queue now, with their automatic retries restored (a manual
+    retry from the status page or the CLI)."""
+    if not accessions:
+        return 0
+    return session.execute(
+        update(SecIndexEntry)
+        .where(
+            SecIndexEntry.accession.in_(list(accessions)),
+            SecIndexEntry.status.in_([FAILED, PENDING]),
+        )
+        .values(status=PENDING, attempts=0)
     ).rowcount

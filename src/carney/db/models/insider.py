@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import Boolean, Date, ForeignKey, Index, SmallInteger, String, Text, text
@@ -23,8 +23,11 @@ class InsiderTxn(Base):
     __table_args__ = (
         Index(None, "filing_id", "seq", unique=True),
         Index(None, "issuer_id", "txn_date"),
-        Index(None, "public_date", "id"),
+        Index(None, "issuer_id", "public_at", "id"),
+        Index(None, "public_at", "id"),
         Index(None, "trade_type", "public_date"),
+        # Rows failing a sanity check (NF-R3), counted on the status page.
+        Index("ix_insider_txn_flagged", "id", postgresql_where=text("cardinality(flags) > 0")),
     )
 
     id: Mapped[int] = bigint_pk()
@@ -32,6 +35,10 @@ class InsiderTxn(Base):
     issuer_id: Mapped[int] = mapped_column(ForeignKey("issuer.id"))
     #: Copied from the filing for fast, date-ordered feeds.
     public_date: Mapped[date] = mapped_column(Date)
+    #: When the filing became public: its EDGAR acceptance time, or the start of its public date
+    #: (US Eastern) when that is unknown. Feeds are ordered by it; the order agrees with
+    #: ``public_date``, since EDGAR dates a filing by when it was accepted.
+    public_at: Mapped[datetime]
     seq: Mapped[int] = mapped_column(SmallInteger)
     is_derivative: Mapped[bool] = mapped_column(Boolean)
     is_holding: Mapped[bool] = mapped_column(Boolean)

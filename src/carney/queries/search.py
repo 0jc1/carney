@@ -1,0 +1,153 @@
+"""Global search over companies and insiders by name, ticker or CIK (UI-1, NF-P2).
+
+Names match when every word of the query appears in them, in any order: SEC filer names are
+"LAST FIRST MIDDLE", so "tim cook" finds "COOK TIMOTHY D". The trigram indexes on both name
+columns serve these ``ILIKE`` matches. Exact CIK and ticker matches rank first, then names by
+trigram similarity.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+from typing import Any, Literal
+
+from sqlalchemy import and_, case, func, or_, select, true
+from sqlalchemy.orm import Session
+
+from carney.db.models import Filer, Filing, FilingOwner, Issuer, IssuerTicker
+
+Match = Literal["cik", "ticker", "former_ticker", "name"]
+MAX_WORDS = 8
+
+
+@dataclass
+class IssuerHit:
+    issuer: Issuer
+    match: Match
+    last_public_date: date | None
+
+
+@dataclass
+class FilerHit:
+    filer: Filer
+    match: Match
+    last_public_date: date | None
+    #: Their most recent insider filing: the company and their roles there.
+    latest_issuer: Issuer | None
+    latest_owner: FilingOwner | None
+
+
+def _words(query: str) -> list[str]:
+    return query.split()[:MAX_WORDS]
+
+
+def _cik(query: str) -> str | None:
+    digits = query.strip()
+    return digits.zfill(10) if digits.isdigit() and len(digits) <= 10 else None
+
+
+def _name_matches(column: Any, query: str) -> Any:
+    return and_(*(column.icontains(word, autoescape=True) for word in _words(query)))
+
+
+def search_issuers(session: Session, query: str, *, limit: int = 10) -> list[IssuerHit]:
+    query = query.strip()
+    if not query:
+        return []
+    ticker = query.upper()
+    cik = _cik(query)
+    former = Issuer.id.in_(select(IssuerTicker.issuer_id).where(IssuerTicker.ticker == ticker))
+    whens: list[tuple[Any, int]] = [(Issuer.cik == cik, 0)] if cik else []
+    whens += [
+        (Issuer.ticker == ticker, 1),
+        (former, 2),
+        (func.upper(Issuer.name) == ticker, 3),
+        (Issuer.name.istartswith(query, autoescape=True), 4),
+    ]
+    rank = case(*whens, else_=5)
+    last_public = (
+        select(func.max(Filing.public_date))
+        .where(Filing.issuer_id == Issuer.id, Filing.superseded_by_id.is_(None))
+        .scalar_subquery()
+    )
+    conditions = [_name_matches(Issuer.name, query), Issuer.ticker == ticker, former]
+    if cik:
+        conditions.append(Issuer.cik == cik)
+    stmt = (
+        select(Issuer, rank.label("rank"), last_public.label("last_public_date"))
+        .where(or_(*conditions))
+        .order_by(rank, func.similarity(Issuer.name, query).desc(), Issuer.name, Issuer.id)
+        .limit(limit)
+    )
+    matches: dict[int, Match] = {0: "cik", 1: "ticker", 2: "former_ticker"}
+    return [
+        IssuerHit(issuer, matches.get(rank_value, "name"), last)
+        for issuer, rank_value, last in session.execute(stmt).all()
+    ]
+
+
+def search_filers(session: Session, query: str, *, limit: int = 10) -> list[FilerHit]:
+    query = query.strip()
+    if not query:
+        return []
+    cik = _cik(query)
+    whens: list[tuple[Any, int]] = [(Filer.cik == cik, 0)] if cik else []
+    whens += [
+        (func.upper(Filer.name) == query.upper(), 1),
+        (Filer.name.istartswith(query, autoescape=True), 2),
+    ]
+    rank = case(*whens, else_=3)
+    latest = (
+        select(
+            FilingOwner.filing_id.label("filing_id"),
+            Filing.issuer_id.label("issuer_id"),
+            Filing.public_date.label("public_date"),
+        )
+        .join(Filing, Filing.id == FilingOwner.filing_id)
+        .where(
+            FilingOwner.filer_id == Filer.id,
+            Filing.superseded_by_id.is_(None),
+            Filing.issuer_id.is_not(None),
+        )
+        .order_by(Filing.public_date.desc(), Filing.id.desc())
+        .limit(1)
+        .lateral("latest")
+    )
+    conditions = [_name_matches(Filer.name, query)]
+    if cik:
+        conditions.append(Filer.cik == cik)
+    stmt = (
+        select(
+            Filer, rank.label("rank"), latest.c.filing_id, latest.c.issuer_id, latest.c.public_date
+        )
+        .outerjoin(latest, true())
+        .where(or_(*conditions))
+        .order_by(rank, func.similarity(Filer.name, query).desc(), Filer.name, Filer.id)
+        .limit(limit)
+    )
+    rows = session.execute(stmt).all()
+    issuers = {
+        issuer.id: issuer
+        for issuer in session.scalars(
+            select(Issuer).where(Issuer.id.in_({row.issuer_id for row in rows if row.issuer_id}))
+        )
+    }
+    owners = {
+        (owner.filing_id, owner.filer_id): owner
+        for owner in session.scalars(
+            select(FilingOwner).where(
+                FilingOwner.filing_id.in_({row.filing_id for row in rows if row.filing_id})
+            )
+        )
+    }
+    return [
+        FilerHit(
+            filer,
+            "cik" if rank_value == 0 else "name",
+            public_date,
+            issuers.get(issuer_id) if issuer_id else None,
+            owners.get((filing_id, filer.id)) if filing_id else None,
+        )
+        for filer, rank_value, filing_id, issuer_id, public_date in rows
+    ]

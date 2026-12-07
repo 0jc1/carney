@@ -153,6 +153,25 @@ def insider_reparse(
     )
 
 
+@app.task(
+    name="carney.sec.insider_retry",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **_lock("carney.sec.insider_retry"),
+)
+def insider_retry(
+    context: JobContext, error_ids: list[int] | None = None, triggered_by: str = "ui"
+) -> None:
+    """Retry failed Forms 3/4/5 now: fetch them again, or parse the archived copy again."""
+    _run(
+        context,
+        kind="retry",
+        triggered_by=triggered_by,
+        params={"error_ids": error_ids},
+        body=lambda ctx, run: insider.retry_failures(ctx, run, error_ids=error_ids),
+    )
+
+
 def on_worker_start(engine: Engine) -> None:
     """Queue the first-run bootstrap until it has completed once (NF-U1)."""
     with session_scope(engine) as session:

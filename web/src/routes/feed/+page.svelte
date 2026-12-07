@@ -1,5 +1,185 @@
 <script lang="ts">
-	import Planned from '#lib/components/Planned.svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import type { FeedQuery, FeedSort, Role, SortOrder } from '#lib/api/types.js';
+	import Freshness from '#lib/components/Freshness.svelte';
+	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
+	import { paramsFromQuery, queryFromParams, toggle } from '#lib/feed.js';
+	import { TRADE_TYPES } from '#lib/format.js';
+
+	const query = $derived(queryFromParams(page.url.searchParams));
+
+	function apply(next: FeedQuery) {
+		const params = paramsFromQuery(next).toString();
+		void goto(`/feed${params ? `?${params}` : ''}`, { replace: true, reset: false });
+	}
+
+	function update(changes: Partial<FeedQuery>) {
+		apply({ ...query, ...changes });
+	}
+
+	const FORMS = ['3', '4', '5'] as const;
+	const ROLES: { value: Role; label: string }[] = [
+		{ value: 'director', label: 'Director' },
+		{ value: 'officer', label: 'Officer' },
+		{ value: 'ten_percent_owner', label: '10% owner' },
+		{ value: 'other', label: 'Other' }
+	];
+	const MIN_VALUES = [
+		{ value: 0, label: 'Any value' },
+		{ value: 10_000, label: '$10K+' },
+		{ value: 100_000, label: '$100K+' },
+		{ value: 1_000_000, label: '$1M+' },
+		{ value: 10_000_000, label: '$10M+' }
+	];
+	const PRESETS: { label: string; query: FeedQuery }[] = [
+		{ label: 'Everything', query: {} },
+		{ label: 'Open-market buys', query: { trade_type: ['open_market_buy'] } },
+		{ label: 'Open-market sells', query: { trade_type: ['open_market_sell'] } },
+		{
+			label: 'Buys of $1M+',
+			query: { trade_type: ['open_market_buy'], min_value: 1_000_000 }
+		},
+		{
+			label: 'Unplanned sells by officers',
+			query: { trade_type: ['open_market_sell'], role: ['officer'], exclude_planned: true }
+		}
+	];
+
+	const chip =
+		'rounded-full border px-2.5 py-0.5 text-xs transition-colors hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background';
+	const control =
+		'h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
 </script>
 
-<Planned title="Feed" phase={1} refs="UI-6" />
+<svelte:head><title>Feed · carney</title></svelte:head>
+
+<div class="space-y-4">
+	<div class="flex flex-wrap items-baseline justify-between gap-2">
+		<h1 class="text-2xl font-semibold tracking-tight">Insider feed</h1>
+		<Freshness />
+	</div>
+
+	<div class="flex flex-wrap gap-2 text-sm">
+		{#each PRESETS as preset (preset.label)}
+			<button
+				type="button"
+				class="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+				onclick={() => apply(preset.query)}
+			>
+				{preset.label}
+			</button>
+		{/each}
+	</div>
+
+	<section class="space-y-3 rounded-lg border p-3" aria-label="Filters">
+		<div class="flex flex-wrap items-center gap-1.5">
+			<span class="mr-1 w-16 text-xs text-muted-foreground">Type</span>
+			{#each TRADE_TYPES as type (type.value)}
+				<button
+					type="button"
+					class={chip}
+					aria-pressed={query.trade_type?.includes(type.value) ?? false}
+					onclick={() => update({ trade_type: toggle(query.trade_type, type.value) })}
+				>
+					{type.label}
+				</button>
+			{/each}
+		</div>
+		<div class="flex flex-wrap items-center gap-1.5">
+			<span class="mr-1 w-16 text-xs text-muted-foreground">Role</span>
+			{#each ROLES as role (role.value)}
+				<button
+					type="button"
+					class={chip}
+					aria-pressed={query.role?.includes(role.value) ?? false}
+					onclick={() => update({ role: toggle(query.role, role.value) })}
+				>
+					{role.label}
+				</button>
+			{/each}
+			<span class="mr-1 ml-4 text-xs text-muted-foreground">Form</span>
+			{#each FORMS as form (form)}
+				<button
+					type="button"
+					class={chip}
+					aria-pressed={query.form?.includes(form) ?? false}
+					onclick={() => update({ form: toggle(query.form, form) })}
+				>
+					{form}
+				</button>
+			{/each}
+		</div>
+		<div class="flex flex-wrap items-center gap-3 text-sm">
+			<select
+				class={control}
+				aria-label="Minimum value"
+				value={query.min_value ?? 0}
+				onchange={(e) => update({ min_value: Number(e.currentTarget.value) || undefined })}
+			>
+				{#each MIN_VALUES as option (option.value)}
+					<option value={option.value}>{option.label}</option>
+				{/each}
+			</select>
+			<select
+				class={control}
+				aria-label="Securities"
+				value={query.derivative === undefined || query.derivative === null
+					? ''
+					: String(query.derivative)}
+				onchange={(e) => {
+					const v = e.currentTarget.value;
+					update({ derivative: v === '' ? undefined : v === 'true' });
+				}}
+			>
+				<option value="">All securities</option>
+				<option value="false">Shares only</option>
+				<option value="true">Derivatives only</option>
+			</select>
+			<label class="flex items-center gap-1.5">
+				<span class="text-xs text-muted-foreground">Disclosed from</span>
+				<input
+					type="date"
+					class={control}
+					value={query.since ?? ''}
+					onchange={(e) => update({ since: e.currentTarget.value || undefined })}
+				/>
+			</label>
+			<label class="flex items-center gap-1.5">
+				<span class="text-xs text-muted-foreground">to</span>
+				<input
+					type="date"
+					class={control}
+					value={query.until ?? ''}
+					onchange={(e) => update({ until: e.currentTarget.value || undefined })}
+				/>
+			</label>
+			<label class="flex items-center gap-1.5">
+				<input
+					type="checkbox"
+					checked={query.exclude_planned ?? false}
+					onchange={(e) => update({ exclude_planned: e.currentTarget.checked })}
+				/>
+				Leave out 10b5-1 plan trades
+			</label>
+			<label class="flex items-center gap-1.5">
+				<input
+					type="checkbox"
+					checked={query.holdings ?? false}
+					onchange={(e) => update({ holdings: e.currentTarget.checked })}
+				/>
+				Include holdings
+			</label>
+			{#if page.url.search}
+				<button type="button" class="ml-auto text-xs underline" onclick={() => apply({})}>
+					Clear filters
+				</button>
+			{/if}
+		</div>
+	</section>
+
+	<TransactionsTable
+		{query}
+		onSort={(sort: FeedSort, order: SortOrder) => update({ sort, order })}
+	/>
+</div>

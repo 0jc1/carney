@@ -14,12 +14,13 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-03 | As a user, insider filings (Forms 3, 4, 5 and amendments) are parsed into owners, roles, transactions and holdings, with 10b5-1 plans flagged and a normalized trade type. | F4-1 to F4-5, ING-6, ING-8, NF-S4 | ✅ |
 | S-04 | As the operator, one command backfills insider filings from 2020 using the SEC quarterly data sets, and can be interrupted and resumed without duplicates. | ING-2, ING-3, ING-9, AD-2 | ✅ |
 | S-05 | As a user, new insider filings appear within two hours of EDGAR acceptance on business days. | ING-1, ING-3, NF-P4, NF-U1 | ✅ |
-| S-06 | As the operator, a status page shows each source's last run, coverage, counts, errors and running jobs; I can retry failed documents and trigger jobs. | ING-7, ING-10, ING-11, UI-10, NF-R3 | 🚧 |
+| S-06 | As the operator, a status page shows each source's last run, coverage, counts, errors and running jobs; I can retry failed documents and trigger jobs. | ING-7, ING-10, ING-11, UI-10 | ✅ |
 | S-07 | As a user, daily prices, splits and dividends for every disclosed security and the benchmarks are fetched from free providers with fallback, with bad or missing data flagged. | PX-1 to PX-4 | ⬜ |
-| S-08 | As a user, I search companies and insiders by name, ticker or CIK. | UI-1 | ⬜ |
-| S-09 | As a user, a company page shows its price chart with insider trades marked and its insider transactions. | UI-2 | ⬜ |
-| S-10 | As a user, an insider page shows their roles, transactions and returns after each open-market trade. | UI-3 | ⬜ |
-| S-11 | As a user, a feed lists new insider disclosures, filterable by form, trade type, value and role. | UI-6, UI-8, UI-9 | ⬜ |
+| S-08 | As a user, I search companies and insiders by name, ticker or CIK. | UI-1 | ✅ |
+| S-09 | As a user, a company page shows its price chart with insider trades marked and its insider transactions. | UI-2 | 🚧 |
+| S-10 | As a user, an insider page shows their roles, transactions and returns after each open-market trade. | UI-3 | 🚧 |
+| S-11 | As a user, a feed lists new insider disclosures, filterable by form, trade type, value and role. | UI-6, UI-8, UI-9 | ✅ |
+| S-12 | As a user, checks run after each ingest flag suspect rows (Form 4 share math, duplicate accessions, implausible prices), and the status page shows what they found. | NF-R3 | 🚧 |
 
 ## Later phases (SRS Appendix A)
 
@@ -159,15 +160,97 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 - Checked against the live SEC with a small run: the latest-filings feed, 40 filings, two daily
   indexes and the 2024 Q4 data set.
 
-### S-06 Status (partial)
+### S-06 Status page, retries and jobs
 
-- Done: the data the status page will show.
-  - `ingest_run`: every run, with status, counters, error and heartbeat.
-  - `source_state`: coverage cursors.
-  - `parse_error`: failures by stage, retryable.
-  - `sec_index_entry`: the queue.
-- Done: price sanity checks without market data (NF-R3). A price above $1M a share, a price
-  equal to the share count, or a value above $50B is flagged in `insider_txn.flags`, and the row
-  gets no dollar value. In 2024 Q4 that caught 23 rows, including a $95 quadrillion "trade".
-- To do: the status page and API, retry and trigger buttons, and the remaining NF-R3 checks
-  (Form 4 share arithmetic, prices against market data once S-07 lands).
+- `/status` shows, per source (insider filings for now; ING-10):
+  - the latest public date loaded and the last successful run;
+  - filings and transactions loaded;
+  - unresolved failures by stage, and the work queue (pending and failed);
+  - rows flagged by the price checks (S-12), by flag.
+- It also shows the workers with their last heartbeat, in red when none is registered, so a stopped
+  worker is obvious.
+- Jobs from the UI (ING-11): fetch latest filings, catch up from the daily indexes, parse failed or
+  outdated filings again, and a backfill form (dates, reload loaded quarters). A job already queued
+  answers 409, not a duplicate.
+- Jobs table: queued and running jobs. A queued job can be cancelled; a running one is asked to
+  abort.
+- Runs table: every ingestion run with live counters. A running one can be stopped. Older runs page
+  in.
+- Failed documents (ING-7): stage, error, attempts, and whether the document is archived; the full
+  traceback on demand. Select failures and retry them, or retry all:
+  - fetch failures, and failures without an archived document, are fetched again;
+  - parse and load failures are parsed again from the archive, with no download.
+  - The same from the CLI: `carney ingest retry [--id N]... [--queue]`.
+- The page polls every 5 seconds while a job is queued or running.
+- Freshness (UI-10): every page says "Insider filings through DATE · last updated N ago", from
+  `/api/freshness`.
+- API: `/api/status`, `/api/freshness`, `/api/runs` (+ cancel), `/api/failures`, `/api/jobs`
+  (`POST` queues a job, + cancel). Jobs are queued in the request's database transaction, so a
+  refused duplicate leaves nothing behind.
+
+### S-08 Search
+
+- `/search?q=`, also reached from the box in the header (UI-1).
+- Companies by CIK (with or without leading zeros), ticker, former ticker or name. Insiders by
+  name or CIK.
+- Every word has to match, in any order, so "tim cook" finds COOK TIMOTHY D.
+- Ranking: CIK, ticker, former ticker, exact name, name prefix, then trigram similarity.
+- Each insider result shows their latest role and company. Each result shows its latest filing
+  date.
+- Funds, 5% holders and members of Congress join the search with their phases.
+
+### S-11 Insider feed
+
+- `/feed`: insider transactions, newest disclosure first (UI-6). Amended filings show only their
+  latest version.
+- Disclosure order uses the EDGAR acceptance time, or the start of the filing date (US Eastern)
+  when that is unknown. Stored as `insider_txn.public_at` (migration 0004).
+- Filters:
+  - form, trade type, role, minimum value, disclosure dates;
+  - leave out 10b5-1 plan trades;
+  - shares only or derivatives only;
+  - holdings (left out by default).
+- Presets: open-market buys, sells, buys of $1M+, unplanned sells by officers.
+- Filters live in the URL, so a filtered feed can be bookmarked.
+- Sort by disclosure time, trade date or value, either way, on the server. Pages are fetched with
+  a keyset cursor ("Load more"). On 2024 Q4 (114,000 rows) every page answers in under 100 ms.
+- CSV (UI-8) streams every matching row, up to 100,000, with exact numbers. Cells starting with
+  `= + - @` are prefixed with `'` so spreadsheets don't run them as formulas.
+- Every row links to the filing on EDGAR (UI-9). A row flagged by the price checks shows
+  "⚠ unchecked" instead of a value.
+- Still to come from UI-6: filtering by issuer market cap (needs S-07 prices and shares
+  outstanding) and by watchlist (phase 5).
+- Tables: the SRS suggests TanStack Table (§2.7). carney uses its own small components instead:
+  - transaction tables are sorted, filtered and paged by the server, so a client-side table
+    library has nothing to do there;
+  - the short tables (a company's insiders, an insider's companies) use a generic `DataTable` with
+    sorting, a text filter and CSV.
+  - The status page's lists of runs, jobs and failures are operational, newest first, and not
+    exported.
+
+### S-09 Company page (partial)
+
+- Done: `/company/{cik}` shows the name, ticker, CIK and a link to the company's filings on EDGAR.
+  It also shows:
+  - open-market buying and selling over the last 90 and 365 days (value, trades, insiders);
+  - every insider with their roles, filing count, first and latest filing, and what they bought
+    and sold (with how many trades were under a 10b5-1 plan);
+  - the company's transactions, with quick filters.
+- To do: the price chart with insider trades marked on it, after S-07.
+
+### S-10 Insider page (partial)
+
+- Done: `/insider/{cik}` shows the insider's companies with roles, filing counts and totals bought
+  and sold, and their transactions, with a link to their filings on EDGAR.
+- To do: returns after each open-market purchase and sale, after S-07.
+
+### S-12 Validation checks (partial)
+
+- Done: price sanity without market data. A price above $1M a share, a price equal to the share
+  count, or a value above $50B is flagged in `insider_txn.flags`, and the row gets no dollar value.
+  In 2024 Q4 that caught 23 rows, including a $95 quadrillion "trade". The status page counts
+  flagged rows by flag.
+- Done by construction: duplicate accessions. Filings are unique by accession number, and loading
+  replaces in place.
+- To do: Form 4 share arithmetic (holdings after each transaction against the one before), and
+  prices against market data once S-07 lands. 13F totals against the cover page come with phase 2.

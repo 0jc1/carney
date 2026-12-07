@@ -6,6 +6,7 @@
 - ``hourly``: new filings from the latest-filings feed (NF-P4).
 - ``nightly``: the daily indexes since the last pass, plus retries of failed fetches.
 - ``reparse``: archived documents parsed again, after a fix or a parser upgrade (ING-7).
+- ``retry_failures``: failed documents now: fetched again, or parsed again from the archive.
 
 Cursors (``source_state``, source ``sec-insider``): ``dataset:<YYYYqN>`` per data set,
 ``datasets`` (last day covered by loaded data sets), ``daily-index:<date>`` per day read, and
@@ -15,7 +16,7 @@ Cursors (``source_state``, source ``sec-insider``): ``dataset:<YYYYqN>`` per dat
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -48,6 +49,7 @@ from carney.sources.sec.queue import (
     discover_current,
     discover_days,
     process_pending,
+    requeue,
     requeue_failed,
 )
 from carney.xmlsafe import UnsafeXmlError
@@ -320,25 +322,22 @@ def _reparse_candidates(
     session: Session, *, accessions: list[str] | None, failed: bool, outdated: bool
 ) -> list[_Reparse]:
     found: dict[str, int] = {}
-    if failed:
-        rows = session.execute(
-            select(ParseError.document_key, ParseError.raw_document_id).where(
-                ParseError.source == SOURCE,
-                ParseError.resolved_at.is_(None),
-                ParseError.stage.in_(["parse", "load"]),
-                ParseError.raw_document_id.is_not(None),
-            )
-        )
-        found.update(rows.all())
-    filing_query = select(Filing.accession, Filing.raw_document_id).where(
+    failures = select(ParseError.document_key, ParseError.raw_document_id).where(
+        ParseError.source == SOURCE,
+        ParseError.resolved_at.is_(None),
+        ParseError.stage.in_(["parse", "load"]),
+        ParseError.raw_document_id.is_not(None),
+    )
+    filings = select(Filing.accession, Filing.raw_document_id).where(
         Filing.source == "sec", Filing.dataset == "edgar", Filing.raw_document_id.is_not(None)
     )
+    if failed:
+        found.update(session.execute(failures).all())
     if outdated:
-        rows = session.execute(filing_query.where(Filing.parser_version != PARSER_VERSION))
-        found.update(rows.all())
+        found.update(session.execute(filings.where(Filing.parser_version != PARSER_VERSION)).all())
     if accessions:
-        rows = session.execute(filing_query.where(Filing.accession.in_(accessions)))
-        found.update(rows.all())
+        found.update(session.execute(filings.where(Filing.accession.in_(accessions))).all())
+        found.update(session.execute(failures.where(ParseError.document_key.in_(accessions))).all())
     return [_Reparse(acc, doc) for acc, doc in sorted(found.items())]
 
 
@@ -368,27 +367,62 @@ def reparse(
                 run.add(missing_documents=1)
                 continue
             try:
+                content = ctx.archive.read(doc)
+            except FileNotFoundError:
+                run.add(missing_documents=1)
+                continue
+            try:
                 with session.begin_nested():
-                    filing = parse_ownership_submission(ctx.archive.read(doc))
+                    filing = parse_ownership_submission(content)
                     result = load_filings(
                         session, [filing], raw_document_ids={filing.accession: doc.id}, replace=True
                     )
             except PARSE_ERRORS as exc:
-                record_failure(
-                    session,
-                    source=SOURCE,
-                    document_key=item.accession,
-                    stage="parse",
-                    error=exc,
-                    url=doc.url,
-                    raw_document_id=doc.id,
-                    parser_version=PARSER_VERSION,
-                )
-                run.add(parse_failed=1)
+                stage, error = "parse", exc
+            except Exception as exc:  # recorded per document; the run goes on (ING-7)
+                stage, error = "load", exc
             else:
                 resolve_failure(session, source=SOURCE, document_key=item.accession)
                 entry = session.get(SecIndexEntry, item.accession)
                 if entry is not None:
                     entry.status = DONE
                 run.add(reparsed=1, rows=result.rows)
+                session.commit()
+                continue
+            logger.warning("%s %s failed again: %s", item.accession, stage, error)
+            record_failure(
+                session,
+                source=SOURCE,
+                document_key=item.accession,
+                stage=stage,
+                error=error,
+                url=doc.url,
+                raw_document_id=doc.id,
+                parser_version=PARSER_VERSION,
+            )
+            run.add(**{f"{stage}_failed": 1})
             session.commit()
+
+
+def retry_failures(ctx: SecContext, run: Run, *, error_ids: Sequence[int] | None = None) -> None:
+    """Retry unresolved failures now (ING-7), all of them or the given ``parse_error`` ids.
+
+    Failed fetches are fetched again. Failed parses and loads are parsed again from the archived
+    copy, without downloading.
+    """
+    with ctx.sessions() as session:
+        stmt = select(ParseError.document_key, ParseError.stage, ParseError.raw_document_id).where(
+            ParseError.source == SOURCE, ParseError.resolved_at.is_(None)
+        )
+        if error_ids is not None:
+            stmt = stmt.where(ParseError.id.in_(list(error_ids)))
+        failures = session.execute(stmt).all()
+        refetch = sorted({key for key, stage, doc in failures if stage == "fetch" or doc is None})
+        from_archive = sorted({key for key, _, doc in failures if doc is not None} - set(refetch))
+        requeued = requeue(session, refetch)
+        session.commit()
+    run.add(requeued=requeued)
+    if refetch:
+        process_pending(ctx, run, handlers=[HANDLER], accessions=refetch)
+    if from_archive:
+        reparse(ctx, run, accessions=from_archive, failed=False)

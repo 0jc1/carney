@@ -290,6 +290,27 @@ def ingest_reparse(
     )
 
 
+@ingest_app.command("retry")
+def ingest_retry(
+    error_id: Annotated[
+        list[int] | None,
+        typer.Option("--id", help="Retry this failure (repeatable; default: all unresolved)"),
+    ] = None,
+    queue: QueueOption = False,
+) -> None:
+    """Retry failed Forms 3/4/5 now: fetch them again, or parse the archived copy again."""
+    if queue:
+        _enqueue("carney.sec.insider_retry", error_ids=error_id)
+        return
+    from carney.sources.sec.ownership import ingest as insider
+
+    _ingest(
+        "retry",
+        {"error_ids": error_id},
+        lambda ctx, run: insider.retry_failures(ctx, run, error_ids=error_id),
+    )
+
+
 @app.command()
 def openapi(
     output: Annotated[

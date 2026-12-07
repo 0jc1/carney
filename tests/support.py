@@ -9,6 +9,8 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from sqlalchemy import Engine, text
+
 from carney.sources.sec.ownership.classify import classify
 from carney.sources.sec.ownership.model import OwnershipFiling, OwnershipRow, ReportingOwner
 
@@ -36,6 +38,7 @@ def make_filing(
     ticker: str | None = "TST",
     owners: tuple[str, ...] = ("0000000101",),
     owner_name: str = "Doe Jane",
+    director: bool = False,
     filed: date = date(2024, 11, 15),
     orig: date | None = None,
     codes: tuple[str, ...] = ("P",),
@@ -72,7 +75,12 @@ def make_filing(
         filed_date=filed,
         date_of_orig_sub=orig,
         owners=[
-            ReportingOwner(cik=cik, name=f"{owner_name} {i}" if i else owner_name, is_officer=True)
+            ReportingOwner(
+                cik=cik,
+                name=f"{owner_name} {i}" if i else owner_name,
+                is_director=director,
+                is_officer=not director,
+            )
             for i, cik in enumerate(owners)
         ],
         rows=rows,
@@ -127,3 +135,13 @@ def dataset_without(accessions: set[str]) -> bytes:
             kept = [r for r in rows if r.split(b"\t", 1)[0].decode() not in accessions]
             dst.writestr(name, b"".join([header, *kept]))
     return out.getvalue()
+
+
+def truncate_all(engine: Engine) -> None:
+    """Empty every carney table and the job queue."""
+    from carney.db.base import Base
+
+    tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
+    with engine.begin() as conn:
+        conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+        conn.execute(text("DELETE FROM procrastinate_jobs"))

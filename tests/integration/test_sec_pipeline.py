@@ -291,6 +291,49 @@ def test_reparse_fixes_failed_documents_from_the_archive(ctx: SecContext, fake: 
         assert session.scalar(select(func.count()).select_from(InsiderTxn)) == 5
 
 
+def test_retry_fetches_again_or_reparses_from_the_archive(ctx: SecContext, fake: FakeSec) -> None:
+    def broken(session, content, raw_document_id):  # a parser bug, since fixed
+        raise OwnershipParseError("unsupported layout")
+
+    buggy = FormHandler(
+        source=insider.SOURCE,
+        forms=insider.HANDLER.forms,
+        load=broken,
+        parse_errors=insider.PARSE_ERRORS,
+        parser_version="old",
+    )
+    fake.routes[current_feed_url("4", start=0)] = feed(
+        (WOODWARD, "4", "0000108312", "2024-11-15"), (MONACHIL, "4", "0001867714", "2024-11-15")
+    )
+    woodward_url = submission_url("0000108312", WOODWARD)
+    fake.routes[woodward_url] = submission(WOODWARD)  # Monachil's is not there yet: a 404
+    ctx.today_override = date(2024, 11, 15)
+    with run_for(ctx) as run:
+        insider.discover_current(ctx, run, handler=insider.HANDLER, feed_types=("4",), max_pages=1)
+        process_pending(ctx, run, handlers=[buggy])
+    with ctx.sessions() as session:
+        failures = {e.document_key: e for e in session.scalars(select(ParseError))}
+    assert {k: e.stage for k, e in failures.items()} == {WOODWARD: "parse", MONACHIL: "fetch"}
+
+    # Retry one failure: it is fetched again, and only it.
+    fake.routes[submission_url("0001867714", MONACHIL)] = submission(MONACHIL)
+    with run_for(ctx, "retry") as run:
+        insider.retry_failures(ctx, run, error_ids=[failures[MONACHIL].id])
+    assert (entries(ctx)[MONACHIL].status, entries(ctx)[WOODWARD].status) == ("done", "failed")
+    assert run.stats["requeued"] == 1
+
+    # Retry the rest: the parse failure is parsed again from the archive, not downloaded.
+    fetched = fake.requests.count(woodward_url)
+    with run_for(ctx, "retry") as run:
+        insider.retry_failures(ctx, run)
+    assert fake.requests.count(woodward_url) == fetched
+    assert run.stats["reparsed"] == 1
+    assert {e.status for e in entries(ctx).values()} == {"done"}
+    with ctx.sessions() as session:
+        unresolved = select(func.count()).select_from(ParseError)
+        assert session.scalar(unresolved.where(ParseError.resolved_at.is_(None))) == 0
+
+
 def test_queue_stops_when_the_sec_keeps_failing(ctx: SecContext, fake: FakeSec) -> None:
     with ctx.sessions() as session:
         discover(

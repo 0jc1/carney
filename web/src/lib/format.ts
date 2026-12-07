@@ -1,0 +1,109 @@
+import type { Roles, TradeType } from '#lib/api/types.js';
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const compactUsd = new Intl.NumberFormat('en-US', {
+	style: 'currency',
+	currency: 'USD',
+	notation: 'compact',
+	maximumFractionDigits: 1
+});
+const count = new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 });
+
+/** $1.2M, $45K, $950: compact, for tables. */
+export function money(value: number | null | undefined): string {
+	if (value === null || value === undefined) return '—';
+	return Math.abs(value) < 1000 ? usd.format(value) : compactUsd.format(value);
+}
+
+/** $1,234,567.89: exact, for tooltips. */
+export function moneyExact(value: number | null | undefined): string {
+	return value === null || value === undefined ? '' : usd.format(value);
+}
+
+export function price(value: number | null | undefined): string {
+	if (value === null || value === undefined) return '—';
+	const digits = value !== 0 && Math.abs(value) < 1 ? 4 : 2;
+	return (
+		'$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: digits })
+	);
+}
+
+export function shares(value: number | null | undefined): string {
+	return value === null || value === undefined ? '—' : count.format(value);
+}
+
+export function integer(value: number | null | undefined): string {
+	return value === null || value === undefined ? '—' : count.format(Math.round(value));
+}
+
+/** Dates are shown as YYYY-MM-DD: unambiguous and they line up in tables. */
+export function day(value: string | null | undefined): string {
+	return value ? value.slice(0, 10) : '—';
+}
+
+export function dateTime(value: string | null | undefined): string {
+	if (!value) return '—';
+	// dateStyle/timeStyle cannot be combined with timeZoneName, so spell the fields out.
+	return new Date(value).toLocaleString('en-US', {
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+		hour: 'numeric',
+		minute: '2-digit',
+		timeZone: 'America/New_York',
+		timeZoneName: 'short'
+	});
+}
+
+export function ago(value: string | null | undefined, now: number = Date.now()): string {
+	if (!value) return 'never';
+	const seconds = Math.max(0, Math.round((now - new Date(value).getTime()) / 1000));
+	if (seconds < 60) return `${seconds} s ago`;
+	const minutes = Math.round(seconds / 60);
+	if (minutes < 60) return `${minutes} min ago`;
+	const hours = Math.round(minutes / 60);
+	if (hours < 48) return `${hours} h ago`;
+	return `${Math.round(hours / 24)} days ago`;
+}
+
+export function duration(from: string | null | undefined, to: string | null | undefined): string {
+	if (!from) return '—';
+	const seconds = Math.round(
+		((to ? new Date(to).getTime() : Date.now()) - new Date(from).getTime()) / 1000
+	);
+	if (seconds < 60) return `${seconds} s`;
+	if (seconds < 3600) return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+	return `${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min`;
+}
+
+export const TRADE_TYPES: { value: TradeType; label: string }[] = [
+	{ value: 'open_market_buy', label: 'Buy' },
+	{ value: 'open_market_sell', label: 'Sell' },
+	{ value: 'grant_award', label: 'Grant' },
+	{ value: 'option_exercise', label: 'Exercise' },
+	{ value: 'tax_withholding', label: 'Tax' },
+	{ value: 'gift', label: 'Gift' },
+	{ value: 'conversion', label: 'Conversion' },
+	{ value: 'other', label: 'Other' }
+];
+
+export function tradeLabel(type: TradeType | null | undefined): string {
+	if (!type) return 'Holding';
+	return TRADE_TYPES.find((t) => t.value === type)?.label ?? type;
+}
+
+/** "Director, CEO, 10% owner" */
+export function roleText(roles: Roles, { short = false } = {}): string {
+	const parts: string[] = [];
+	if (roles.is_director) parts.push('Director');
+	if (roles.is_officer) parts.push(roles.officer_title || 'Officer');
+	if (roles.is_ten_percent_owner) parts.push(short ? '10%' : '10% owner');
+	if (roles.is_other) parts.push(roles.other_text || 'Other');
+	return parts.join(', ') || '—';
+}
+
+export const FLAG_LABELS: Record<string, string> = {
+	price_equals_shares: 'Price equals the share count (likely a filing error)',
+	price_implausible: 'Price above $1M a share',
+	value_implausible: 'Value above $50B'
+};

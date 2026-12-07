@@ -10,7 +10,7 @@ from sqlalchemy import Engine
 
 from carney import __version__
 from carney.api import auth
-from carney.api.routers import health
+from carney.api.routers import entities, health, insider, status
 from carney.config import Settings, get_settings
 from carney.db.engine import make_engine, session_factory
 
@@ -35,6 +35,9 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
 
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.build_router(settings), prefix="/api")
+    app.include_router(insider.router, prefix="/api")
+    app.include_router(entities.router, prefix="/api")
+    app.include_router(status.router, prefix="/api")
 
     @app.get("/api/{path:path}", include_in_schema=False)
     def api_not_found(path: str) -> None:

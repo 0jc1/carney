@@ -69,6 +69,22 @@ The backfill loads the SEC's quarterly data sets (about 30 downloads, under an h
 by one for the months after the latest data set. You can stop it and run it again: it picks up where it left
 off.
 
+## Using it
+
+- **Feed:** new insider transactions, newest disclosure first. Filter by trade type, role, form, value,
+  dates, 10b5-1 plan and derivative or not; the filters are kept in the URL, so a filtered feed can be
+  bookmarked. Sort by disclosure date, trade date or value.
+- **Search** (also the box at the top of every page): companies by name, ticker, former ticker or CIK, and
+  insiders by name in either order ("tim cook" finds COOK TIMOTHY D).
+- **Company page:** open-market buying and selling over the last 90 and 365 days, every insider with what
+  they bought and sold, and the company's transactions.
+- **Insider page:** the companies they report at, their roles, and their transactions.
+- **Status:** per source, the latest filing loaded, counts, queued and failed documents, rows with
+  implausible prices, the worker, jobs and runs. Start, cancel and retry jobs from here.
+
+Every table can be sorted and exported to CSV; the transaction CSV includes every matching row (up to
+100,000). Every transaction links to the original filing on EDGAR, and every page says how fresh its data is.
+
 ## Configuration
 
 One TOML file plus environment variables; see [carney.example.toml](carney.example.toml). Every key can be
@@ -85,6 +101,7 @@ carney ingest bootstrap      the last 30 days of Forms 3/4/5 (run automatically 
 carney ingest latest         new filings from EDGAR's latest-filings feed (the hourly job)
 carney ingest catch-up       the daily indexes since the last pass, retrying failures (the nightly job)
 carney ingest reparse        parse archived filings again: failed ones, --outdated, or --accession
+carney ingest retry          retry failures now: fetch again, or parse the archived copy (--id)
 carney db upgrade            create the schema or apply pending migrations
 carney db status             show applied vs. expected migrations
 carney config check          validate configuration
@@ -126,7 +143,8 @@ review it.
 src/carney/
   config.py        settings (TOML + environment)
   cli.py           `carney` command
-  api/             FastAPI app: JSON API under /api, serves the built UI
+  api/             FastAPI app: JSON API under /api (routers/), serves the built UI
+  queries/         read queries behind the API: feed, search, entity pages, status
   db/              SQLAlchemy models, engine, Alembic migrations
   jobs/            procrastinate job queue: tasks and schedules
   ingest/          run records, resume cursors, failure records

@@ -12,6 +12,7 @@ from collections.abc import Callable
 from typing import Any
 
 from procrastinate import App, PsycopgConnector
+from sqlalchemy.orm import Session
 
 from carney.config import Settings
 from carney.db.engine import libpq_url
@@ -64,3 +65,16 @@ def configure(settings: Settings) -> App:
             )
         _configured = True
     return app
+
+
+def defer_in(session: Session, task_name: str, **kwargs: Any) -> int:
+    """Queue a job on the session's own connection, inside its transaction (the caller commits).
+
+    Used by the API, which has no job-queue connection pool of its own. Raises
+    ``procrastinate.exceptions.AlreadyEnqueued`` when the task's queueing lock is taken; the
+    session stays usable, since the attempt runs in a savepoint.
+    """
+    with session.begin_nested():
+        # Ask for the connection inside the savepoint: SQLAlchemy emits SAVEPOINT lazily.
+        connection = session.connection().connection.driver_connection
+        return app.configure_task(task_name, connection=connection).defer(**kwargs)

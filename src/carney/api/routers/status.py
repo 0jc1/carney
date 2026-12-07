@@ -1,0 +1,384 @@
+"""Ingestion status and control (ING-7, ING-10, ING-11, UI-10, NF-R3).
+
+Jobs are queued on the request's own database connection (``defer_in``), so the API needs no
+job-queue pool; a running worker picks them up.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Body, HTTPException, Path, Query, Request, Response
+from procrastinate.exceptions import AlreadyEnqueued
+from pydantic import BaseModel, Field
+
+from carney.api.deps import DbSession, SettingsDep
+from carney.api.schemas import SourceFreshness
+from carney.db.models import IngestRun, ParseError
+from carney.ingest.runs import request_cancel
+from carney.jobs.app import defer_in
+from carney.queries import status as queries
+
+router = APIRouter(tags=["status"])
+
+
+@router.get("/freshness", response_model=list[SourceFreshness])
+def freshness(db: DbSession) -> list[SourceFreshness]:
+    """Latest public date ingested and last successful run, per source (UI-10)."""
+    return [
+        SourceFreshness(
+            source=f.source.name,
+            label=f.source.label,
+            latest_public_date=f.latest_public_date,
+            last_success_at=f.last_success_at,
+            running=f.running,
+        )
+        for f in queries.freshness(db)
+    ]
+
+
+class Run(BaseModel):
+    id: int
+    source: str
+    #: backfill | bootstrap | hourly | nightly | reparse | retry
+    kind: str
+    #: running | cancelling | succeeded | failed | cancelled
+    status: str
+    #: schedule | startup | cli | ui
+    triggered_by: str
+    params: dict[str, Any]
+    #: Counters, e.g. loaded, rows, fetch_failed; plus the current ``stage`` while running.
+    stats: dict[str, Any]
+    error: str | None
+    job_id: int | None
+    started_at: datetime
+    heartbeat_at: datetime | None
+    finished_at: datetime | None
+
+    @classmethod
+    def of(cls, run: IngestRun) -> Run:
+        return cls.model_validate(run, from_attributes=True)
+
+
+class Coverage(BaseModel):
+    #: Configured first day of history.
+    start_date: date
+    #: Last day loaded from the quarterly data sets.
+    datasets_through: date | None
+    #: First day the per-filing pipeline covers.
+    per_filing_from: date | None
+
+
+class SourceStatus(BaseModel):
+    source: str
+    label: str
+    latest_public_date: date | None
+    last_success: Run | None
+    last_run: Run | None
+    running: list[Run]
+    coverage: Coverage
+    #: filings, transactions, holdings, issuers, insiders
+    counts: dict[str, int]
+    #: Unresolved failures by stage: fetch | parse | load
+    errors: dict[str, int]
+    #: Per-filing queue entries by status: pending | done | failed | skipped
+    queue: dict[str, int]
+    #: Rows failing a data-quality check, by flag (NF-R3)
+    flags: dict[str, int]
+
+
+class Job(BaseModel):
+    id: int
+    task_name: str
+    #: todo | doing | succeeded | failed | cancelled | aborted
+    status: str
+    queue: str
+    args: dict[str, Any]
+    attempts: int
+    abort_requested: bool
+    scheduled_at: datetime | None
+    queued_at: datetime | None
+    started_at: datetime | None
+    finished_at: datetime | None
+    #: The ingest run this job recorded, once started.
+    run_id: int | None
+
+
+class Worker(BaseModel):
+    id: int
+    last_heartbeat: datetime
+
+
+class Status(BaseModel):
+    sources: list[SourceStatus]
+    #: Registered job workers, most recent heartbeat first.
+    workers: list[Worker]
+    #: Queued and running jobs.
+    jobs: list[Job]
+
+
+def _job(info: queries.JobInfo) -> Job:
+    return Job.model_validate(info, from_attributes=True)
+
+
+@router.get("/status", response_model=Status)
+def status(db: DbSession, settings: SettingsDep) -> Status:
+    """Per source: last runs, coverage, counts, errors, queue and flags; and the job queue
+    (ING-10)."""
+    sources = []
+    for source in queries.SOURCES.values():
+        s = queries.source_status(db, source, start_date=settings.general.start_date)
+        sources.append(
+            SourceStatus(
+                source=source.name,
+                label=source.label,
+                latest_public_date=s.latest_public_date,
+                last_success=Run.of(s.last_success) if s.last_success else None,
+                last_run=Run.of(s.last_run) if s.last_run else None,
+                running=[Run.of(run) for run in s.running],
+                coverage=Coverage(**s.coverage),
+                counts=s.counts,
+                errors=s.errors,
+                queue=s.queue,
+                flags=s.flags,
+            )
+        )
+    return Status(
+        sources=sources,
+        workers=[Worker(id=w.id, last_heartbeat=w.last_heartbeat) for w in queries.workers(db)],
+        jobs=[_job(info) for info in queries.list_jobs(db, active=True)],
+    )
+
+
+class RunPage(BaseModel):
+    items: list[Run]
+    #: Pass as ``before_id`` for older runs; null when there are none.
+    next_before_id: int | None
+
+
+@router.get("/runs", response_model=RunPage)
+def runs(
+    db: DbSession,
+    source: str | None = None,
+    status: str | None = None,
+    before_id: int | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> RunPage:
+    """Ingestion runs, newest first."""
+    found = queries.list_runs(
+        db, source=source, status=status, before_id=before_id, limit=limit + 1
+    )
+    more = len(found) > limit
+    found = found[:limit]
+    return RunPage(
+        items=[Run.of(run) for run in found], next_before_id=found[-1].id if more else None
+    )
+
+
+@router.get("/runs/{run_id}", response_model=Run)
+def run_detail(db: DbSession, run_id: int) -> Run:
+    run = db.get(IngestRun, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="No such run")
+    return Run.of(run)
+
+
+@router.post("/runs/{run_id}/cancel", status_code=204)
+def cancel_run(request: Request, run_id: int) -> Response:
+    """Ask a running run to stop at its next heartbeat; running it again resumes it."""
+    if not request_cancel(request.app.state.engine, run_id):
+        raise HTTPException(status_code=409, detail="This run is not running")
+    return Response(status_code=204)
+
+
+class Failure(BaseModel):
+    """A document that failed to fetch, parse or load (ING-7)."""
+
+    id: int
+    source: str
+    #: Accession number or source document id.
+    document_key: str
+    url: str | None
+    #: fetch | parse | load
+    stage: str
+    error_type: str
+    message: str
+    parser_version: str | None
+    attempts: int
+    first_seen_at: datetime
+    last_seen_at: datetime
+    resolved_at: datetime | None
+    #: The fetched document is archived, so it can be parsed again without downloading.
+    archived: bool
+
+    @classmethod
+    def of(cls, error: ParseError) -> Failure:
+        return cls(
+            **{
+                name: getattr(error, name)
+                for name in cls.model_fields
+                if name not in {"archived", "detail"}
+            },
+            archived=error.raw_document_id is not None,
+        )
+
+
+class FailureDetail(Failure):
+    #: Traceback.
+    detail: str | None
+
+    @classmethod
+    def of(cls, error: ParseError) -> FailureDetail:
+        return cls(**Failure.of(error).model_dump(), detail=error.detail)
+
+
+class FailurePage(BaseModel):
+    items: list[Failure]
+    next_before_id: int | None
+
+
+@router.get("/failures", response_model=FailurePage)
+def failures(
+    db: DbSession,
+    source: str | None = None,
+    stage: Literal["fetch", "parse", "load"] | None = None,
+    resolved: bool = False,
+    before_id: int | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> FailurePage:
+    """Failed documents, newest first: unresolved ones, or resolved ones."""
+    found = queries.list_errors(
+        db, source=source, stage=stage, resolved=resolved, before_id=before_id, limit=limit + 1
+    )
+    more = len(found) > limit
+    found = found[:limit]
+    return FailurePage(
+        items=[Failure.of(e) for e in found], next_before_id=found[-1].id if more else None
+    )
+
+
+@router.get("/failures/{failure_id}", response_model=FailureDetail)
+def failure_detail(db: DbSession, failure_id: int) -> FailureDetail:
+    error = db.get(ParseError, failure_id)
+    if error is None:
+        raise HTTPException(status_code=404, detail="No such failure")
+    return FailureDetail.of(error)
+
+
+@router.get("/jobs", response_model=list[Job])
+def jobs(
+    db: DbSession,
+    active: bool = False,
+    limit: Annotated[int, Query(ge=1, le=200)] = 30,
+) -> list[Job]:
+    """Jobs in the queue, newest first (``active``: only queued and running ones)."""
+    return [_job(info) for info in queries.list_jobs(db, active=active, limit=limit)]
+
+
+class InsiderLatest(BaseModel):
+    """Read EDGAR's latest-filings feed and load new Forms 3/4/5 (the hourly job)."""
+
+    job: Literal["insider-latest"]
+
+
+class InsiderCatchUp(BaseModel):
+    """Read the daily indexes since the last pass and load what's missing (the nightly job)."""
+
+    job: Literal["insider-catch-up"]
+
+
+class InsiderBootstrap(BaseModel):
+    """Load the last 30 days, newest first (done automatically on first start)."""
+
+    job: Literal["insider-bootstrap"]
+
+
+class InsiderBackfill(BaseModel):
+    """Load history from the quarterly data sets, then per filing after the latest one."""
+
+    job: Literal["insider-backfill"]
+    since: date | None = None
+    until: date | None = None
+    #: Reload quarters already loaded, replacing their rows.
+    force: bool = False
+
+
+class InsiderReparse(BaseModel):
+    """Parse archived filings again, without downloading them."""
+
+    job: Literal["insider-reparse"]
+    #: Documents whose parse or load failed.
+    failed: bool = True
+    #: Filings parsed by an older parser version.
+    outdated: bool = False
+
+
+class InsiderRetry(BaseModel):
+    """Retry failures now: fetch again, or parse the archived copy again."""
+
+    job: Literal["insider-retry"]
+    #: Failure ids; all unresolved failures when omitted.
+    failure_ids: list[int] | None = None
+
+
+JobRequest = Annotated[
+    InsiderLatest
+    | InsiderCatchUp
+    | InsiderBootstrap
+    | InsiderBackfill
+    | InsiderReparse
+    | InsiderRetry,
+    Field(discriminator="job"),
+]
+
+
+def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
+    match request:
+        case InsiderLatest():
+            return "carney.sec.insider_hourly", {}
+        case InsiderCatchUp():
+            return "carney.sec.insider_nightly", {}
+        case InsiderBootstrap():
+            return "carney.sec.insider_bootstrap", {}
+        case InsiderBackfill(since=since, until=until, force=force):
+            return "carney.sec.insider_backfill", {
+                "since": since.isoformat() if since else None,
+                "until": until.isoformat() if until else None,
+                "force": force,
+            }
+        case InsiderReparse(failed=failed, outdated=outdated):
+            return "carney.sec.insider_reparse", {"failed": failed, "outdated": outdated}
+        case InsiderRetry(failure_ids=ids):
+            return "carney.sec.insider_retry", {"error_ids": ids}
+    raise ValueError(f"unknown job request {request!r}")
+
+
+class JobQueued(BaseModel):
+    job_id: int
+
+
+@router.post(
+    "/jobs",
+    response_model=JobQueued,
+    status_code=201,
+    responses={409: {"description": "The same job is already queued"}},
+)
+def queue_job(db: DbSession, request: Annotated[JobRequest, Body()]) -> JobQueued:
+    """Queue an ingestion job (ING-11). A worker must be running to pick it up."""
+    task_name, kwargs = _task_call(request)
+    try:
+        job_id = defer_in(db, task_name, triggered_by="ui", **kwargs)
+    except AlreadyEnqueued as exc:
+        raise HTTPException(status_code=409, detail="This job is already queued") from exc
+    db.commit()
+    return JobQueued(job_id=job_id)
+
+
+@router.post("/jobs/{job_id}/cancel", status_code=204)
+def cancel_job(db: DbSession, job_id: Annotated[int, Path()]) -> Response:
+    """Cancel a queued job, or ask a running one to stop at its next heartbeat."""
+    if not queries.cancel_job(db, job_id):
+        raise HTTPException(status_code=409, detail="This job is not queued or running")
+    db.commit()
+    return Response(status_code=204)
