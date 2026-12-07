@@ -47,20 +47,51 @@ class TradeDay:
     insiders: list[str] = field(default_factory=list)
 
 
+#: Main class first, then listed ones, then those with prices.
+_SECURITY_ORDER = (
+    Security.is_primary.desc(),
+    Security.listed.desc(),
+    (PriceSeries.status == "ok").desc().nulls_last(),
+    Security.ticker,
+)
+
+
 def issuer_securities(session: Session, issuer_id: int) -> list[SecurityPrices]:
     """The issuer's securities, main class first, then those with prices."""
     rows = session.execute(
         select(Security, PriceSeries)
         .outerjoin(PriceSeries, PriceSeries.security_id == Security.id)
         .where(Security.issuer_id == issuer_id)
-        .order_by(
-            Security.is_primary.desc(),
-            Security.listed.desc(),
-            (PriceSeries.status == "ok").desc().nulls_last(),
-            Security.ticker,
-        )
+        .order_by(*_SECURITY_ORDER)
     ).all()
     return [SecurityPrices(security, series) for security, series in rows]
+
+
+def default_security(securities: list[SecurityPrices]) -> SecurityPrices | None:
+    """The security to price a company by: the first with prices, else the first."""
+    return next(
+        (s for s in securities if s.series is not None and s.series.status == "ok"),
+        securities[0] if securities else None,
+    )
+
+
+def default_securities(session: Session, issuer_ids: set[int]) -> dict[int, SecurityPrices]:
+    """``default_security`` for many issuers at once."""
+    by_issuer: dict[int, list[SecurityPrices]] = defaultdict(list)
+    ids = sorted(issuer_ids)
+    for start in range(0, len(ids), 5000):
+        for security, series in session.execute(
+            select(Security, PriceSeries)
+            .outerjoin(PriceSeries, PriceSeries.security_id == Security.id)
+            .where(Security.issuer_id.in_(ids[start : start + 5000]))
+            .order_by(Security.issuer_id, *_SECURITY_ORDER)
+        ).all():
+            by_issuer[security.issuer_id].append(SecurityPrices(security, series))
+    return {
+        issuer_id: found
+        for issuer_id, securities in by_issuer.items()
+        if (found := default_security(securities)) is not None
+    }
 
 
 def security_by_ticker(session: Session, ticker: str) -> SecurityPrices | None:

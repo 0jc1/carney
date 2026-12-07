@@ -75,6 +75,14 @@ def synthetic() -> list:
             codes=("S", "S"),
         ),
         make_filing(
+            PLANNED,
+            owners=("0000000104",),
+            owner_name="Poe Paula",
+            filed=date(2025, 1, 14),
+            codes=("P",),
+            aff10b5one=True,
+        ),
+        make_filing(
             FLAGGED,
             issuer_cik="0000000002",
             issuer_name="+Plus Corp",
@@ -89,19 +97,28 @@ def synthetic() -> list:
     ]
 
 
-#: Test Co's daily closes as traded, around a 2-for-1 split on 2025-01-09.
-CLOSES = {
-    date(2025, 1, 6): 100.0,
-    date(2025, 1, 7): 102.0,
-    date(2025, 1, 8): 104.0,
-    date(2025, 1, 9): 52.0,
-    date(2025, 1, 10): 53.0,
-}
+def weekdays(start: date, end: date) -> list[date]:
+    return [
+        start + timedelta(days=i)
+        for i in range((end - start).days + 1)
+        if (start + timedelta(days=i)).weekday() < 5
+    ]
+
+
 SPLIT = date(2025, 1, 9)
+#: Test Co's closes as traded, January 2025, around a 2-for-1 split: 100, 102, 104, then 52, 53, …
+CLOSES = {
+    d: 100.0 + 2 * i if d < SPLIT else 49.0 + i
+    for i, d in enumerate(weekdays(date(2025, 1, 6), date(2025, 1, 31)))
+}
+#: SPY, the default benchmark, through March.
+SPY = {d: 500.0 + i for i, d in enumerate(weekdays(date(2025, 1, 6), date(2025, 3, 31)))}
+PLANNED = "0000000001-26-000006"
 
 
 def add_prices(session: Session) -> None:
-    """Test Co has two share classes: TST with prices (and a split), TST-B not fetched yet."""
+    """Test Co has two share classes: TST with prices (and a split), TST-B not fetched yet.
+    Opens are half a dollar below the closes."""
     issuer_id = session.scalar(select(Issuer.id).where(Issuer.cik == "0000000001"))
     tst = Security(ticker="TST", issuer_id=issuer_id, ticker_source="company_tickers", listed=True)
     tst_b = Security(
@@ -111,34 +128,36 @@ def add_prices(session: Session) -> None:
         listed=True,
         is_primary=False,
     )
-    session.add_all([tst, tst_b])
+    spy = Security(ticker="SPY", ticker_source="config", listed=True)
+    session.add_all([tst, tst_b, spy])
     session.flush()
-    session.add(
-        PriceSeries(
-            security_id=tst.id,
-            status="ok",
-            provider="yahoo",
-            first_date=min(CLOSES),
-            last_date=max(CLOSES),
-            bars=len(CLOSES),
-            attempted_at=datetime.now(EASTERN),
-            succeeded_at=datetime.now(EASTERN),
+    for security, closes in ((tst, CLOSES), (spy, SPY)):
+        session.add(
+            PriceSeries(
+                security_id=security.id,
+                status="ok",
+                provider="yahoo",
+                first_date=min(closes),
+                last_date=max(closes),
+                bars=len(closes),
+                attempted_at=datetime.now(EASTERN),
+                succeeded_at=datetime.now(EASTERN),
+            )
         )
-    )
-    session.add_all(
-        PriceBar(
-            security_id=tst.id,
-            date=d,
-            open=close,
-            high=close + 1,
-            low=close - 1,
-            close=close,
-            volume=1000,
-            adj_close=close,
-            provider="yahoo",
+        session.add_all(
+            PriceBar(
+                security_id=security.id,
+                date=d,
+                open=close - 0.5,
+                high=close + 1,
+                low=close - 1,
+                close=close,
+                volume=1000,
+                adj_close=close / 2 if security is tst and d < SPLIT else close,
+                provider="yahoo",
+            )
+            for d, close in closes.items()
         )
-        for d, close in CLOSES.items()
-    )
     session.add(
         CorporateAction(security_id=tst.id, date=SPLIT, kind="split", value=2.0, provider="yahoo")
     )
@@ -496,13 +515,15 @@ def test_chart_bars_are_split_adjusted(client: TestClient) -> None:
     page = chart(client, "1")
     assert [s["ticker"] for s in page["securities"]] == ["TST", "TST-B"]
     shown = page["security"]
-    assert (shown["ticker"], shown["status"], shown["bars"]) == ("TST", "ok", 5)
-    assert [b["close"] for b in page["bars"]] == [50.0, 51.0, 52.0, 52.0, 53.0]
+    assert (shown["ticker"], shown["status"], shown["bars"]) == ("TST", "ok", len(CLOSES))
+    assert [b["close"] for b in page["bars"][:6]] == [50.0, 51.0, 52.0, 52.0, 53.0, 54.0]
     first = page["bars"][0]
-    assert (first["high"], first["low"], first["volume"]) == (50.5, 49.5, 2000)
+    assert (first["open"], first["high"], first["low"]) == (49.75, 50.5, 49.5)
+    assert first["volume"] == 2000
     assert page["splits"] == [{"date": SPLIT.isoformat(), "ratio": 2.0}]
     since = chart(client, "1", since="2025-01-08")
-    assert [b["date"] for b in since["bars"]] == ["2025-01-08", "2025-01-09", "2025-01-10"]
+    assert since["bars"][0]["date"] == "2025-01-08"
+    assert len(since["bars"]) == len(CLOSES) - 2
 
 
 def test_chart_trades(client: TestClient) -> None:
@@ -510,6 +531,7 @@ def test_chart_trades(client: TestClient) -> None:
     summary = [(t["txn_date"], t["side"], t["trades"], t["value"], t["insiders"]) for t in trades]
     assert summary == [
         ("2025-01-10", "sell", 1, 1000.0, ["Doe Jane"]),
+        ("2025-01-14", "buy", 1, 1000.0, ["Poe Paula"]),
         # The amendment's two sales, not the superseded original's one.
         ((TODAY - timedelta(days=30)).isoformat(), "sell", 2, 2000.0, ["Roe Richard"]),
         ((TODAY - timedelta(days=5)).isoformat(), "buy", 1, 20000.0, ["Doe Jane"]),
@@ -540,6 +562,74 @@ def test_chart_not_found(client: TestClient, path: str) -> None:
     assert client.get(path).status_code == 404
 
 
+# --- returns after insider trades ---------------------------------------------------------------
+
+
+def returns(client: TestClient, cik: str, **params) -> dict:
+    response = client.get(f"/api/filers/{cik}/returns", params=params)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def summary(page: dict, side: str, days: int) -> dict:
+    [found] = [s for s in page["summary"] if (s["side"], s["days"]) == (side, days)]
+    return found
+
+
+def test_returns_after_each_trade(client: TestClient) -> None:
+    page = returns(client, "0000000101")
+    assert (page["benchmark"], page["benchmarks"]) == ("SPY", ["SPY", "IWM", "QQQ"])
+    assert page["horizons"] == [5, 20, 60, 120]
+    recent, sale = page["events"]  # latest disclosure first
+    assert (recent["side"], recent["status"], recent["ticker"]) == ("buy", "no_prices", "TST")
+    assert [r["status"] for r in recent["returns"]] == ["no_prices"] * 4
+
+    assert (sale["side"], sale["public_date"], sale["price"]) == ("sell", "2025-01-10", 10.0)
+    # Disclosed on Friday the 10th with no acceptance time: in at Monday's open.
+    assert (sale["status"], sale["entry_date"], sale["entry_price"]) == ("ok", "2025-01-13", 53.5)
+    five, twenty, *_ = sale["returns"]
+    assert (five["status"], five["exit_date"]) == ("ok", "2025-01-17")
+    assert five["ret"] == pytest.approx(58 / 53.5 - 1, abs=1e-6)
+    assert five["benchmark"] == pytest.approx(509 / 504.5 - 1, abs=1e-6)
+    assert five["excess"] == pytest.approx(five["ret"] - five["benchmark"], abs=1e-6)
+    assert twenty["status"] == "ended"  # TST's prices stop at the end of January; SPY's go on
+
+    sells = summary(page, "sell", 5)
+    assert (sells["ret"]["count"], sells["excess"]["count"]) == (1, 1)
+    assert sells["excess"]["mean"] == pytest.approx(five["excess"], abs=1e-6)
+    assert summary(page, "sell", 20)["ret"]["count"] == 0
+
+
+def test_returns_summary_leaves_out_plan_trades(client: TestClient) -> None:
+    page = returns(client, "0000000104")
+    [buy] = page["events"]
+    assert (buy["planned"], buy["entry_date"], buy["returns"][0]["exit_date"]) == (
+        1,
+        "2025-01-15",
+        "2025-01-21",
+    )
+    assert summary(page, "buy", 5)["ret"]["count"] == 0
+    planned = returns(client, "0000000104", include_planned=True)
+    assert planned["include_planned"] is True
+    assert summary(planned, "buy", 5)["ret"]["mean"] == pytest.approx(60 / 55.5 - 1, abs=1e-6)
+
+
+def test_returns_against_a_benchmark_without_prices(client: TestClient) -> None:
+    page = returns(client, "0000000101", benchmark="qqq")
+    assert page["benchmark"] is None
+    sale = page["events"][1]
+    assert sale["returns"][0]["ret"] is not None
+    assert sale["returns"][0]["excess"] is None
+
+
+@pytest.mark.parametrize(
+    ("path", "status"),
+    [("/api/filers/42/returns", 404), ("/api/filers/0000000101/returns?benchmark=XYZ", 422)],
+)
+def test_returns_errors(client: TestClient, path: str, status: int) -> None:
+    assert client.get(path).status_code == status
+
+
 @pytest.mark.parametrize("path", ["/api/issuers/999999", "/api/issuers/abc", "/api/filers/42"])
 def test_unknown_entities(client: TestClient, path: str) -> None:
     assert client.get(path).status_code == 404
@@ -558,7 +648,7 @@ def test_freshness(client: TestClient) -> None:
 
 def test_status(client: TestClient) -> None:
     [source] = client.get("/api/status").json()["sources"]
-    assert source["counts"]["filings"] == 16
+    assert source["counts"]["filings"] == 17
     assert source["counts"]["issuers"] == 12
     assert source["errors"] == {"fetch": 1, "parse": 1}
     assert source["queue"] == {"pending": 2, "failed": 1}

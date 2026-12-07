@@ -85,7 +85,9 @@ for listed companies Yahoo fails on.
 - **Company page:** a price chart with the insiders' open-market buys and sells marked on it (at the trade
   or the disclosure date), open-market buying and selling over the last 90 and 365 days, every insider with
   what they bought and sold, and the company's transactions.
-- **Insider page:** the companies they report at, their roles, and their transactions.
+- **Insider page:** the companies they report at, their roles, their transactions, and the returns after each
+  open-market purchase and sale: from the first open after the filing was public to 5, 20, 60 and 120 trading
+  days later, raw and against SPY, with averages.
 - **Status:** per source, the latest filing loaded, counts, queued and failed documents, rows with
   implausible prices, the worker, jobs and runs. Start, cancel and retry jobs from here.
 
@@ -153,6 +155,7 @@ src/carney/
   cli.py           `carney` command
   api/             FastAPI app: JSON API under /api (routers/), serves the built UI
   queries/         read queries behind the API: feed, search, entity pages, status
+  analytics/       returns after disclosures (no database access)
   db/              SQLAlchemy models, engine, Alembic migrations
   jobs/            procrastinate job queue: tasks and schedules
   ingest/          run records, resume cursors, failure records

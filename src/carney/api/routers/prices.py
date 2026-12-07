@@ -122,10 +122,7 @@ def issuer_chart(
     if ticker is not None and shown is None:
         raise HTTPException(status_code=404, detail=f"{ticker} is not a security of this company")
     if shown is None:
-        shown = next(
-            (s for s in securities if s.series is not None and s.series.status == "ok"),
-            securities[0] if securities else None,
-        )
+        shown = queries.default_security(securities)
     bars = (
         queries.chart_bars(db, shown.security.id, since=since)
         if shown is not None and shown.series is not None and shown.series.status == "ok"

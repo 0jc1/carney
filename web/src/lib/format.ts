@@ -28,6 +28,30 @@ export function price(value: number | null | undefined): string {
 	);
 }
 
+const pct = new Intl.NumberFormat('en-US', {
+	style: 'percent',
+	minimumFractionDigits: 1,
+	maximumFractionDigits: 1
+});
+
+/** A fraction as a percentage with its sign: +4.2%, −1.0% (a true minus sign). */
+export function signedPercent(value: number | null | undefined): string {
+	if (value === null || value === undefined) return '—';
+	const text = pct.format(Math.abs(value));
+	if (text === '0.0%') return text;
+	return (value < 0 ? '\u2212' : '+') + text;
+}
+
+/** A fraction as a percentage without a sign: 4.2%. */
+export function percent(value: number | null | undefined): string {
+	return value === null || value === undefined ? '—' : pct.format(value);
+}
+
+/** A share (0 to 1) as a whole percentage. */
+export function share(value: number | null | undefined): string {
+	return value === null || value === undefined ? '—' : `${Math.round(value * 100)}%`;
+}
+
 export function shares(value: number | null | undefined): string {
 	return value === null || value === undefined ? '—' : count.format(value);
 }

@@ -112,6 +112,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/filers/{cik}/returns': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Filer Returns
+		 * @description Returns after each of the insider's open-market purchases and sales (UI-3).
+		 */
+		get: operations['filer_returns_api_filers__cik__returns_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/freshness': {
 		parameters: {
 			query?: never;
@@ -559,6 +579,21 @@ export interface components {
 			/** Name */
 			name: string;
 		};
+		/** FilerReturns */
+		FilerReturns: {
+			/** Benchmark */
+			benchmark: string | null;
+			/** Benchmarks */
+			benchmarks: string[];
+			/** Events */
+			events: components['schemas']['TradeReturns'][];
+			/** Horizons */
+			horizons: number[];
+			/** Include Planned */
+			include_planned: boolean;
+			/** Summary */
+			summary: components['schemas']['ReturnSummary'][];
+		};
 		/** FilingRef */
 		FilingRef: {
 			/** Accepted At */
@@ -597,6 +632,21 @@ export interface components {
 			status: 'ok' | 'degraded';
 			/** Version */
 			version: string;
+		};
+		/** HorizonReturn */
+		HorizonReturn: {
+			/** Benchmark */
+			benchmark: number | null;
+			/** Days */
+			days: number;
+			/** Excess */
+			excess: number | null;
+			/** Exit Date */
+			exit_date: string | null;
+			/** Ret */
+			ret: number | null;
+			/** Status */
+			status: string;
 		};
 		/**
 		 * InsiderBackfill
@@ -876,6 +926,34 @@ export interface components {
 			roles: components['schemas']['Roles'];
 			sells: components['schemas']['TradeTotals'];
 		};
+		/** ReturnStats */
+		ReturnStats: {
+			/** Count */
+			count: number;
+			/** Mean */
+			mean: number | null;
+			/** Median */
+			median: number | null;
+			/** Positive */
+			positive: number | null;
+			/** Stderr */
+			stderr: number | null;
+		};
+		/**
+		 * ReturnSummary
+		 * @description Returns after one side's trades at one horizon (AN-5).
+		 */
+		ReturnSummary: {
+			/** Days */
+			days: number;
+			excess: components['schemas']['ReturnStats'];
+			ret: components['schemas']['ReturnStats'];
+			/**
+			 * Side
+			 * @enum {string}
+			 */
+			side: 'buy' | 'sell';
+		};
 		/** Roles */
 		Roles: {
 			/** Is Director */
@@ -1085,6 +1163,55 @@ export interface components {
 			 * Format: date
 			 */
 			txn_date: string;
+			/** Value */
+			value: number;
+		};
+		/**
+		 * TradeReturns
+		 * @description One filing's open-market purchases (or sales) of shares, and the returns after it.
+		 */
+		TradeReturns: {
+			/** Accepted At */
+			accepted_at: string | null;
+			/** Accession */
+			accession: string;
+			/** Entry Date */
+			entry_date: string | null;
+			/** Entry Price */
+			entry_price: number | null;
+			/** First Txn Date */
+			first_txn_date: string | null;
+			issuer: components['schemas']['IssuerRef'];
+			/** Last Txn Date */
+			last_txn_date: string | null;
+			/** Mismatch */
+			mismatch: boolean;
+			/** Planned */
+			planned: number;
+			/** Price */
+			price: number | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Returns */
+			returns: components['schemas']['HorizonReturn'][];
+			/** Shares */
+			shares: number;
+			/**
+			 * Side
+			 * @enum {string}
+			 */
+			side: 'buy' | 'sell';
+			/** Status */
+			status: string;
+			/** Ticker */
+			ticker: string | null;
+			/** Trades */
+			trades: number;
+			/** Url */
+			url: string | null;
 			/** Value */
 			value: number;
 		};
@@ -1361,6 +1488,42 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['FilerDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	filer_returns_api_filers__cik__returns_get: {
+		parameters: {
+			query?: {
+				/** @description One of the configured benchmarks */
+				benchmark?: string | null;
+				/** @description Count 10b5-1 plan trades in the summary */
+				include_planned?: boolean;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['FilerReturns'];
 				};
 			};
 			/** @description Validation Error */

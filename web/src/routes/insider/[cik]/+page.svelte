@@ -3,6 +3,7 @@
 	import { api, unwrap } from '#lib/api/client.js';
 	import type { FeedQuery, FeedSort, SortOrder, FilerDetail } from '#lib/api/types.js';
 	import Freshness from '#lib/components/Freshness.svelte';
+	import InsiderReturns from '#lib/components/InsiderReturns.svelte';
 	import QuickFilters from '#lib/components/QuickFilters.svelte';
 	import RelationshipsTable from '#lib/components/RelationshipsTable.svelte';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
@@ -59,12 +60,7 @@
 			/>
 		</section>
 
-		<section
-			class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground"
-			aria-label="Returns"
-		>
-			Returns after each open-market purchase and sale: arrive with daily price data (story S-07).
-		</section>
+		<InsiderReturns cik={detail.cik} />
 
 		<section class="space-y-3">
 			<h2 class="text-lg font-semibold">Transactions</h2>

@@ -18,7 +18,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-07 | As a user, daily prices, splits and dividends for every disclosed security and the benchmarks are fetched from free providers with fallback, with bad or missing data flagged. | PX-1 to PX-4 | ✅ |
 | S-08 | As a user, I search companies and insiders by name, ticker or CIK. | UI-1 | ✅ |
 | S-09 | As a user, a company page shows its price chart with insider trades marked and its insider transactions. | UI-2 | ✅ |
-| S-10 | As a user, an insider page shows their roles, transactions and returns after each open-market trade. | UI-3 | 🚧 |
+| S-10 | As a user, an insider page shows their roles, transactions and returns after each open-market trade. | UI-3 | ✅ |
 | S-11 | As a user, a feed lists new insider disclosures, filterable by form, trade type, value and role. | UI-6, UI-8, UI-9 | ✅ |
 | S-12 | As a user, checks run after each ingest flag suspect rows (Form 4 share math, duplicate accessions, implausible prices), and the status page shows what they found. | NF-R3 | 🚧 |
 
@@ -311,11 +311,28 @@ Status: ✅ done · 🚧 partial · ⬜ planned
   ticker, or fetching failed. It warns when most filing prices fall outside the day's range
   (probably another security's prices, see S-07).
 
-### S-10 Insider page (partial)
+### S-10 Insider page
 
-- Done: `/insider/{cik}` shows the insider's companies with roles, filing counts and totals bought
-  and sold, and their transactions, with a link to their filings on EDGAR.
-- To do: returns after each open-market purchase and sale, after S-07.
+- `/insider/{cik}` shows the insider's companies with roles, filing counts and totals bought and
+  sold, and their transactions, with a link to their filings on EDGAR (UI-3).
+- Returns after each open-market purchase and sale (`GET /api/filers/{cik}/returns`):
+  - One row per filing and side: all of a filing's trades became public together. Only the
+    current version of an amended filing counts, from its own (later) public date.
+  - Entry is the first opening price after the filing became public (BT-1). With an EDGAR
+    acceptance time, that is the same day's open if accepted before 9:30 ET, otherwise the next
+    trading day's. The quarterly data sets have no time, so their entries are the first open
+    after the public date.
+  - Exit is the close 5, 20, 60 and 120 trading days later, counting the entry day. Returns are
+    total returns (the entry open is scaled by the day's `adj_close / close`), raw and against a
+    benchmark over the same days (SPY by default, any of `[prices] benchmarks`).
+  - Each company is priced by its main security with prices, as on the company chart. A horizon
+    that hasn't passed yet shows "not yet"; one past the end of a series that stopped (delisted)
+    shows "prices end". With no price within six days of the disclosure, there is no return.
+  - Summary per side and horizon: average, median, share beating the benchmark, standard error
+    and count (AN-5's measures). Filings made entirely under a 10b5-1 plan are left out unless
+    ticked, and so are securities whose prices don't match the filings (S-07).
+- The calculation is in `carney/analytics/returns.py`, without database access, for AN-5 and the
+  phase 3 backtests to reuse.
 
 ### S-12 Validation checks (partial)
 
