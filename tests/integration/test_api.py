@@ -679,7 +679,14 @@ def test_status(client: TestClient, engine: Engine) -> None:
     assert source["coverage"]["start_date"] == "2020-01-01"
 
     assert form13f["label"] == "Institutional holdings (Form 13F)"
-    assert form13f["counts"] == {"filings": 1, "managers": 1, "holdings": 16, "quarters": 1}
+    assert form13f["counts"] == {
+        "filings": 1,
+        "managers": 1,
+        "holdings": 16,
+        "quarters": 1,
+        # Loaded, not yet rebuilt (and the quarter after it, whose changes compare with it).
+        "quarters_to_rebuild": 2,
+    }
     assert (form13f["errors"], form13f["queue"], form13f["flags"]) == ({}, {}, {})
 
 
@@ -823,12 +830,18 @@ def test_queueing_13f_jobs(client: TestClient, engine: Engine) -> None:
         ),
         "form13f-reparse": ("carney.sec.form13f_reparse", {"failed": False, "outdated": True}),
         "cusips-map": ("carney.cusips.map", {"retry_not_found": True, "cusips": ["12769G100"]}),
+        "form13f-rebuild": (
+            "carney.sec.form13f_rebuild",
+            {"quarters": ["2026-03-31"], "everything": False},
+        ),
     }
     bodies = {
         "form13f-bootstrap": {"months": 3},
         "form13f-backfill": {"since": "2024-01-01"},
         "form13f-reparse": {"failed": False, "outdated": True},
         "cusips-map": {"retry_not_found": True, "cusips": ["12769g100 "]},
+        # Any day of a quarter names it.
+        "form13f-rebuild": {"quarters": ["2026-02-14", "2026-03-31"]},
     }
     queued = {}
     for job in calls:

@@ -39,6 +39,7 @@
 		'carney.sec.form13f_bootstrap': '13F: last two quarters',
 		'carney.sec.form13f_reparse': '13F: parse again',
 		'carney.sec.form13f_retry': '13F: retry failures',
+		'carney.sec.form13f_rebuild': '13F: rebuild changes',
 		'carney.cusips.map': '13F: map CUSIPs',
 		'carney.prices.update': 'Prices: update',
 		'carney.retry_stalled_jobs': 'Requeue stalled jobs',
@@ -51,7 +52,8 @@
 		issuers: 'Companies',
 		insiders: 'Insiders',
 		managers: 'Managers',
-		quarters: 'Quarters'
+		quarters: 'Quarters',
+		quarters_to_rebuild: 'Quarters to rebuild'
 	};
 	const SOURCE_FLAG_LABELS: Record<string, Record<string, string>> = {
 		'sec-insider': FLAG_LABELS,
@@ -538,6 +540,14 @@
 					title="Map 13F CUSIPs to tickers, most valuable first (the 13F jobs do this after loading)"
 				>
 					Map CUSIPs
+				</button>
+				<button
+					type="button"
+					class={button}
+					onclick={() => queue({ job: 'form13f-rebuild', everything: false }, 'Rebuild 13F')}
+					title="Rebuild 13F quarter-over-quarter changes for the quarters whose filings, units, mappings or splits changed (the 13F jobs do this after loading)"
+				>
+					Rebuild 13F changes
 				</button>
 			</div>
 			<form

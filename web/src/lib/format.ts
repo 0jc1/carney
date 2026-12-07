@@ -143,7 +143,8 @@ export const FORM13F_FLAG_LABELS: Record<string, string> = {
 	partial_restatement: 'Restatement much smaller than the report it replaces',
 	orphan_amendment: 'Amendment whose original report isn’t loaded',
 	empty_restatement: 'Restatement without holdings: amends the cover page only',
-	refiled: 'Report filed again as a new 13F-HR, replacing the earlier one'
+	refiled: 'Report filed again as a new 13F-HR, replacing the earlier one',
+	units: 'Values about 1000 times off other filers’ for the same securities: corrected'
 };
 
 /** Flags that leave a transaction without a value: its price can't be trusted. The others are

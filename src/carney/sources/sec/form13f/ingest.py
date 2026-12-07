@@ -8,8 +8,9 @@
 - ``nightly``: the daily indexes since the last pass, plus retries of failed fetches.
 - ``reparse`` and ``retry_failures``: as for Forms 3/4/5 (ING-7).
 
-Backfill, bootstrap and nightly end with a time-boxed CUSIP mapping step (ID-1), so new holdings
-get tickers without another job.
+Backfill, bootstrap and nightly end with a time-boxed CUSIP mapping step (ID-1) and a rebuild
+of the quarters that changed (``derive``: changes quarter over quarter, unit checks), so new
+holdings show up on the fund and company pages without another job.
 
 Cursors (``source_state``, source ``sec-13f``): ``dataset:<label>`` per data set, ``datasets``
 (last filing day covered by loaded data sets), ``daily-index:<date>`` per day read, and
@@ -35,6 +36,7 @@ from carney.net.sec import SecHttpError
 from carney.sources.identifiers.mapping import map_cusips
 from carney.sources.sec.context import SecContext
 from carney.sources.sec.datasets import dataset_file
+from carney.sources.sec.form13f import derive
 from carney.sources.sec.form13f.bulk import (
     DATASETS_PAGE,
     DatasetError,
@@ -280,6 +282,7 @@ def backfill(
         run.note(stage="fetching filings")
         process_pending(ctx, run, handlers=[HANDLER], since=tail_start)
     map_new_cusips(ctx, run)
+    rebuild_derived(ctx, run)
 
 
 def map_new_cusips(ctx: SecContext, run: Run) -> None:
@@ -297,6 +300,26 @@ def map_new_cusips(ctx: SecContext, run: Run) -> None:
     except (OpenFigiError, SecHttpError, httpx.HTTPError) as exc:
         logger.warning("CUSIP mapping stopped: %s", exc)
         run.note(cusip_mapping_error=str(exc)[:500])
+
+
+def rebuild_derived(
+    ctx: SecContext,
+    run: Run,
+    *,
+    quarters: Sequence[date] | None = None,
+    everything: bool = False,
+) -> None:
+    """Rebuild the derived tables of quarters that changed (or the given ones, or all): changes
+    quarter over quarter, unit checks, splits (13F-5, NF-R2). Skipped when another process is
+    rebuilding: it picks up what this run changed."""
+    try:
+        rebuilt = derive.rebuild(
+            ctx.sessions, ctx.engine, run, quarters=quarters, everything=everything
+        )
+    except derive.RebuildBusyError:
+        run.note(rebuild="skipped: another rebuild is running")
+        return
+    run.note(stage="done", quarters_rebuilt_now=rebuilt)
 
 
 def is_bootstrapped(session: Session) -> bool:
@@ -348,6 +371,7 @@ def nightly(ctx: SecContext, run: Run) -> None:
     discover_days(ctx, run, handler=HANDLER, start=start, end=today)
     process_pending(ctx, run, handlers=[HANDLER])
     map_new_cusips(ctx, run)
+    rebuild_derived(ctx, run)
 
 
 def reparse(

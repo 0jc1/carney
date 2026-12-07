@@ -157,3 +157,96 @@ class Quarter13F(Base):
     managers: Mapped[int] = mapped_column(Integer, server_default="0")
     filings: Mapped[int] = mapped_column(Integer, server_default="0")
     holdings: Mapped[int] = mapped_column(BigInteger, server_default="0")
+
+
+class ManagerQuarter13F(Base):
+    """One manager's report for a quarter, summarized, with how it changed from the quarter
+    before (13F-5). Rebuilt with the quarter (NF-R2); dollar values are corrected for units."""
+
+    __tablename__ = "manager_quarter_13f"
+    __table_args__ = (Index(None, "quarter", "long_value"),)
+
+    manager_id: Mapped[int] = mapped_column(
+        ForeignKey("filer.id", ondelete="CASCADE"), primary_key=True
+    )
+    quarter: Mapped[date] = mapped_column(Date, primary_key=True)
+    #: The filings that make up the current report (original and amendments in effect).
+    filing_ids: Mapped[list[int]] = mapped_column(ARRAY(BigInteger))
+    #: Public dates of the first and the latest of those filings.
+    first_public: Mapped[date] = mapped_column(Date)
+    last_public: Mapped[date] = mapped_column(Date)
+    #: Every row, options at their underlying's value.
+    reported_value: Mapped[float] = mapped_column(Double, server_default="0")
+    #: Shares and principal amounts (SH and PRN rows) only: what weights are computed from.
+    long_value: Mapped[float] = mapped_column(Double, server_default="0")
+    positions: Mapped[int] = mapped_column(Integer, server_default="0")
+    options: Mapped[int] = mapped_column(Integer, server_default="0")
+    #: Share of the long value in the 10 largest long positions.
+    top10_weight: Mapped[float | None] = mapped_column(Double)
+    #: The manager filed a holdings report for the quarter before; without one, positions
+    #: are ``first_report`` and there are no changes.
+    has_previous: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    prev_long_value: Mapped[float | None] = mapped_column(Double)
+    #: Long positions bought and sold, at the manager's own implied prices.
+    bought: Mapped[float | None] = mapped_column(Double)
+    sold: Mapped[float | None] = mapped_column(Double)
+    #: min(bought, sold) / average long value of the two quarters.
+    turnover: Mapped[float | None] = mapped_column(Double)
+    new_positions: Mapped[int] = mapped_column(Integer, server_default="0")
+    added: Mapped[int] = mapped_column(Integer, server_default="0")
+    reduced: Mapped[int] = mapped_column(Integer, server_default="0")
+    unchanged: Mapped[int] = mapped_column(Integer, server_default="0")
+    sold_out: Mapped[int] = mapped_column(Integer, server_default="0")
+    #: The flags of the filings in the report.
+    flags: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), server_default=text("'{}'::varchar[]")
+    )
+
+
+class SecurityQuarter13F(Base):
+    """One security's holders in a quarter, by kind (SH, PRN, CALL, PUT), with how they changed
+    (13F-5, AN-3). A security is the group of CUSIPs mapped to one priced security, or else one
+    CUSIP (``position_key``). Identity columns are snapshots taken at the rebuild."""
+
+    __tablename__ = "security_quarter_13f"
+    __table_args__ = (
+        Index(None, "issuer_id", "quarter"),
+        Index(None, "quarter", "value"),
+    )
+
+    quarter: Mapped[date] = mapped_column(Date, primary_key=True)
+    #: ``T:<ticker>`` for CUSIPs linked to a priced security, else ``C:<cusip>``.
+    position_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    #: SH | PRN | CALL | PUT
+    kind: Mapped[str] = mapped_column(String(4), primary_key=True)
+    #: The group's most valuable CUSIP in the quarter.
+    cusip: Mapped[str | None] = mapped_column(Text)
+    issuer_id: Mapped[int | None] = mapped_column(ForeignKey("issuer.id", ondelete="SET NULL"))
+    security_id: Mapped[int | None] = mapped_column(ForeignKey("security.id", ondelete="SET NULL"))
+    ticker: Mapped[str | None] = mapped_column(String(16))
+    name: Mapped[str | None] = mapped_column(Text)
+    #: Managers holding it, and those that held it the quarter before and filed both quarters.
+    holders: Mapped[int] = mapped_column(Integer, server_default="0")
+    prev_holders: Mapped[int] = mapped_column(Integer, server_default="0")
+    new_holders: Mapped[int] = mapped_column(Integer, server_default="0")
+    added: Mapped[int] = mapped_column(Integer, server_default="0")
+    reduced: Mapped[int] = mapped_column(Integer, server_default="0")
+    unchanged: Mapped[int] = mapped_column(Integer, server_default="0")
+    sold_out: Mapped[int] = mapped_column(Integer, server_default="0")
+    #: Holders whose previous quarter is unknown (no report), so their change is too.
+    first_report: Mapped[int] = mapped_column(Integer, server_default="0")
+    shares: Mapped[float] = mapped_column(Double, server_default="0")
+    #: Shares the quarter before, adjusted for splits in between (by ``split_factor``).
+    prev_shares: Mapped[float] = mapped_column(Double, server_default="0")
+    value: Mapped[float] = mapped_column(Double, server_default="0")
+    prev_value: Mapped[float] = mapped_column(Double, server_default="0")
+    #: Bought and sold by holders that filed both quarters, at each one's implied price.
+    bought: Mapped[float] = mapped_column(Double, server_default="0")
+    sold: Mapped[float] = mapped_column(Double, server_default="0")
+    #: New shares per old share applied to the previous quarter (1 when none or unconfirmed).
+    split_factor: Mapped[float] = mapped_column(Double, server_default="1")
+    #: split_unconfirmed: a split in the price data that holders' shares don't show;
+    #: split_inferred: a split not in the price data, inferred from holders' shares.
+    flags: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), server_default=text("'{}'::varchar[]")
+    )

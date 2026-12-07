@@ -850,6 +850,25 @@ export interface components {
 			job: 'form13f-latest';
 		};
 		/**
+		 * Form13FRebuild
+		 * @description Rebuild the derived 13F tables (changes, unit checks, summaries): the quarters that
+		 *     changed, the given ones, or every one (the 13F jobs do this after loading).
+		 */
+		Form13FRebuild: {
+			/**
+			 * Everything
+			 * @default false
+			 */
+			everything: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-rebuild';
+			/** Quarters */
+			quarters?: string[] | null;
+		};
+		/**
 		 * Form13FReparse
 		 * @description Parse archived 13F filings again, without downloading them.
 		 */
@@ -2256,6 +2275,7 @@ export interface operations {
 					| components['schemas']['Form13FBackfill']
 					| components['schemas']['Form13FReparse']
 					| components['schemas']['Form13FRetry']
+					| components['schemas']['Form13FRebuild']
 					| components['schemas']['CusipsMap']
 					| components['schemas']['Retry']
 					| components['schemas']['PricesUpdate'];

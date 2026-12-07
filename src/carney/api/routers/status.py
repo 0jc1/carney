@@ -21,6 +21,7 @@ from carney.ingest.runs import request_cancel
 from carney.jobs.app import defer_in
 from carney.queries import status as queries
 from carney.sources.prices.tickers import sec_symbol
+from carney.sources.sec.form13f.model import quarter_end
 
 router = APIRouter(tags=["status"])
 
@@ -446,6 +447,16 @@ class Form13FRetry(BaseModel):
     failure_ids: list[int] | None = None
 
 
+class Form13FRebuild(BaseModel):
+    """Rebuild the derived 13F tables (changes, unit checks, summaries): the quarters that
+    changed, the given ones, or every one (the 13F jobs do this after loading)."""
+
+    job: Literal["form13f-rebuild"]
+    #: Quarter ends (any day of a quarter works).
+    quarters: list[date] | None = None
+    everything: bool = False
+
+
 class CusipsMap(BaseModel):
     """Map 13F CUSIPs to tickers: pending ones, most valuable first (the 13F jobs do this too)."""
 
@@ -486,6 +497,7 @@ JobRequest = Annotated[
     | Form13FBackfill
     | Form13FReparse
     | Form13FRetry
+    | Form13FRebuild
     | CusipsMap
     | Retry
     | PricesUpdate,
@@ -534,6 +546,13 @@ def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
             return "carney.sec.form13f_reparse", {"failed": failed, "outdated": outdated}
         case Form13FRetry(failure_ids=ids):
             return "carney.sec.form13f_retry", {"error_ids": ids}
+        case Form13FRebuild(quarters=quarters, everything=everything):
+            return "carney.sec.form13f_rebuild", {
+                "quarters": sorted({quarter_end(q).isoformat() for q in quarters})
+                if quarters
+                else None,
+                "everything": everything,
+            }
         case CusipsMap(retry_not_found=retry, cusips=cusips):
             return "carney.cusips.map", {
                 "retry_not_found": retry,

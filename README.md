@@ -80,6 +80,9 @@ data set. You can stop it and run it again: it picks up where it left off.
   hour a run (`openfigi.max_minutes_per_run`). Without a key that is about 15,000 CUSIPs an hour, so 2020 to
   now (about 80,000) takes several nightly runs; a free [OpenFIGI](https://www.openfigi.com/api) key
   (`openfigi.api_key`) does it in minutes. OpenFIGI is sent CUSIPs and a generic User-Agent, nothing else.
+- Then the quarters that changed are rebuilt: each manager's changes quarter over quarter, filings whose
+  values are 1000 times off corrected, splits applied. About 45 seconds a quarter, so 20 minutes or so for
+  2020 to now.
 
 Prices are fetched every weekday evening after the US close, for every company in the filings and the benchmarks
 (SPY, IWM, QQQ). The first run fetches full histories and takes a few hours at Yahoo's default pace; later runs
@@ -130,6 +133,7 @@ carney ingest reparse        parse archived filings again: failed ones, --outdat
 carney ingest retry          retry failures now: fetch again, or parse the archived copy (--id)
 carney ingest cusips         map 13F CUSIPs to tickers (--cusip, --retry-not-found, --minutes; after 13F loads too)
 carney ingest prices         daily prices, splits and dividends (the nightly job; --ticker, --full)
+carney rebuild 13f           13F changes quarter over quarter (--quarter, --all; after 13F loads too)
 carney db upgrade            create the schema or apply pending migrations
 carney db status             show applied vs. expected migrations
 carney config check          validate configuration

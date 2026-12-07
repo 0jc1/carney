@@ -30,7 +30,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-14 | As the operator, 13F filings are backfilled from 2020 with the quarterly data sets, the last two quarters load on first start, and new filings arrive hourly. | ING-1 to ING-3, ING-9, NF-U1 | ✅ |
 | S-15 | As a user, the securities in 13F filings are mapped to tickers and companies from free sources, with history. | ID-1 to ID-3 | ✅ |
 | S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ✅ |
-| S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ⬜ |
+| S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ✅ |
 | S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ⬜ |
 | S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ⬜ |
 | S-20 | As a user, search finds funds, and a company page shows its institutional holders. | UI-1, UI-2 | ⬜ |
@@ -551,3 +551,49 @@ source, its confidence and a note on why (ID-1). A run:
   back to the queue.
 - API: `GET /api/cusips` (`view`, `status`, `confidence`, `q`, `sort`, `order`, `offset`,
   `limit`), `GET /api/cusips/{cusip}`, `PUT` and `DELETE /api/cusips/{cusip}/override`.
+
+### S-17 Changes quarter over quarter
+
+`carney/sources/sec/form13f/derive.py` turns each quarter's holdings into positions and their
+changes, and summarizes them per manager and per security (13F-5, NF-R2).
+
+- A position is a manager's rows for one security and one kind (SH, PRN, CALL, PUT) in its current
+  report. CUSIPs linked to one priced security are one security, so a CUSIP that changed (a reverse
+  split, say) doesn't look like a sale and a purchase; unlinked CUSIPs stand alone.
+- Changes: `new`, `added`, `reduced`, `unchanged` (within 0.1%, for cash in lieu of fractional
+  shares), `sold_out`, and `first_report` when the manager filed no holdings report the quarter
+  before. A manager that hasn't filed this quarter yet sells nothing.
+- Splits: previous shares are adjusted by the splits in the price data with ex-dates between the
+  quarter ends, unless holders' shares don't show it (`split_unconfirmed`). A split missing from
+  the price data is inferred when at least 10 holders' median share ratio is within 2% of a split
+  ratio (2 to 50, their inverses, 3:2, 5:4): `split_inferred`.
+- Units (13F-2): each filing's implied prices are compared with other filers' for the same CUSIPs
+  (CUSIPs held by at least 5 filings, at least 3 such rows). A median ratio of about 1000 or
+  1/1000 sets `unit_fix` (×0.001 or ×1000) and the flag `units`; the reported values are kept.
+- `manager_quarter_13f`: the filings in the report, reported and long value, positions, options,
+  top-10 weight, counts of each change, bought and sold at the manager's own implied prices, and
+  turnover (min(bought, sold) over the average long value).
+- `security_quarter_13f`: holders, holders the quarter before (of managers that filed both), new,
+  added, reduced, unchanged and sold-out holders, shares, value, bought, sold, and the split
+  applied.
+- The same SQL serves the rebuild (all managers) and the pages (one manager, or one company's
+  CUSIPs), so pages show what the summaries counted.
+- Rebuilds: quarters whose filings, unit fixes, mappings or splits changed are rebuilt oldest
+  first, one transaction each, under an advisory lock. The 13F backfill, bootstrap and nightly jobs
+  rebuild after mapping CUSIPs; also `carney rebuild 13f` (`--quarter`, `--all`, `--queue`), the
+  `carney.sec.form13f_rebuild` job and a status-page button. The status page counts quarters
+  waiting to be rebuilt.
+- Live, on the dev database (13F filings of March to August 2026: Q1 and Q2 2026 complete):
+  - Q1 2026 (3.8M rows) rebuilds in 31 s and Q2 2026 (3.5M rows) in 42–45 s; all 101 quarters
+    in 143 s. The database does the work: the process stays under 100 MB.
+  - Unit fixes: 340 filings in Q1 and 336 in Q2 (about 4%), all but one reported in thousands
+    after 2023 (T. Rowe Price's $999M is $999B). The other one reported dollars ×1000.
+  - Splits inferred: 64 in Q2 (VUG 6, KLAC 10, BKNG 25, HON 1:2, …) and 17 in Q1, because the dev
+    database has prices for few securities. Without them KLAC showed $329B of net buying.
+  - Q2 2026: 8,734 of 8,857 managers also reported Q1; median turnover 4.8% (BlackRock 1.6%,
+    JPMorgan 8.9%).
+- Tests (`tests/integration/test_form13f_derive.py`): two synthetic quarters with a recorded
+  split, an unconfirmed one, an inferred one, a CUSIP change, puts and calls, first reports, a
+  manager that hasn't filed yet, a filing in thousands; the turnover and top-10 arithmetic; page
+  queries equal the rebuild; an incremental rebuild equals a full one; a new split marks its
+  quarter dirty.

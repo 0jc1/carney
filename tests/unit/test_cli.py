@@ -54,3 +54,21 @@ def test_queueing_each_source(settings: Settings, monkeypatch: pytest.MonkeyPatc
 
     result = CliRunner().invoke(cli.app, ["ingest", "bootstrap", "--source", "all"])
     assert result.exit_code != 0
+
+
+def test_queueing_a_13f_rebuild(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
+    queued = []
+    monkeypatch.setattr(cli, "_enqueue", lambda task, **kwargs: queued.append((task, kwargs)))
+    result = CliRunner().invoke(
+        cli.app, ["rebuild", "13f", "--quarter", "2026-02-14", "--quarter", "2025-12-31", "--queue"]
+    )
+    assert result.exit_code == 0, result.output
+    result = CliRunner().invoke(cli.app, ["rebuild", "13f", "--all", "--queue"])
+    assert result.exit_code == 0, result.output
+    assert queued == [
+        (
+            "carney.sec.form13f_rebuild",
+            {"quarters": ["2025-12-31", "2026-03-31"], "everything": False},
+        ),
+        ("carney.sec.form13f_rebuild", {"quarters": None, "everything": True}),
+    ]

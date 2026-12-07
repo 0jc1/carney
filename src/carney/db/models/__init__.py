@@ -2,7 +2,13 @@
 
 from carney.db.models.entities import Filer, Issuer, IssuerTicker
 from carney.db.models.filings import Filing, FilingOwner, SecIndexEntry
-from carney.db.models.form13f import Filing13F, Holding13F, Quarter13F
+from carney.db.models.form13f import (
+    Filing13F,
+    Holding13F,
+    ManagerQuarter13F,
+    Quarter13F,
+    SecurityQuarter13F,
+)
 from carney.db.models.identifiers import CusipMap, CusipOverride
 from carney.db.models.ingest import IngestRun, ParseError, RateLimiterSlot, RawDocument, SourceState
 from carney.db.models.insider import InsiderTxn
@@ -21,6 +27,7 @@ __all__ = [
     "InsiderTxn",
     "Issuer",
     "IssuerTicker",
+    "ManagerQuarter13F",
     "ParseError",
     "PriceBar",
     "PriceSeries",
@@ -29,5 +36,6 @@ __all__ = [
     "RawDocument",
     "SecIndexEntry",
     "Security",
+    "SecurityQuarter13F",
     "SourceState",
 ]

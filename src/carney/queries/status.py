@@ -26,6 +26,7 @@ from carney.db.models import (
     ParseError,
     PriceBar,
     PriceSeries,
+    Quarter13F,
     SecIndexEntry,
     Security,
 )
@@ -266,7 +267,18 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
             )
         ).one()
         counts.update(managers=managers, holdings=int(holdings), quarters=quarters)
-        # Per filing (totals, amendments); per-row flags are counted per quarter (S-17).
+        counts["quarters_to_rebuild"] = (
+            session.scalar(
+                select(func.count())
+                .select_from(Quarter13F)
+                .where(
+                    Quarter13F.dirty_at.is_not(None),
+                    Quarter13F.rebuilt_at.is_(None) | (Quarter13F.dirty_at > Quarter13F.rebuilt_at),
+                )
+            )
+            or 0
+        )
+        # Per filing: totals, amendments, units.
         flags = _flag_counts(session, Filing13F, Filing13F.flags)
     return SourceStatus(
         source=source,

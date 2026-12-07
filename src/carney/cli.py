@@ -31,6 +31,8 @@ app.add_typer(db_app, name="db")
 app.add_typer(auth_app, name="auth")
 app.add_typer(config_app, name="config")
 app.add_typer(ingest_app, name="ingest")
+rebuild_app = typer.Typer(no_args_is_help=True, help="Rebuild derived tables.")
+app.add_typer(rebuild_app, name="rebuild")
 
 QueueOption = Annotated[
     bool, typer.Option("--queue", help="Hand the job to the worker instead of running it here")
@@ -415,6 +417,40 @@ def ingest_cusips(
             )
 
     _ingest(_Pipeline(mapping, "carney.cusips.", "CUSIPs"), "map", params, body, header=False)
+
+
+@rebuild_app.command("13f")
+def rebuild_13f(
+    quarter: Annotated[
+        list[datetime] | None,
+        typer.Option(
+            formats=["%Y-%m-%d"],
+            help="Any day of a quarter to rebuild (repeatable; default: the quarters that changed)",
+        ),
+    ] = None,
+    everything: Annotated[bool, typer.Option("--all", help="Rebuild every quarter")] = False,
+    queue: QueueOption = False,
+) -> None:
+    """Rebuild 13F changes quarter over quarter, unit checks and summaries (the 13F jobs do this
+    after loading)."""
+    from carney.sources.sec.form13f.model import quarter_end
+
+    quarters = sorted({quarter_end(q.date()) for q in quarter}) if quarter else None
+    params = {
+        "quarters": [q.isoformat() for q in quarters] if quarters else None,
+        "everything": everything,
+    }
+    if queue:
+        _enqueue("carney.sec.form13f_rebuild", **params)
+        return
+    from carney.sources.sec.form13f import ingest as form13f
+
+    def body(ctx, run) -> None:
+        form13f.rebuild_derived(ctx, run, quarters=quarters, everything=everything)
+
+    _ingest(
+        _Pipeline(form13f, "carney.sec.form13f_", "Form 13F"), "rebuild", params, body, header=False
+    )
 
 
 @ingest_app.command("prices")

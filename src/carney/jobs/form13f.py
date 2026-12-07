@@ -205,6 +205,32 @@ def cusips_map(
     )
 
 
+@app.task(
+    name="carney.sec.form13f_rebuild",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **job_lock("carney.sec.form13f_rebuild"),
+)
+def form13f_rebuild(
+    context: JobContext,
+    quarters: list[str] | None = None,
+    everything: bool = False,
+    triggered_by: str = "ui",
+) -> None:
+    """Rebuild the derived 13F tables: quarters that changed, the given ones, or every one."""
+    chosen = [date.fromisoformat(q) for q in quarters] if quarters else None
+    run_sec_job(
+        context,
+        source=form13f.SOURCE,
+        kind="rebuild",
+        triggered_by=triggered_by,
+        params={"quarters": quarters, "everything": everything},
+        body=lambda ctx, run: form13f.rebuild_derived(
+            ctx, run, quarters=chosen, everything=everything
+        ),
+    )
+
+
 def queue_bootstrap(engine: Engine) -> bool:
     """Queue the 13F first-run bootstrap unless it has run, is disabled, or is queued already.
     Returns True when queued."""
