@@ -1,0 +1,373 @@
+"""The status page (ING-7, ING-10, ING-11, UI-10, NF-R3): per-source runs, coverage, counts,
+errors and data-quality flags, plus the job queue and its workers.
+
+Job queue tables belong to procrastinate and are read with plain SQL.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from typing import Any
+
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
+from carney.db.models import (
+    Filer,
+    Filing,
+    IngestRun,
+    InsiderTxn,
+    Issuer,
+    ParseError,
+    PriceBar,
+    PriceSeries,
+    SecIndexEntry,
+    Security,
+)
+from carney.ingest.bookkeeping import get_state
+from carney.ingest.runs import CANCELLING, RUNNING, SUCCEEDED
+from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
+
+
+@dataclass(frozen=True)
+class SourceInfo:
+    """An ingestion source as the status page shows it."""
+
+    #: ``ingest_run.source``, ``parse_error.source`` and ``source_state.source``.
+    name: str
+    label: str
+    #: ``filing.source`` and form types of the filings it produces.
+    filing_source: str
+    forms: tuple[str, ...]
+
+
+INSIDER = SourceInfo(
+    name="sec-insider",
+    label="Insider filings (Forms 3, 4, 5)",
+    filing_source="sec",
+    forms=tuple(sorted(OWNERSHIP_FORMS)),
+)
+SOURCES: dict[str, SourceInfo] = {source.name: source for source in (INSIDER,)}
+#: Daily prices: not a filing source, shown on its own (PX-1 to PX-4).
+PRICES = SourceInfo(name="prices", label="Daily prices", filing_source="", forms=())
+
+
+@dataclass
+class Freshness:
+    source: SourceInfo
+    latest_public_date: date | None
+    last_success_at: datetime | None
+    running: bool
+
+
+@dataclass
+class SourceStatus:
+    source: SourceInfo
+    latest_public_date: date | None
+    last_success: IngestRun | None
+    last_run: IngestRun | None
+    running: list[IngestRun]
+    #: Where coverage starts and how far each ingestion path has got.
+    coverage: dict[str, date | None]
+    counts: dict[str, int]
+    #: Unresolved failures by stage (fetch, parse, load).
+    errors: dict[str, int]
+    #: Per-filing work queue entries by status.
+    queue: dict[str, int]
+    #: Rows failing a data-quality check, by flag (NF-R3).
+    flags: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass
+class PriceStatus:
+    latest_date: date | None
+    last_success: IngestRun | None
+    last_run: IngestRun | None
+    running: list[IngestRun]
+    #: securities, listed, with_prices, no_data (PX-4), failing, mismatched (NF-R3)
+    counts: dict[str, int]
+    #: Series by the provider that supplied their latest bars (PX-3).
+    providers: dict[str, int]
+    #: Suspicious bars by flag (PX-3).
+    flags: dict[str, int]
+    #: Filings' open-market prices compared with the day's range, and how many were outside.
+    trades_checked: int
+    trades_off: int
+
+
+@dataclass
+class JobInfo:
+    id: int
+    task_name: str
+    status: str
+    queue: str
+    args: dict[str, Any]
+    attempts: int
+    abort_requested: bool
+    scheduled_at: datetime | None
+    queued_at: datetime | None
+    started_at: datetime | None
+    finished_at: datetime | None
+    run_id: int | None
+
+
+@dataclass
+class WorkerInfo:
+    id: int
+    last_heartbeat: datetime
+
+
+def latest_public_date(session: Session, source: SourceInfo) -> date | None:
+    return session.scalar(
+        select(Filing.public_date)
+        .where(Filing.source == source.filing_source, Filing.form_type.in_(source.forms))
+        .order_by(Filing.public_date.desc())
+        .limit(1)
+    )
+
+
+def _last_run(session: Session, source: str, *, succeeded: bool) -> IngestRun | None:
+    stmt = select(IngestRun).where(IngestRun.source == source)
+    if succeeded:
+        stmt = stmt.where(IngestRun.status == SUCCEEDED).order_by(IngestRun.finished_at.desc())
+    else:
+        stmt = stmt.order_by(IngestRun.started_at.desc(), IngestRun.id.desc())
+    return session.scalars(stmt.limit(1)).first()
+
+
+def running_runs(session: Session, source: str | None = None) -> list[IngestRun]:
+    stmt = select(IngestRun).where(IngestRun.status.in_([RUNNING, CANCELLING]))
+    if source is not None:
+        stmt = stmt.where(IngestRun.source == source)
+    return list(session.scalars(stmt.order_by(IngestRun.started_at)))
+
+
+def freshness(session: Session) -> list[Freshness]:
+    """How fresh each source's data is (UI-10)."""
+    found = []
+    for source in SOURCES.values():
+        success = _last_run(session, source.name, succeeded=True)
+        found.append(
+            Freshness(
+                source=source,
+                latest_public_date=latest_public_date(session, source),
+                last_success_at=success.finished_at if success else None,
+                running=bool(running_runs(session, source.name)),
+            )
+        )
+    success = _last_run(session, PRICES.name, succeeded=True)
+    found.append(
+        Freshness(
+            source=PRICES,
+            latest_public_date=latest_price_date(session),
+            last_success_at=success.finished_at if success else None,
+            running=bool(running_runs(session, PRICES.name)),
+        )
+    )
+    return found
+
+
+def _counted(session: Session, stmt: Any) -> dict[str, int]:
+    return dict(session.execute(stmt).all())
+
+
+def _state_date(value: dict[str, Any] | None, key: str) -> date | None:
+    text_value = (value or {}).get(key)
+    return date.fromisoformat(text_value) if text_value else None
+
+
+def source_status(session: Session, source: SourceInfo, *, start_date: date) -> SourceStatus:
+    """Everything the status page shows for one source (ING-10)."""
+    counts = {
+        "filings": session.scalar(
+            select(func.count())
+            .select_from(Filing)
+            .where(Filing.source == source.filing_source, Filing.form_type.in_(source.forms))
+        )
+        or 0,
+    }
+    flags: dict[str, int] = {}
+    if source is INSIDER:
+        txn_counts = session.execute(
+            select(
+                func.count().filter(InsiderTxn.is_holding.is_(False)),
+                func.count().filter(InsiderTxn.is_holding),
+            )
+        ).one()
+        counts["transactions"], counts["holdings"] = txn_counts
+        counts["issuers"] = session.scalar(select(func.count()).select_from(Issuer)) or 0
+        counts["insiders"] = session.scalar(select(func.count()).select_from(Filer)) or 0
+        flag = func.unnest(InsiderTxn.flags).table_valued("flag").alias("flag")
+        flags = _counted(
+            session,
+            select(flag.c.flag, func.count())
+            .select_from(InsiderTxn)
+            .join(flag, text("true"))
+            .where(func.cardinality(InsiderTxn.flags) > 0)
+            .group_by(flag.c.flag)
+            .order_by(flag.c.flag),
+        )
+    return SourceStatus(
+        source=source,
+        latest_public_date=latest_public_date(session, source),
+        last_success=_last_run(session, source.name, succeeded=True),
+        last_run=_last_run(session, source.name, succeeded=False),
+        running=running_runs(session, source.name),
+        coverage={
+            "start_date": start_date,
+            "datasets_through": _state_date(get_state(session, source.name, "datasets"), "through"),
+            "per_filing_from": _state_date(get_state(session, source.name, "coverage"), "from"),
+        },
+        counts=counts,
+        errors=_counted(
+            session,
+            select(ParseError.stage, func.count())
+            .where(ParseError.source == source.name, ParseError.resolved_at.is_(None))
+            .group_by(ParseError.stage),
+        ),
+        queue=_counted(
+            session,
+            select(SecIndexEntry.status, func.count())
+            .where(SecIndexEntry.form_type.in_(source.forms))
+            .group_by(SecIndexEntry.status),
+        ),
+        flags=flags,
+    )
+
+
+def latest_price_date(session: Session) -> date | None:
+    """The latest day with prices (UI-10)."""
+    return session.scalar(select(func.max(PriceSeries.last_date)).where(PriceSeries.status == "ok"))
+
+
+def price_status(session: Session) -> PriceStatus:
+    """The prices section of the status page."""
+    securities = session.execute(
+        select(func.count(), func.count().filter(Security.listed)).select_from(Security)
+    ).one()
+    series = session.execute(
+        select(
+            func.count().filter(PriceSeries.status == "ok"),
+            func.count().filter(PriceSeries.status == "no_data"),
+            func.count().filter(PriceSeries.failures > 0),
+            func.count().filter(PriceSeries.mismatch),
+            func.coalesce(func.sum(PriceSeries.trades_checked), 0),
+            func.coalesce(func.sum(PriceSeries.trades_off), 0),
+        )
+    ).one()
+    flag = func.unnest(PriceBar.flags).table_valued("flag").alias("flag")
+    return PriceStatus(
+        latest_date=latest_price_date(session),
+        last_success=_last_run(session, PRICES.name, succeeded=True),
+        last_run=_last_run(session, PRICES.name, succeeded=False),
+        running=running_runs(session, PRICES.name),
+        counts={
+            "securities": securities[0],
+            "listed": securities[1],
+            "with_prices": series[0],
+            "no_data": series[1],
+            "failing": series[2],
+            "mismatched": series[3],
+        },
+        providers=_counted(
+            session,
+            select(PriceSeries.provider, func.count())
+            .where(PriceSeries.provider.is_not(None))
+            .group_by(PriceSeries.provider)
+            .order_by(PriceSeries.provider),
+        ),
+        flags=_counted(
+            session,
+            select(flag.c.flag, func.count())
+            .select_from(PriceBar)
+            .join(flag, text("true"))
+            .where(func.cardinality(PriceBar.flags) > 0)
+            .group_by(flag.c.flag)
+            .order_by(flag.c.flag),
+        ),
+        trades_checked=int(series[4]),
+        trades_off=int(series[5]),
+    )
+
+
+def list_runs(
+    session: Session,
+    *,
+    source: str | None = None,
+    status: str | None = None,
+    before_id: int | None = None,
+    limit: int = 50,
+) -> list[IngestRun]:
+    stmt = select(IngestRun)
+    if source is not None:
+        stmt = stmt.where(IngestRun.source == source)
+    if status is not None:
+        stmt = stmt.where(IngestRun.status == status)
+    if before_id is not None:
+        stmt = stmt.where(IngestRun.id < before_id)
+    return list(session.scalars(stmt.order_by(IngestRun.id.desc()).limit(limit)))
+
+
+def list_errors(
+    session: Session,
+    *,
+    source: str | None = None,
+    stage: str | None = None,
+    resolved: bool = False,
+    before_id: int | None = None,
+    limit: int = 50,
+) -> list[ParseError]:
+    stmt = select(ParseError)
+    if source is not None:
+        stmt = stmt.where(ParseError.source == source)
+    if stage is not None:
+        stmt = stmt.where(ParseError.stage == stage)
+    stmt = stmt.where(
+        ParseError.resolved_at.is_not(None) if resolved else ParseError.resolved_at.is_(None)
+    )
+    if before_id is not None:
+        stmt = stmt.where(ParseError.id < before_id)
+    return list(session.scalars(stmt.order_by(ParseError.id.desc()).limit(limit)))
+
+
+_JOBS_SQL = text(
+    """
+    SELECT j.id, j.task_name, j.status::text AS status, j.queue_name AS queue, j.args,
+           j.attempts, j.abort_requested, j.scheduled_at,
+           (SELECT min(e.at) FROM procrastinate_events e
+             WHERE e.job_id = j.id AND e.type = 'deferred') AS queued_at,
+           (SELECT max(e.at) FROM procrastinate_events e
+             WHERE e.job_id = j.id AND e.type = 'started') AS started_at,
+           (SELECT max(e.at) FROM procrastinate_events e
+             WHERE e.job_id = j.id
+               AND e.type IN ('succeeded', 'failed', 'cancelled', 'aborted')) AS finished_at,
+           (SELECT max(r.id) FROM ingest_run r WHERE r.job_id = j.id) AS run_id
+    FROM procrastinate_jobs j
+    WHERE (:active = false OR j.status IN ('todo', 'doing'))
+    ORDER BY j.id DESC
+    LIMIT :limit
+    """
+)
+
+
+def list_jobs(session: Session, *, active: bool = False, limit: int = 30) -> list[JobInfo]:
+    """Jobs in the queue, newest first: all recent ones, or only queued and running ones."""
+    rows = session.execute(_JOBS_SQL, {"active": active, "limit": limit}).mappings().all()
+    return [JobInfo(**row) for row in rows]
+
+
+def workers(session: Session) -> list[WorkerInfo]:
+    rows = session.execute(
+        text("SELECT id, last_heartbeat FROM procrastinate_workers ORDER BY last_heartbeat DESC")
+    ).all()
+    return [WorkerInfo(worker_id, heartbeat) for worker_id, heartbeat in rows]
+
+
+def cancel_job(session: Session, job_id: int) -> bool:
+    """Cancel a queued job, or ask a running one to stop at its next heartbeat. The caller
+    commits. False when the job is not queued or running."""
+    cancelled = session.scalar(
+        text("SELECT procrastinate_cancel_job_v1(:job_id, true, false)"), {"job_id": job_id}
+    )
+    return cancelled is not None

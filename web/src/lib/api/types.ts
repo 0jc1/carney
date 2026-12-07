@@ -1,0 +1,45 @@
+import type { components, operations } from './schema';
+
+type Schemas = components['schemas'];
+
+export type Transaction = Schemas['Transaction'];
+export type TransactionPage = Schemas['TransactionPage'];
+export type Owner = Schemas['Owner'];
+export type Roles = Schemas['Roles'];
+export type IssuerRef = Schemas['IssuerRef'];
+export type IssuerDetail = Schemas['IssuerDetail'];
+export type FilerDetail = Schemas['FilerDetail'];
+export type Relationship = Schemas['Relationship'];
+export type TradeTotals = Schemas['TradeTotals'];
+export type ActivityWindow = Schemas['ActivityWindow'];
+export type SearchResults = Schemas['SearchResults'];
+export type Status = Schemas['Status'];
+export type SourceStatus = Schemas['SourceStatus'];
+export type PriceStatus = Schemas['PriceStatus'];
+export type IssuerChart = Schemas['IssuerChart'];
+export type ChartBar = Schemas['ChartBar'];
+export type TradeDay = Schemas['TradeDay'];
+export type SecurityPrices = Schemas['SecurityPrices'];
+export type FilerReturns = Schemas['FilerReturns'];
+export type TradeReturns = Schemas['TradeReturns'];
+export type HorizonReturn = Schemas['HorizonReturn'];
+export type ReturnSummary = Schemas['ReturnSummary'];
+export type ReturnStats = Schemas['ReturnStats'];
+export type Run = Schemas['Run'];
+export type Failure = Schemas['Failure'];
+export type FailureDetail = Schemas['FailureDetail'];
+export type Job = Schemas['Job'];
+export type SourceFreshness = Schemas['SourceFreshness'];
+export type Coverage = Schemas['Coverage'];
+export type JobRequest =
+	operations['queue_job_api_jobs_post']['requestBody']['content']['application/json'];
+export type TradeType = NonNullable<Transaction['trade_type']>;
+export type Role = NonNullable<FeedQuery['role']>[number];
+
+/** Feed filters and sort order, as the API takes them (without paging). */
+export type FeedQuery = Omit<
+	NonNullable<operations['transactions_api_insider_transactions_get']['parameters']['query']>,
+	'cursor' | 'limit'
+>;
+export type FeedSort = NonNullable<FeedQuery['sort']>;
+export type SortOrder = NonNullable<FeedQuery['order']>;

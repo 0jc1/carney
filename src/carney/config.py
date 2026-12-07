@@ -1,0 +1,245 @@
+"""Configuration (AD-1): one TOML file plus environment variables.
+
+Precedence, highest first: explicit keyword arguments, ``CARNEY_*`` environment variables,
+a ``.env`` file in the working directory, the TOML config file, then the defaults below.
+Nested keys use ``__`` in environment variables, e.g. ``CARNEY_SEC__USER_AGENT``.
+
+The config file is ``$CARNEY_CONFIG`` if set, otherwise ``./carney.toml`` when it exists.
+Secrets (NF-S2) are typed as ``SecretStr`` so they never appear in reprs, logs or the API.
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import os
+import re
+from datetime import date
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+    TomlConfigSettingsSource,
+)
+
+#: Absolute ceiling on SEC requests per second (NF-C1). The SEC limit is 10/s.
+SEC_HARD_CAP_RPS = 9.0
+
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+_PLACEHOLDER_DOMAINS = {"example.com", "example.org", "example.net"}
+
+
+class ConfigError(RuntimeError):
+    """Raised when the configuration cannot support the requested operation."""
+
+
+class GeneralSettings(BaseModel):
+    start_date: date = date(2020, 1, 1)
+    data_dir: Path = Path("./data")
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+
+class DatabaseSettings(BaseModel):
+    url: str = "postgresql+psycopg://carney:carney@localhost:5432/carney"
+    pool_size: int = Field(default=5, ge=1, le=50)
+
+
+class SecSettings(BaseModel):
+    user_agent: str = ""
+    rate_limit: float = Field(default=6.0, description="Requests per second across all processes")
+
+    @field_validator("rate_limit")
+    @classmethod
+    def _cap_rate(cls, v: float) -> float:
+        if not 0 < v <= SEC_HARD_CAP_RPS:
+            raise ValueError(
+                f"sec.rate_limit must be > 0 and <= {SEC_HARD_CAP_RPS} requests/second"
+            )
+        return v
+
+    def user_agent_problem(self) -> str | None:
+        """Why the configured User-Agent is unusable for SEC access (ING-4), or None if fine."""
+        ua = self.user_agent.strip()
+        if not ua:
+            return "sec.user_agent is not set"
+        match = _EMAIL_RE.search(ua)
+        if not match:
+            return "sec.user_agent must contain a contact email address"
+        domain = match.group(0).rsplit("@", 1)[1].lower()
+        if domain in _PLACEHOLDER_DOMAINS:
+            return "sec.user_agent still uses the example email; put your own contact address in it"
+        return None
+
+    def require_user_agent(self) -> str:
+        problem = self.user_agent_problem()
+        if problem:
+            raise ConfigError(
+                f"{problem}. The SEC requires a User-Agent naming you and an email address, "
+                'e.g. user_agent = "Jane Doe jane@example.net" (see carney.example.toml).'
+            )
+        return self.user_agent.strip()
+
+
+def _is_loopback(address: str) -> bool:
+    if address in {"localhost", ""}:
+        return True
+    try:
+        return ipaddress.ip_address(address).is_loopback
+    except ValueError:
+        return False
+
+
+class ServerSettings(BaseModel):
+    #: Address the HTTP server listens on.
+    host: str = "127.0.0.1"
+    port: int = Field(default=8000, ge=1, le=65535)
+    #: Address the UI is reachable on from outside, when it differs from ``host``: inside Docker
+    #: the server listens on 0.0.0.0 but the port is only published on the host's loopback.
+    published_address: str | None = None
+    #: scrypt hash produced by ``carney auth hash-password``; required when exposed (NF-S1).
+    password_hash: SecretStr | None = None
+    #: Directory containing the built web UI. Defaults to ``<repo>/web/build``.
+    static_dir: Path | None = None
+
+    @property
+    def is_exposed(self) -> bool:
+        """True when the UI is reachable from other machines (NF-S1)."""
+        return not _is_loopback(self.published_address or self.host)
+
+
+class ScheduleSettings(BaseModel):
+    """Cron expressions (ING-1), interpreted in ``timezone``."""
+
+    timezone: str = "America/New_York"
+    sec_hourly: str = "5 * * * 1-5"
+    sec_nightly: str = "30 6 * * *"
+    congress_daily: str = "0 7 * * *"
+    prices_nightly: str = "30 18 * * 1-5"
+
+    @field_validator("timezone")
+    @classmethod
+    def _valid_tz(cls, v: str) -> str:
+        try:
+            ZoneInfo(v)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError(f"unknown timezone {v!r}") from exc
+        return v
+
+
+#: Price providers carney can use (PX-2). Stooq is not one: since 2026 its downloads need a key
+#: obtained through a captcha, and every page runs a browser check that scripts may not bypass.
+PRICE_PROVIDERS = ("yahoo", "tiingo")
+
+
+class PriceSettings(BaseModel):
+    #: Tried in order for each security; tiingo is skipped without an API key.
+    providers: list[str] = Field(default_factory=lambda: ["yahoo", "tiingo"])
+    benchmarks: list[str] = Field(default_factory=lambda: ["SPY", "IWM", "QQQ"])
+    #: Absolute daily close-to-close change above which a bar is flagged as suspicious (PX-3).
+    jump_threshold: float = Field(default=0.5, gt=0)
+    tiingo_api_key: SecretStr | None = None
+    #: Request budgets. Yahoo publishes no limit and answers bursts with 429; Tiingo's free tier
+    #: allows 50 requests an hour.
+    yahoo_requests_per_hour: int = Field(default=1800, ge=1, le=7200)
+    tiingo_requests_per_hour: int = Field(default=50, ge=1)
+
+    @field_validator("providers")
+    @classmethod
+    def _known_providers(cls, v: list[str]) -> list[str]:
+        names = [name.strip().lower() for name in v]
+        unknown = [name for name in names if name not in PRICE_PROVIDERS]
+        if unknown:
+            hint = (
+                " (Stooq now blocks scripted downloads, so carney cannot use it)"
+                if "stooq" in unknown
+                else ""
+            )
+            raise ValueError(
+                f"unknown price provider(s) {', '.join(unknown)}{hint}; "
+                f"choose from {', '.join(PRICE_PROVIDERS)}"
+            )
+        if not names:
+            raise ValueError("at least one price provider is needed")
+        return list(dict.fromkeys(names))
+
+    @field_validator("benchmarks")
+    @classmethod
+    def _benchmark_symbols(cls, v: list[str]) -> list[str]:
+        return list(dict.fromkeys(symbol.strip().upper().replace(".", "-") for symbol in v))
+
+
+class OpenFigiSettings(BaseModel):
+    api_key: SecretStr | None = None
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="CARNEY_",
+        env_nested_delimiter="__",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    general: GeneralSettings = Field(default_factory=GeneralSettings)
+    database: DatabaseSettings = Field(default_factory=DatabaseSettings)
+    sec: SecSettings = Field(default_factory=SecSettings)
+    server: ServerSettings = Field(default_factory=ServerSettings)
+    schedules: ScheduleSettings = Field(default_factory=ScheduleSettings)
+    prices: PriceSettings = Field(default_factory=PriceSettings)
+    openfigi: OpenFigiSettings = Field(default_factory=OpenFigiSettings)
+
+    @model_validator(mode="after")
+    def _exposed_needs_password(self) -> Settings:
+        if self.server.is_exposed and not self.server.password_hash:
+            raise ValueError(
+                "the UI is exposed beyond localhost, so server.password_hash must be set (NF-S1). "
+                "Create one with `carney auth hash-password`."
+            )
+        return self
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        sources: list[PydanticBaseSettingsSource] = [init_settings, env_settings, dotenv_settings]
+        config_file = config_path()
+        if config_file is not None:
+            sources.append(TomlConfigSettingsSource(settings_cls, toml_file=config_file))
+        return tuple(sources)
+
+    @property
+    def raw_dir(self) -> Path:
+        return self.general.data_dir / "raw"
+
+
+def config_path() -> Path | None:
+    """The TOML config file in effect, if any."""
+    explicit = os.environ.get("CARNEY_CONFIG")
+    if explicit:
+        path = Path(explicit)
+        if not path.is_file():
+            raise ConfigError(f"CARNEY_CONFIG points to {path}, which does not exist")
+        return path
+    default = Path("carney.toml")
+    return default if default.is_file() else None
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Process-wide settings, loaded once."""
+    return Settings()
+
+
+def reset_settings_cache() -> None:
+    get_settings.cache_clear()

@@ -1,0 +1,408 @@
+<SEC-DOCUMENT>0001213900-24-098716.txt : 20241115
+<SEC-HEADER>0001213900-24-098716.hdr.sgml : 20241115
+<ACCEPTANCE-DATETIME>20241115063245
+ACCESSION NUMBER:		0001213900-24-098716
+CONFORMED SUBMISSION TYPE:	3
+PUBLIC DOCUMENT COUNT:		1
+CONFORMED PERIOD OF REPORT:	20241105
+FILED AS OF DATE:		20241115
+DATE AS OF CHANGE:		20241115
+
+REPORTING-OWNER:	
+
+	OWNER DATA:	
+		COMPANY CONFORMED NAME:			Green Thumb Industries Inc.
+		CENTRAL INDEX KEY:			0001795139
+		STANDARD INDUSTRIAL CLASSIFICATION:	AGRICULTURE PRODUCTION - CROPS [0100]
+		ORGANIZATION NAME:           	08 Industrial Applications and Services
+
+	FILING VALUES:
+		FORM TYPE:		3
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	001-39946
+		FILM NUMBER:		241465807
+
+	BUSINESS ADDRESS:	
+		STREET 1:		325 WEST HURON STREET
+		STREET 2:		SUITE 700
+		CITY:			CHICAGO
+		STATE:			IL
+		ZIP:			60654
+		BUSINESS PHONE:		312-471-6720
+
+	MAIL ADDRESS:	
+		STREET 1:		325 WEST HURON STREET
+		STREET 2:		SUITE 700
+		CITY:			CHICAGO
+		STATE:			IL
+		ZIP:			60654
+
+REPORTING-OWNER:	
+
+	OWNER DATA:	
+		COMPANY CONFORMED NAME:			RSLGH, LLC
+		CENTRAL INDEX KEY:			0002043397
+		ORGANIZATION NAME:           	
+		STATE OF INCORPORATION:			DE
+
+	FILING VALUES:
+		FORM TYPE:		3
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	001-39946
+		FILM NUMBER:		241465808
+
+	BUSINESS ADDRESS:	
+		STREET 1:		325 W. HURON STREET
+		STREET 2:		SUITE 700
+		CITY:			CHICAGO
+		STATE:			IL
+		ZIP:			60654
+		BUSINESS PHONE:		3124716720
+
+	MAIL ADDRESS:	
+		STREET 1:		325 W. HURON STREET
+		STREET 2:		SUITE 700
+		CITY:			CHICAGO
+		STATE:			IL
+		ZIP:			60654
+
+ISSUER:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Agrify Corp
+		CENTRAL INDEX KEY:			0001800637
+		STANDARD INDUSTRIAL CLASSIFICATION:	AGRICULTURE SERVICES [0700]
+		ORGANIZATION NAME:           	08 Industrial Applications and Services
+		IRS NUMBER:				300943453
+		STATE OF INCORPORATION:			NV
+		FISCAL YEAR END:			1231
+
+	BUSINESS ADDRESS:	
+		STREET 1:		2468 INDUSTRIAL ROW DRIVE
+		CITY:			TROY
+		STATE:			MI
+		ZIP:			48084
+		BUSINESS PHONE:		855-420-0020
+
+	MAIL ADDRESS:	
+		STREET 1:		2468 INDUSTRIAL ROW DRIVE
+		CITY:			TROY
+		STATE:			MI
+		ZIP:			48084
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>3
+<SEQUENCE>1
+<FILENAME>ownership.xml
+<TEXT>
+<XML>
+<?xml version="1.0"?>
+<ownershipDocument>
+
+    <schemaVersion>X0206</schemaVersion>
+
+    <documentType>3</documentType>
+
+    <periodOfReport>2024-11-05</periodOfReport>
+
+    <noSecuritiesOwned>0</noSecuritiesOwned>
+
+    <issuer>
+        <issuerCik>0001800637</issuerCik>
+        <issuerName>Agrify Corp</issuerName>
+        <issuerTradingSymbol>AGFY</issuerTradingSymbol>
+    </issuer>
+
+    <reportingOwner>
+        <reportingOwnerId>
+            <rptOwnerCik>0002043397</rptOwnerCik>
+            <rptOwnerName>RSLGH, LLC</rptOwnerName>
+        </reportingOwnerId>
+        <reportingOwnerAddress>
+            <rptOwnerStreet1>325 WEST HURON STREET</rptOwnerStreet1>
+            <rptOwnerStreet2>SUITE 700</rptOwnerStreet2>
+            <rptOwnerCity>CHICAGO</rptOwnerCity>
+            <rptOwnerState>IL</rptOwnerState>
+            <rptOwnerZipCode>60654</rptOwnerZipCode>
+            <rptOwnerStateDescription></rptOwnerStateDescription>
+        </reportingOwnerAddress>
+        <reportingOwnerRelationship>
+            <isDirector>0</isDirector>
+            <isOfficer>1</isOfficer>
+            <isTenPercentOwner>1</isTenPercentOwner>
+            <isOther>0</isOther>
+            <officerTitle>President and CEO</officerTitle>
+            <otherText></otherText>
+        </reportingOwnerRelationship>
+    </reportingOwner>
+
+    <reportingOwner>
+        <reportingOwnerId>
+            <rptOwnerCik>0001795139</rptOwnerCik>
+            <rptOwnerName>Green Thumb Industries Inc.</rptOwnerName>
+        </reportingOwnerId>
+        <reportingOwnerAddress>
+            <rptOwnerStreet1>325 WEST HURON STREET</rptOwnerStreet1>
+            <rptOwnerStreet2>SUITE 700</rptOwnerStreet2>
+            <rptOwnerCity>CHICAGO</rptOwnerCity>
+            <rptOwnerState>IL</rptOwnerState>
+            <rptOwnerZipCode>60654</rptOwnerZipCode>
+            <rptOwnerStateDescription></rptOwnerStateDescription>
+        </reportingOwnerAddress>
+        <reportingOwnerRelationship>
+            <isDirector>0</isDirector>
+            <isOfficer>0</isOfficer>
+            <isTenPercentOwner>1</isTenPercentOwner>
+            <isOther>0</isOther>
+            <officerTitle></officerTitle>
+            <otherText></otherText>
+        </reportingOwnerRelationship>
+    </reportingOwner>
+
+    <nonDerivativeTable>
+        <nonDerivativeHolding>
+            <securityTitle>
+                <value>Common Stock</value>
+            </securityTitle>
+            <postTransactionAmounts>
+                <sharesOwnedFollowingTransaction>
+                    <value>690149</value>
+                    <footnoteId id="F1"/>
+                </sharesOwnedFollowingTransaction>
+            </postTransactionAmounts>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                    <footnoteId id="F2"/>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </nonDerivativeHolding>
+    </nonDerivativeTable>
+
+    <derivativeTable>
+        <derivativeHolding>
+            <securityTitle>
+                <value>Pre-Funded Warrants (right to buy)</value>
+            </securityTitle>
+            <conversionOrExercisePrice>
+                <value>0.015</value>
+            </conversionOrExercisePrice>
+            <exerciseDate>
+                <footnoteId id="F3"/>
+            </exerciseDate>
+            <expirationDate>
+                <footnoteId id="F3"/>
+            </expirationDate>
+            <underlyingSecurity>
+                <underlyingSecurityTitle>
+                    <value>Common Stock</value>
+                </underlyingSecurityTitle>
+                <underlyingSecurityShares>
+                    <value>5069162</value>
+                </underlyingSecurityShares>
+            </underlyingSecurity>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                    <footnoteId id="F2"/>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </derivativeHolding>
+        <derivativeHolding>
+            <securityTitle>
+                <value>Pre-Funded Warrants (right to buy)</value>
+            </securityTitle>
+            <conversionOrExercisePrice>
+                <value>0.015</value>
+            </conversionOrExercisePrice>
+            <exerciseDate>
+                <footnoteId id="F3"/>
+            </exerciseDate>
+            <expirationDate>
+                <footnoteId id="F3"/>
+            </expirationDate>
+            <underlyingSecurity>
+                <underlyingSecurityTitle>
+                    <value>Common Stock</value>
+                </underlyingSecurityTitle>
+                <underlyingSecurityShares>
+                    <value>1085123</value>
+                </underlyingSecurityShares>
+            </underlyingSecurity>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                    <footnoteId id="F2"/>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </derivativeHolding>
+        <derivativeHolding>
+            <securityTitle>
+                <value>Warrants (right to buy)</value>
+            </securityTitle>
+            <conversionOrExercisePrice>
+                <value>2.11</value>
+            </conversionOrExercisePrice>
+            <exerciseDate>
+                <value>2023-02-28</value>
+                <footnoteId id="F4"/>
+            </exerciseDate>
+            <expirationDate>
+                <value>2028-02-28</value>
+                <footnoteId id="F4"/>
+            </expirationDate>
+            <underlyingSecurity>
+                <underlyingSecurityTitle>
+                    <value>Common Stock</value>
+                </underlyingSecurityTitle>
+                <underlyingSecurityShares>
+                    <value>15385</value>
+                </underlyingSecurityShares>
+            </underlyingSecurity>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                    <footnoteId id="F2"/>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </derivativeHolding>
+        <derivativeHolding>
+            <securityTitle>
+                <value>Warrants (right to buy)</value>
+            </securityTitle>
+            <conversionOrExercisePrice>
+                <value>60</value>
+            </conversionOrExercisePrice>
+            <exerciseDate>
+                <value>2020-09-18</value>
+            </exerciseDate>
+            <expirationDate>
+                <value>2025-09-18</value>
+            </expirationDate>
+            <underlyingSecurity>
+                <underlyingSecurityTitle>
+                    <value>Common Stock</value>
+                </underlyingSecurityTitle>
+                <underlyingSecurityShares>
+                    <value>22</value>
+                </underlyingSecurityShares>
+            </underlyingSecurity>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                    <footnoteId id="F2"/>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </derivativeHolding>
+        <derivativeHolding>
+            <securityTitle>
+                <value>Warrants (right to buy)</value>
+            </securityTitle>
+            <conversionOrExercisePrice>
+                <value>22440</value>
+            </conversionOrExercisePrice>
+            <exerciseDate>
+                <value>2022-07-28</value>
+                <footnoteId id="F4"/>
+            </exerciseDate>
+            <expirationDate>
+                <value>2027-07-28</value>
+                <footnoteId id="F4"/>
+            </expirationDate>
+            <underlyingSecurity>
+                <underlyingSecurityTitle>
+                    <value>Common Stock</value>
+                </underlyingSecurityTitle>
+                <underlyingSecurityShares>
+                    <value>10</value>
+                </underlyingSecurityShares>
+            </underlyingSecurity>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                    <footnoteId id="F2"/>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </derivativeHolding>
+        <derivativeHolding>
+            <securityTitle>
+                <value>Employee Stock options (right to buy)</value>
+            </securityTitle>
+            <conversionOrExercisePrice>
+                <value>0</value>
+                <footnoteId id="F5"/>
+            </conversionOrExercisePrice>
+            <exerciseDate>
+                <value>2024-11-05</value>
+            </exerciseDate>
+            <expirationDate>
+                <footnoteId id="F5"/>
+            </expirationDate>
+            <underlyingSecurity>
+                <underlyingSecurityTitle>
+                    <value>Common Stock</value>
+                </underlyingSecurityTitle>
+                <underlyingSecurityShares>
+                    <value>423</value>
+                </underlyingSecurityShares>
+            </underlyingSecurity>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                    <footnoteId id="F2"/>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </derivativeHolding>
+        <derivativeHolding>
+            <securityTitle>
+                <value>Convertible Note (right to buy)</value>
+            </securityTitle>
+            <conversionOrExercisePrice>
+                <value>3.158</value>
+            </conversionOrExercisePrice>
+            <exerciseDate>
+                <footnoteId id="F6"/>
+            </exerciseDate>
+            <expirationDate>
+                <footnoteId id="F6"/>
+            </expirationDate>
+            <underlyingSecurity>
+                <underlyingSecurityTitle>
+                    <value>Common Stock</value>
+                </underlyingSecurityTitle>
+                <underlyingSecurityShares>
+                    <value>6333122</value>
+                </underlyingSecurityShares>
+            </underlyingSecurity>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                    <footnoteId id="F2"/>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </derivativeHolding>
+    </derivativeTable>
+
+    <footnotes>
+        <footnote id="F1">Includes 22,783 shares of Common Stock (the &quot;Award Stock&quot;) issuable upon vesting and settlement of restricted stock units held by Raymond Chang, the former Chief Executive Officer of the Issuer (&quot;Mr. Chang&quot;) granted to Mr. Chang under the Agrify Corporation 2022 Omnibus Equity Incentive Plan, as amended (the &quot;Plan&quot;). On November 5, 2024, RSLGH, LLC (&quot;Investor&quot;) entered into a purchase agreement whereby it purchased, among other securities, the indicated securities of the Issuer from Mr. Chang, certain of his affiliated parties, and I-Tseng Jenny Chan, a former member of the Issuer's Board of Directors (the &quot;Purchase Agreement&quot;). Pursuant to the terms of the Purchase Agreement, Mr. Chang is required to (i) to promptly transfer the Award Stock to Investor promptly upon receipt of such Award Stock; and (ii) to not sell, assign, encumber or in any other way transfer any of the Award Stock except to Investor.</footnote>
+        <footnote id="F2">Investor is the direct beneficial owner of the Securities. Investor is an indirectly wholly-owned subsidiary of Green Thumb Industries Inc. (&quot;Green Thumb&quot;). Green Thumb is the sole shareholder of GTI23, Inc., which is the sole member of VCP23, LLC, which is the sole shareholder of For Success Holdings Company. For Success Holdings Company is the sole member of Wellness Mgmt, LLC, which is the sole member of Core Growth, LLC. Core Growth, LLC is the sole member of Investor.</footnote>
+        <footnote id="F3">On November 5, 2024, pursuant to the Purchase Agreement, each of GIC Acquisition, LLC, RTC3 2020 Irrevocable Family Trust, Chinwei Wang, Mr. Chang, and CP Acquisitions, LLC, an entity affiliated with and controlled by Mr. Chang and by I-Tseng Jenny Chan, sold or otherwise disposed all of its pre-funded warrants and derivative securities in Issuer to Investor. Each pre-funded warrant may be exercised for one share of common stock. The pre-funded warrants are exercisable at any time and do not expire, and are subject to a 49.99% beneficial ownership limitation.</footnote>
+        <footnote id="F4">Each warrant will be exercisable during the period beginning on the date when approval for such exercise is obtained from the Issuer's stockholders and ending five years thereafter, at a current adjusted exercise price of $2.11, and subject to further adjustment as provided under the warrant agreement, and the reverse stock splits of the Issuer's Common Stock effective on July 5, 2023 and October 4, 2024.</footnote>
+        <footnote id="F5">Mr. Chang holds Stock Options (the &quot;Award Options&quot;) to buy 423 shares of Common Stock, at a purchase price, payable by Mr. Chang, of $14,580 per share for 88 shares; $6,840 per share for 118 shares, and $41,520 for 217 shares. Upon exercise, Mr. Chang is required to (i) promptly transfer the Common Stock underlying the Award Options to Investor promptly upon receipt of such Common Stock; (ii) to not sell, assign, encumber or in any other way transfer any of the Common Stock underlying the Award Options except to Investor, and (iii) not exercise any Award Options unless in connection with transferring the underlying Common Stock to Investor with the consent of Investor. The Award Options are exercisable beginning on various dates between May 2030 and February 2032.</footnote>
+        <footnote id="F6">The conversion of the Convertible Note is subject to certain customary conditions and the receipt of stockholder approval to the extent necessary under applicable listing rules of The Nasdaq Stock Market, Inc. Shareholder approval has not yet been obtained.</footnote>
+    </footnotes>
+
+    <ownerSignature>
+        <signatureName>/s/ Bret Kravitz, Corporate Secretary, on behalf of RSLGH, LLC</signatureName>
+        <signatureDate>2024-11-15</signatureDate>
+    </ownerSignature>
+
+    <ownerSignature>
+        <signatureName>/s/ Bret Kravitz, Corporate Secretary, on behalf of Green Thumb Industries Inc.</signatureName>
+        <signatureDate>2024-11-15</signatureDate>
+    </ownerSignature>
+</ownershipDocument>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

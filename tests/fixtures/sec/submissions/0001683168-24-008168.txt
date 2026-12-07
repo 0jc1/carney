@@ -1,0 +1,165 @@
+<SEC-DOCUMENT>0001683168-24-008168.txt : 20241115
+<SEC-HEADER>0001683168-24-008168.hdr.sgml : 20241115
+<ACCEPTANCE-DATETIME>20241115160106
+ACCESSION NUMBER:		0001683168-24-008168
+CONFORMED SUBMISSION TYPE:	4/A
+PUBLIC DOCUMENT COUNT:		1
+CONFORMED PERIOD OF REPORT:	20241105
+FILED AS OF DATE:		20241115
+DATE AS OF CHANGE:		20241115
+
+REPORTING-OWNER:	
+
+	OWNER DATA:	
+		COMPANY CONFORMED NAME:			Rodriguez Diego A
+		CENTRAL INDEX KEY:			0001906767
+		ORGANIZATION NAME:           	
+
+	FILING VALUES:
+		FORM TYPE:		4/A
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	001-34063
+		FILM NUMBER:		241467694
+
+	MAIL ADDRESS:	
+		STREET 1:		C/O TRUECAR
+		STREET 2:		225 SANTA MONICA BLVD, 12TH FLOOR
+		CITY:			SANTA MONICA
+		STATE:			CA
+		ZIP:			90401
+
+ISSUER:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			LendingTree, Inc.
+		CENTRAL INDEX KEY:			0001434621
+		STANDARD INDUSTRIAL CLASSIFICATION:	LOAN BROKERS [6163]
+		ORGANIZATION NAME:           	02 Finance
+		IRS NUMBER:				262414818
+		STATE OF INCORPORATION:			DE
+		FISCAL YEAR END:			1231
+
+	BUSINESS ADDRESS:	
+		STREET 1:		1415 VANTAGE PARK DRIVE, SUITE 700
+		CITY:			CHARLOTTE
+		STATE:			NC
+		ZIP:			28203
+		BUSINESS PHONE:		704-541-5351
+
+	MAIL ADDRESS:	
+		STREET 1:		1415 VANTAGE PARK DRIVE, SUITE 700
+		CITY:			CHARLOTTE
+		STATE:			NC
+		ZIP:			28203
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	Tree.com, Inc.
+		DATE OF NAME CHANGE:	20080507
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>4/A
+<SEQUENCE>1
+<FILENAME>ownership.xml
+<TEXT>
+<XML>
+<?xml version="1.0"?>
+<ownershipDocument>
+
+    <schemaVersion>X0508</schemaVersion>
+
+    <documentType>4/A</documentType>
+
+    <periodOfReport>2024-11-05</periodOfReport>
+
+    <dateOfOriginalSubmission>2024-11-07</dateOfOriginalSubmission>
+
+    <notSubjectToSection16>0</notSubjectToSection16>
+
+    <issuer>
+        <issuerCik>0001434621</issuerCik>
+        <issuerName>LendingTree, Inc.</issuerName>
+        <issuerTradingSymbol>TREE</issuerTradingSymbol>
+    </issuer>
+
+    <reportingOwner>
+        <reportingOwnerId>
+            <rptOwnerCik>0001906767</rptOwnerCik>
+            <rptOwnerName>Rodriguez Diego A</rptOwnerName>
+        </reportingOwnerId>
+        <reportingOwnerAddress>
+            <rptOwnerStreet1>1415 VANTAGE PARK DRIVE</rptOwnerStreet1>
+            <rptOwnerStreet2>SUITE 700</rptOwnerStreet2>
+            <rptOwnerCity>CHARLOTTE</rptOwnerCity>
+            <rptOwnerState>NC</rptOwnerState>
+            <rptOwnerZipCode>28203</rptOwnerZipCode>
+            <rptOwnerStateDescription></rptOwnerStateDescription>
+        </reportingOwnerAddress>
+        <reportingOwnerRelationship>
+            <isDirector>1</isDirector>
+            <isOfficer>0</isOfficer>
+            <isTenPercentOwner>0</isTenPercentOwner>
+            <isOther>0</isOther>
+            <officerTitle></officerTitle>
+            <otherText></otherText>
+        </reportingOwnerRelationship>
+    </reportingOwner>
+
+    <aff10b5One>0</aff10b5One>
+
+    <nonDerivativeTable>
+        <nonDerivativeTransaction>
+            <securityTitle>
+                <value>Common Stock</value>
+            </securityTitle>
+            <transactionDate>
+                <value>2024-11-05</value>
+            </transactionDate>
+            <deemedExecutionDate></deemedExecutionDate>
+            <transactionCoding>
+                <transactionFormType>4</transactionFormType>
+                <transactionCode>P</transactionCode>
+                <equitySwapInvolved>0</equitySwapInvolved>
+                <footnoteId id="F1"/>
+            </transactionCoding>
+            <transactionTimeliness></transactionTimeliness>
+            <transactionAmounts>
+                <transactionShares>
+                    <value>102</value>
+                </transactionShares>
+                <transactionPricePerShare>
+                    <value>47.34</value>
+                </transactionPricePerShare>
+                <transactionAcquiredDisposedCode>
+                    <value>A</value>
+                    <footnoteId id="F2"/>
+                </transactionAcquiredDisposedCode>
+            </transactionAmounts>
+            <postTransactionAmounts>
+                <sharesOwnedFollowingTransaction>
+                    <value>4313</value>
+                    <footnoteId id="F3"/>
+                </sharesOwnedFollowingTransaction>
+            </postTransactionAmounts>
+            <ownershipNature>
+                <directOrIndirectOwnership>
+                    <value>D</value>
+                </directOrIndirectOwnership>
+            </ownershipNature>
+        </nonDerivativeTransaction>
+    </nonDerivativeTable>
+
+    <footnotes>
+        <footnote id="F1">This transaction was inadvertently labeled a sale of securities in the Reporting Person's original Form 4, filed on November 7, 2024. This transaction was an acquisition that was inadvertently effectuated within six months of a matching disposition. Accordingly, the Reporting Person realized short-swing profits of $185.64 under Section 16(b) of the Securities Exchange Act of 1934, as amended, as a result of the sale of securities on August 15, 2024, and subsequent purchase of the Issuer's common shares reported herein. The Reporting Person has voluntarily disgorged to the Issuer all of such short-swing profits realized by the Reporting Person from such transactions.</footnote>
+        <footnote id="F2">The securities were inadvertently labeled as disposed on the reporting person's original Form 4, filed on November 7, 2024.</footnote>
+        <footnote id="F3">The correct amount of securities beneficially owned by the Reporting Person is 4,313 as indicated on this filing.</footnote>
+    </footnotes>
+
+    <ownerSignature>
+        <signatureName>s/ Heather Novitsky, as Attorney-in-Fact for Diego A. Rodriguez</signatureName>
+        <signatureDate>2024-11-15</signatureDate>
+    </ownerSignature>
+</ownershipDocument>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

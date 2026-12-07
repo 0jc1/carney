@@ -1,0 +1,53 @@
+{
+	"name": "carney-web",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"lint": "prettier --check . && eslint .",
+		"format": "prettier --write .",
+		"gen:api": "uv run --project .. carney openapi --output .svelte-kit/openapi.json && npx --yes openapi-typescript@7.13.0 .svelte-kit/openapi.json -o src/lib/api/schema.d.ts && prettier --ignore-path /dev/null --write src/lib/api/schema.d.ts"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@internationalized/date": "^3.12.4",
+		"@lucide/svelte": "^1.88.0",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^24",
+		"bits-ui": "^2.24.0",
+		"cn": "^0.5.2",
+		"eslint": "^10.15.0",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.14.0",
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.1.1",
+		"prettier-plugin-tailwindcss": "^0.8.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"tailwind-variants": "^3.3.1",
+		"tailwindcss": "^4.3.5",
+		"tw-animate-css": "^1.4.0",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.72.2",
+		"vite": "^8.3.8"
+	},
+	"dependencies": {
+		"echarts": "^6.1.0",
+		"lightweight-charts": "^5.3.0",
+		"openapi-fetch": "^0.17.0"
+	}
+}

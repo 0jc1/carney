@@ -1,0 +1,23 @@
+# Development database only: `docker compose -f docker-compose.dev.yml up -d`
+# Publishes Postgres on 127.0.0.1:5433 for `uv run carney ...` and the test suite.
+name: carney-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: carney
+      POSTGRES_PASSWORD: carney
+      POSTGRES_DB: carney
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carney -d carney"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pgdata-dev:
