@@ -452,6 +452,64 @@ export interface components {
 			 */
 			start_date: string;
 		};
+		/** CusipCoverage */
+		CusipCoverage: {
+			/**
+			 * At
+			 * Format: date-time
+			 */
+			at: string;
+			/** Linked */
+			linked: number;
+			/** Mapped */
+			mapped: number;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Value */
+			value: number;
+		};
+		/**
+		 * CusipStatus
+		 * @description CUSIP -> ticker mapping for 13F holdings (ID-1 to ID-4).
+		 */
+		CusipStatus: {
+			/** Counts */
+			counts: {
+				[key: string]: number;
+			};
+			coverage: components['schemas']['CusipCoverage'] | null;
+			last_run: components['schemas']['Run'] | null;
+			last_success: components['schemas']['Run'] | null;
+			/** Low Confidence */
+			low_confidence: number;
+			/** Openfigi Key */
+			openfigi_key: boolean;
+			/** Overrides */
+			overrides: number;
+			/** Running */
+			running: components['schemas']['Run'][];
+		};
+		/**
+		 * CusipsMap
+		 * @description Map 13F CUSIPs to tickers: pending ones, most valuable first (the 13F jobs do this too).
+		 */
+		CusipsMap: {
+			/** Cusips */
+			cusips?: string[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'cusips-map';
+			/**
+			 * Retry Not Found
+			 * @default false
+			 */
+			retry_not_found: boolean;
+		};
 		/**
 		 * Failure
 		 * @description A document that failed to fetch, parse or load (ING-7).
@@ -1216,6 +1274,7 @@ export interface components {
 		};
 		/** Status */
 		Status: {
+			cusips: components['schemas']['CusipStatus'];
 			/** Jobs */
 			jobs: components['schemas']['Job'][];
 			prices: components['schemas']['PriceStatus'];
@@ -1930,6 +1989,7 @@ export interface operations {
 					| components['schemas']['Form13FBackfill']
 					| components['schemas']['Form13FReparse']
 					| components['schemas']['Form13FRetry']
+					| components['schemas']['CusipsMap']
 					| components['schemas']['Retry']
 					| components['schemas']['PricesUpdate'];
 			};

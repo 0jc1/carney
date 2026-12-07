@@ -38,6 +38,7 @@ def test_sec_tasks_are_scheduled_from_settings(settings: Settings) -> None:
         "carney.sec.form13f_nightly",
         settings.schedules.sec_nightly,
     )
+    assert "carney.cusips.map" in app.tasks
     for kind in ("backfill", "bootstrap", "reparse", "retry"):
         assert f"carney.sec.insider_{kind}" in app.tasks
         assert f"carney.sec.form13f_{kind}" in app.tasks

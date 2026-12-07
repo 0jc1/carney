@@ -384,6 +384,39 @@ def ingest_retry(
     )
 
 
+@ingest_app.command("cusips")
+def ingest_cusips(
+    cusip: Annotated[
+        list[str] | None,
+        typer.Option(help="Look up this CUSIP again (repeatable; default: every pending one)"),
+    ] = None,
+    retry_not_found: Annotated[
+        bool, typer.Option(help="Ask OpenFIGI again about CUSIPs it didn't know")
+    ] = False,
+    minutes: Annotated[
+        float | None, typer.Option(help="Stop after this long (default: openfigi setting)")
+    ] = None,
+    queue: QueueOption = False,
+) -> None:
+    """Map 13F CUSIPs to tickers and companies (OpenFIGI, then names); 13F jobs also do this."""
+    cusips = [c.strip().upper() for c in cusip] if cusip else None
+    params = {"cusips": cusips, "retry_not_found": retry_not_found, "minutes": minutes}
+    if queue:
+        _enqueue("carney.cusips.map", **params)
+        return
+    from carney.db.engine import get_engine
+    from carney.net.openfigi import OpenFigiClient
+    from carney.sources.identifiers import mapping
+
+    def body(ctx, run) -> None:
+        with OpenFigiClient.from_settings(ctx.settings, get_engine()) as figi:
+            mapping.map_cusips(
+                ctx, run, figi, cusips=cusips, retry_not_found=retry_not_found, minutes=minutes
+            )
+
+    _ingest(_Pipeline(mapping, "carney.cusips.", "CUSIPs"), "map", params, body, header=False)
+
+
 @ingest_app.command("prices")
 def ingest_prices(
     ticker: Annotated[

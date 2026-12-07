@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import zipfile
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+import httpx
 from sqlalchemy import Engine, text
 
+from carney.net.openfigi import OpenFigiClient
 from carney.sources.sec.ownership.classify import classify
 from carney.sources.sec.ownership.model import OwnershipFiling, OwnershipRow, ReportingOwner
 
@@ -158,3 +161,58 @@ def truncate_all(engine: Engine) -> None:
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
         conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+
+class _NoLimit:
+    def acquire(self) -> None:
+        pass
+
+    def penalize(self, seconds: float) -> None:
+        pass
+
+
+class FakeFigi:
+    """OpenFIGI's mapping API: listings by CUSIP; any other CUSIP is not found."""
+
+    def __init__(self, answers: dict[str, list[dict]] | None = None) -> None:
+        self.answers = answers or {}
+        #: CUSIPs of each request, in order.
+        self.requests: list[list[str]] = []
+        self.headers: list[httpx.Headers] = []
+        self.id_types: list[str] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        jobs = json.loads(request.content)
+        self.requests.append([job["idValue"] for job in jobs])
+        self.id_types.extend(job["idType"] for job in jobs)
+        self.headers.append(request.headers)
+        return httpx.Response(
+            200,
+            json=[
+                {"data": self.answers[job["idValue"]]}
+                if self.answers.get(job["idValue"])
+                else {"warning": "No identifier found."}
+                for job in jobs
+            ],
+        )
+
+    def client(self, api_key: str | None = None) -> OpenFigiClient:
+        return OpenFigiClient(
+            _NoLimit(), api_key=api_key, transport=httpx.MockTransport(self), sleep=lambda s: None
+        )
+
+
+def figi_listing(ticker: str, exch: str = "US", *, sector: str = "Equity", **extra) -> dict:
+    """One OpenFIGI listing, as the mapping API returns it."""
+    return {
+        "figi": f"BBG{abs(hash((ticker, exch))) % 10**9:09d}",
+        "name": extra.pop("name", f"{ticker} INC"),
+        "ticker": ticker,
+        "exchCode": exch,
+        "compositeFIGI": "BBG000000001",
+        "shareClassFIGI": "BBG000000002",
+        "securityType": extra.pop("security_type", "Common Stock"),
+        "marketSector": sector,
+        "securityType2": extra.pop("security_type2", "Common Stock"),
+        **extra,
+    }

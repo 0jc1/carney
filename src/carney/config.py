@@ -184,7 +184,10 @@ class Form13FSettings(BaseModel):
 
 
 class OpenFigiSettings(BaseModel):
+    #: Optional free key: 100 CUSIPs a request and a 10x faster rate.
     api_key: SecretStr | None = None
+    #: Each mapping run stops after this long and continues on the next run (SRS Q-3).
+    max_minutes_per_run: int = Field(60, ge=1, le=24 * 60)
 
 
 class Settings(BaseSettings):

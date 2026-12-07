@@ -31,6 +31,7 @@ export type FailureDetail = Schemas['FailureDetail'];
 export type Job = Schemas['Job'];
 export type SourceFreshness = Schemas['SourceFreshness'];
 export type Coverage = Schemas['Coverage'];
+export type CusipStatus = Schemas['CusipStatus'];
 export type JobRequest =
 	operations['queue_job_api_jobs_post']['requestBody']['content']['application/json'];
 export type TradeType = NonNullable<Transaction['trade_type']>;

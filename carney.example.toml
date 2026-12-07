@@ -44,7 +44,10 @@ enabled = true
 bootstrap_months = 6
 
 [openfigi]
-# api_key = ""                   # optional; raises the free CUSIP-mapping rate limit
+# Maps 13F CUSIPs to tickers. Without a key: 250 CUSIPs a minute, so the first full mapping
+# (about 80,000 CUSIPs for 2020 onward) takes several nightly runs, most valuable first.
+# api_key = ""                   # optional free key (openfigi.com): 100x the throughput
+max_minutes_per_run = 60
 
 [server]
 # The UI listens on localhost only. To reach it from other machines (or set

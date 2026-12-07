@@ -16,6 +16,7 @@ from carney.api.app import create_app
 from carney.config import Settings
 from carney.db.models import (
     CorporateAction,
+    CusipMap,
     Filer,
     Filing,
     InsiderTxn,
@@ -26,7 +27,7 @@ from carney.db.models import (
     SecIndexEntry,
     Security,
 )
-from carney.ingest.bookkeeping import record_failure
+from carney.ingest.bookkeeping import put_state, record_failure
 from carney.ingest.runs import start_run
 from carney.sources.sec.edgar import EASTERN
 from carney.sources.sec.form13f import loader as form13f_loader
@@ -682,6 +683,41 @@ def test_status(client: TestClient, engine: Engine) -> None:
     assert (form13f["errors"], form13f["queue"], form13f["flags"]) == ({}, {}, {})
 
 
+def test_cusip_status(client: TestClient, engine: Engine) -> None:
+    cusips = client.get("/api/status").json()["cusips"]
+    assert (cusips["counts"], cusips["coverage"], cusips["openfigi_key"]) == ({}, None, False)
+    with Session(engine) as session:
+        session.add_all(
+            [
+                CusipMap(cusip="12769G100", status="mapped", ticker="CZR", confidence="high"),
+                CusipMap(cusip="02156K103", status="mapped", ticker="OPTU", confidence="low"),
+                CusipMap(cusip="37940XAU6", status="unlisted"),
+            ]
+        )
+        put_state(
+            session,
+            "cusips",
+            "coverage",
+            {
+                "quarter": "2026-06-30",
+                "value": 100,
+                "mapped": 96,
+                "linked": 90,
+                "at": "2026-09-04T03:00:00-04:00",
+            },
+        )
+        session.commit()
+    try:
+        cusips = client.get("/api/status").json()["cusips"]
+        assert cusips["counts"] == {"mapped": 2, "unlisted": 1}
+        assert (cusips["low_confidence"], cusips["overrides"]) == (1, 0)
+        assert cusips["coverage"]["mapped"] == 96
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM cusip_map"))
+            conn.execute(text("DELETE FROM source_state WHERE source = 'cusips'"))
+
+
 def test_price_status(client: TestClient) -> None:
     prices = client.get("/api/status").json()["prices"]
     assert set(prices["counts"]) == {
@@ -786,11 +822,13 @@ def test_queueing_13f_jobs(client: TestClient, engine: Engine) -> None:
             {"since": "2024-01-01", "until": None, "force": False},
         ),
         "form13f-reparse": ("carney.sec.form13f_reparse", {"failed": False, "outdated": True}),
+        "cusips-map": ("carney.cusips.map", {"retry_not_found": True, "cusips": ["12769G100"]}),
     }
     bodies = {
         "form13f-bootstrap": {"months": 3},
         "form13f-backfill": {"since": "2024-01-01"},
         "form13f-reparse": {"failed": False, "outdated": True},
+        "cusips-map": {"retry_not_found": True, "cusips": ["12769g100 "]},
     }
     queued = {}
     for job in calls:

@@ -76,6 +76,10 @@ data set. You can stop it and run it again: it picks up where it left off.
 - 13F holdings: about 28 downloads of about 90 MB, two minutes or so of loading each, and about 14 GB of
   database for 2020 to now (about 3 million holdings a quarter). `--source insider` or `--source 13f` runs
   one of them; `form13f.enabled = false` in `carney.toml` leaves 13F out of everything.
+- After each 13F load the securities are mapped to tickers with OpenFIGI, most valuable first, for up to an
+  hour a run (`openfigi.max_minutes_per_run`). Without a key that is about 15,000 CUSIPs an hour, so 2020 to
+  now (about 80,000) takes several nightly runs; a free [OpenFIGI](https://www.openfigi.com/api) key
+  (`openfigi.api_key`) does it in minutes. OpenFIGI is sent CUSIPs and a generic User-Agent, nothing else.
 
 Prices are fetched every weekday evening after the US close, for every company in the filings and the benchmarks
 (SPY, IWM, QQQ). The first run fetches full histories and takes a few hours at Yahoo's default pace; later runs
@@ -99,6 +103,9 @@ for listed companies Yahoo fails on.
   failed documents, rows with data-quality flags (implausible prices, holdings that don't add up, prices far
   outside the day's range, 13F totals that don't match the cover page, guessed amendment types), the
   worker, jobs and runs. Start, cancel and retry jobs from here.
+- **CUSIP mappings** (from the status page): 13F filings name securities by CUSIP. carney maps them to tickers
+  and companies with OpenFIGI, then by name against SEC's lists, and shows how much of the latest complete
+  quarter's value has a ticker.
 
 Every table can be sorted and exported to CSV; the transaction CSV includes every matching row (up to
 100,000). Every transaction links to the original filing on EDGAR, and every page says how fresh its data is.
@@ -120,6 +127,7 @@ carney ingest latest         new filings from EDGAR's latest-filings feed (the h
 carney ingest catch-up       the daily indexes since the last pass, retrying failures (the nightly job)
 carney ingest reparse        parse archived filings again: failed ones, --outdated, or --accession
 carney ingest retry          retry failures now: fetch again, or parse the archived copy (--id)
+carney ingest cusips         map 13F CUSIPs to tickers (--cusip, --retry-not-found, --minutes; after 13F loads too)
 carney ingest prices         daily prices, splits and dividends (the nightly job; --ticker, --full)
 carney db upgrade            create the schema or apply pending migrations
 carney db status             show applied vs. expected migrations
@@ -169,9 +177,9 @@ src/carney/
   db/              SQLAlchemy models, engine, Alembic migrations
   jobs/            procrastinate job queue: tasks and schedules
   ingest/          run records, resume cursors, failure records
-  net/             SEC HTTP client and the shared rate limiter
+  net/             SEC and OpenFIGI HTTP clients and the shared rate limiter
   sources/sec/     EDGAR formats, the per-filing work queue, Forms 3/4/5 (ownership/), 13F (form13f/)
-  sources/identifiers/  CUSIP validation and repair
+  sources/identifiers/  CUSIPs: validation and repair, mapping to tickers (OpenFIGI, names), SEC's 13(f) list
   sources/prices/  price providers (Yahoo, Tiingo), adjustments and checks, the nightly update
   archive.py       write-once archive of fetched documents
 web/               SvelteKit UI (static build, TypeScript, Tailwind, shadcn-svelte)

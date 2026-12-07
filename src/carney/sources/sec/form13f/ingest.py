@@ -8,6 +8,9 @@
 - ``nightly``: the daily indexes since the last pass, plus retries of failed fetches.
 - ``reparse`` and ``retry_failures``: as for Forms 3/4/5 (ING-7).
 
+Backfill, bootstrap and nightly end with a time-boxed CUSIP mapping step (ID-1), so new holdings
+get tickers without another job.
+
 Cursors (``source_state``, source ``sec-13f``): ``dataset:<label>`` per data set, ``datasets``
 (last filing day covered by loaded data sets), ``daily-index:<date>`` per day read, and
 ``coverage`` (first day covered).
@@ -17,14 +20,19 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterable, Iterator, Sequence
+from contextlib import ExitStack
 from datetime import date, timedelta
 from pathlib import Path
 
+import httpx
 from lxml import etree
 from sqlalchemy.orm import Session
 
 from carney.ingest.bookkeeping import get_state, put_state
-from carney.ingest.runs import Run
+from carney.ingest.runs import Run, RunCancelled
+from carney.net.openfigi import OpenFigiClient, OpenFigiError
+from carney.net.sec import SecHttpError
+from carney.sources.identifiers.mapping import map_cusips
 from carney.sources.sec.context import SecContext
 from carney.sources.sec.datasets import dataset_file
 from carney.sources.sec.form13f.bulk import (
@@ -271,6 +279,24 @@ def backfill(
         discover_days(ctx, run, handler=HANDLER, start=tail_start, end=end)
         run.note(stage="fetching filings")
         process_pending(ctx, run, handlers=[HANDLER], since=tail_start)
+    map_new_cusips(ctx, run)
+
+
+def map_new_cusips(ctx: SecContext, run: Run) -> None:
+    """Map the CUSIPs of what was just loaded, time-boxed (``openfigi.max_minutes_per_run``).
+    A failing OpenFIGI or SEC doesn't fail the load: the next run maps what is left."""
+    run.note(stage="mapping CUSIPs")
+    try:
+        with ExitStack() as stack:
+            figi = ctx.figi or stack.enter_context(
+                OpenFigiClient.from_settings(ctx.settings, ctx.engine)
+            )
+            map_cusips(ctx, run, figi)
+    except RunCancelled:
+        raise
+    except (OpenFigiError, SecHttpError, httpx.HTTPError) as exc:
+        logger.warning("CUSIP mapping stopped: %s", exc)
+        run.note(cusip_mapping_error=str(exc)[:500])
 
 
 def is_bootstrapped(session: Session) -> bool:
@@ -321,6 +347,7 @@ def nightly(ctx: SecContext, run: Run) -> None:
     start = max(start, ctx.settings.general.start_date)
     discover_days(ctx, run, handler=HANDLER, start=start, end=today)
     process_pending(ctx, run, handlers=[HANDLER])
+    map_new_cusips(ctx, run)
 
 
 def reparse(

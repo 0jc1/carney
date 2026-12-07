@@ -14,6 +14,8 @@ from sqlalchemy import exists, func, select, text
 from sqlalchemy.orm import Session
 
 from carney.db.models import (
+    CusipMap,
+    CusipOverride,
     Filer,
     Filing,
     Filing13F,
@@ -60,6 +62,8 @@ FORM13F = SourceInfo(
 SOURCES: dict[str, SourceInfo] = {source.name: source for source in (INSIDER, FORM13F)}
 #: Daily prices: not a filing source, shown on its own (PX-1 to PX-4).
 PRICES = SourceInfo(name="prices", label="Daily prices", filing_source="", forms=())
+#: CUSIP -> ticker mapping for 13F holdings (ID-1 to ID-4).
+CUSIPS = SourceInfo(name="cusips", label="CUSIP mapping", filing_source="", forms=())
 
 
 @dataclass
@@ -103,6 +107,21 @@ class PriceStatus:
     #: Filings' open-market prices compared with the day's range, and how many were outside.
     trades_checked: int
     trades_off: int
+
+
+@dataclass
+class CusipStatus:
+    last_success: IngestRun | None
+    last_run: IngestRun | None
+    running: list[IngestRun]
+    #: CUSIPs by status: pending, mapped, unlisted, not_found, invalid
+    counts: dict[str, int]
+    #: Mapped by name, or to a ticker whose company could not be confirmed (ID-4 reviews these).
+    low_confidence: int
+    overrides: int
+    #: The latest complete quarter's long value, and how much of it has a ticker and a priced
+    #: security (SRS acceptance #3), as of the last mapping run.
+    coverage: dict[str, Any] | None
 
 
 @dataclass
@@ -320,6 +339,27 @@ def price_status(session: Session) -> PriceStatus:
         flags=_flag_counts(session, PriceBar, PriceBar.flags),
         trades_checked=int(series[4]),
         trades_off=int(series[5]),
+    )
+
+
+def cusip_status(session: Session) -> CusipStatus:
+    """The CUSIP mapping section of the status page."""
+    return CusipStatus(
+        last_success=_last_run(session, CUSIPS.name, succeeded=True),
+        last_run=_last_run(session, CUSIPS.name, succeeded=False),
+        running=running_runs(session, CUSIPS.name),
+        counts=_counted(
+            session,
+            select(CusipMap.status, func.count())
+            .group_by(CusipMap.status)
+            .order_by(CusipMap.status),
+        ),
+        low_confidence=session.scalar(
+            select(func.count()).select_from(CusipMap).where(CusipMap.confidence == "low")
+        )
+        or 0,
+        overrides=session.scalar(select(func.count()).select_from(CusipOverride)) or 0,
+        coverage=get_state(session, CUSIPS.name, "coverage"),
     )
 
 

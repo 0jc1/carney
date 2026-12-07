@@ -2,6 +2,7 @@
 	import { api, unwrap } from '#lib/api/client.js';
 	import type {
 		Coverage,
+		CusipStatus,
 		Failure,
 		FailureDetail,
 		Job,
@@ -20,7 +21,9 @@
 		dateTime,
 		day,
 		duration,
-		integer
+		integer,
+		money,
+		percent
 	} from '#lib/format.js';
 
 	const TASKS: Record<string, string> = {
@@ -36,6 +39,7 @@
 		'carney.sec.form13f_bootstrap': '13F: last two quarters',
 		'carney.sec.form13f_reparse': '13F: parse again',
 		'carney.sec.form13f_retry': '13F: retry failures',
+		'carney.cusips.map': '13F: map CUSIPs',
 		'carney.prices.update': 'Prices: update',
 		'carney.retry_stalled_jobs': 'Requeue stalled jobs',
 		'carney.prune_jobs': 'Prune old jobs'
@@ -74,6 +78,7 @@
 	const RUN_SOURCES: Record<string, string> = {
 		'sec-insider': 'Insider',
 		'sec-13f': '13F',
+		cusips: 'CUSIPs',
 		prices: 'Prices'
 	};
 	/** Filing sources jobs can be queued for, by the prefix of their job names. */
@@ -83,6 +88,13 @@
 	} as const;
 	type JobSource = keyof typeof JOB_SOURCES;
 	const WORKER_STALE_MS = 60_000;
+	const CUSIP_STATUS: Record<string, string> = {
+		mapped: 'With a ticker',
+		unlisted: 'Unlisted',
+		not_found: 'Not found',
+		invalid: 'Invalid CUSIP',
+		pending: 'Not looked up yet'
+	};
 
 	let status = $state<Status | null>(null);
 	let runs = $state<Run[]>([]);
@@ -132,6 +144,7 @@
 	const busy = $derived(
 		(status?.sources.some((s) => s.running.length > 0) ?? false) ||
 			(status?.prices.running.length ?? 0) > 0 ||
+			(status?.cusips.running.length ?? 0) > 0 ||
 			jobs.some((j) => j.status === 'todo' || j.status === 'doing')
 	);
 
@@ -376,6 +389,68 @@
 	</section>
 {/snippet}
 
+{#snippet cusipCard(c: CusipStatus)}
+	{@const cov = c.coverage}
+	<section class="space-y-4 rounded-lg border p-4">
+		<div class="flex flex-wrap items-baseline justify-between gap-2">
+			<h2 class="text-lg font-semibold">CUSIP mapping (13F)</h2>
+			<p class="text-sm">
+				Last successful run
+				<span title={dateTime(c.last_success?.finished_at)}>
+					{ago(c.last_success?.finished_at, now)}
+				</span>
+				{#if c.last_run && c.last_run.status === 'failed'}
+					· <span class="text-sell">the latest run failed</span>
+				{/if}
+			</p>
+		</div>
+		{#if cov && cov.value > 0}
+			<p class="text-sm" title="Measured at the end of the last mapping run ({dateTime(cov.at)})">
+				Quarter ended {day(cov.quarter)} (period of report):
+				<span
+					class="tabular font-semibold {cov.mapped / cov.value >= 0.95
+						? 'text-buy'
+						: 'text-estimate'}"
+				>
+					{percent(cov.mapped / cov.value)}
+				</span>
+				of {money(cov.value)} in long positions has a ticker (target 95%);
+				<span class="tabular">{percent(cov.linked / cov.value)}</span> is linked to a company with prices.
+			</p>
+		{:else}
+			<p class="text-sm text-muted-foreground">
+				No complete quarter mapped yet: 13F reports are due 45 days after the quarter.
+			</p>
+		{/if}
+		<dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-7">
+			{#each ['mapped', 'unlisted', 'not_found', 'invalid', 'pending'] as key (key)}
+				<div>
+					<dt class="text-xs text-muted-foreground">{CUSIP_STATUS[key]}</dt>
+					<dd class="tabular text-base font-semibold">{integer(c.counts[key] ?? 0)}</dd>
+				</div>
+			{/each}
+			<div title="Matched by name, or a ticker whose company could not be confirmed">
+				<dt class="text-xs text-muted-foreground">Low confidence</dt>
+				<dd class="tabular text-base font-semibold">{integer(c.low_confidence)}</dd>
+			</div>
+			<div>
+				<dt class="text-xs text-muted-foreground">Overrides</dt>
+				<dd class="tabular text-base font-semibold">{integer(c.overrides)}</dd>
+			</div>
+		</dl>
+		<p class="text-xs text-muted-foreground">
+			{#if c.openfigi_key}
+				OpenFIGI with an API key: about 25,000 CUSIPs a minute.
+			{:else}
+				OpenFIGI without an API key: about 250 CUSIPs a minute, most valuable first; a free key (<code>
+					openfigi.api_key
+				</code>) is 100 times faster.
+			{/if}
+			Unlisted means a bond, a foreign-only or a delisted security.
+		</p>
+	</section>
+{/snippet}
+
 <div class="space-y-8">
 	<div class="flex flex-wrap items-baseline justify-between gap-2">
 		<h1 class="text-2xl font-semibold tracking-tight">Status</h1>
@@ -398,6 +473,7 @@
 			{@render source(s)}
 		{/each}
 		{@render prices(status.prices)}
+		{@render cusipCard(status.cusips)}
 
 		<section class="space-y-3">
 			<h2 class="text-lg font-semibold">Run a job</h2>
@@ -451,6 +527,14 @@
 					title="Fetch daily prices for every security that is due (the nightly job)"
 				>
 					Update prices
+				</button>
+				<button
+					type="button"
+					class={button}
+					onclick={() => queue({ job: 'cusips-map', retry_not_found: false }, 'Map CUSIPs')}
+					title="Map 13F CUSIPs to tickers, most valuable first (the 13F jobs do this after loading)"
+				>
+					Map CUSIPs
 				</button>
 			</div>
 			<form

@@ -133,9 +133,39 @@ class PriceStatus(BaseModel):
     trades_off: int
 
 
+class CusipCoverage(BaseModel):
+    #: The latest quarter whose filing deadline has passed.
+    quarter: date
+    #: Its long value in dollars (shares and principal, no options) ...
+    value: int
+    #: ... the part whose CUSIP has a ticker ...
+    mapped: int
+    #: ... and the part linked to a priced security.
+    linked: int
+    #: When this was measured (the end of the last mapping run).
+    at: datetime
+
+
+class CusipStatus(BaseModel):
+    """CUSIP -> ticker mapping for 13F holdings (ID-1 to ID-4)."""
+
+    last_success: Run | None
+    last_run: Run | None
+    running: list[Run]
+    #: CUSIPs by status: pending | mapped | unlisted | not_found | invalid
+    counts: dict[str, int]
+    #: Mapped by name, or to a ticker whose company could not be confirmed.
+    low_confidence: int
+    overrides: int
+    coverage: CusipCoverage | None
+    #: Whether an OpenFIGI API key is configured (100 times the throughput).
+    openfigi_key: bool
+
+
 class Status(BaseModel):
     sources: list[SourceStatus]
     prices: PriceStatus
+    cusips: CusipStatus
     #: Registered job workers, most recent heartbeat first.
     workers: list[Worker]
     #: Queued and running jobs.
@@ -169,7 +199,18 @@ def status(db: DbSession, settings: SettingsDep) -> Status:
             )
         )
     p = queries.price_status(db)
+    c = queries.cusip_status(db)
     return Status(
+        cusips=CusipStatus(
+            last_success=Run.of(c.last_success) if c.last_success else None,
+            last_run=Run.of(c.last_run) if c.last_run else None,
+            running=[Run.of(run) for run in c.running],
+            counts=c.counts,
+            low_confidence=c.low_confidence,
+            overrides=c.overrides,
+            coverage=CusipCoverage(**c.coverage) if c.coverage else None,
+            openfigi_key=settings.openfigi.api_key is not None,
+        ),
         sources=sources,
         prices=PriceStatus(
             latest_date=p.latest_date,
@@ -405,6 +446,16 @@ class Form13FRetry(BaseModel):
     failure_ids: list[int] | None = None
 
 
+class CusipsMap(BaseModel):
+    """Map 13F CUSIPs to tickers: pending ones, most valuable first (the 13F jobs do this too)."""
+
+    job: Literal["cusips-map"]
+    #: Ask OpenFIGI again about CUSIPs it didn't know.
+    retry_not_found: bool = False
+    #: Only these CUSIPs, looked up again.
+    cusips: list[str] | None = None
+
+
 class Retry(BaseModel):
     """Retry failures of any source now: one job per source the failures belong to."""
 
@@ -435,6 +486,7 @@ JobRequest = Annotated[
     | Form13FBackfill
     | Form13FReparse
     | Form13FRetry
+    | CusipsMap
     | Retry
     | PricesUpdate,
     Field(discriminator="job"),
@@ -482,6 +534,11 @@ def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
             return "carney.sec.form13f_reparse", {"failed": failed, "outdated": outdated}
         case Form13FRetry(failure_ids=ids):
             return "carney.sec.form13f_retry", {"error_ids": ids}
+        case CusipsMap(retry_not_found=retry, cusips=cusips):
+            return "carney.cusips.map", {
+                "retry_not_found": retry,
+                "cusips": [c.strip().upper() for c in cusips] if cusips else None,
+            }
         case PricesUpdate(tickers=tickers, full=full):
             symbols = [sec_symbol(t) for t in tickers] if tickers else None
             return "carney.prices.update", {"tickers": symbols, "full": full}

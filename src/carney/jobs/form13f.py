@@ -18,6 +18,8 @@ from carney.config import get_settings
 from carney.db.engine import session_scope
 from carney.jobs.app import QUEUE_INGEST, app, defer_in, scheduled
 from carney.jobs.sec import RESUME_AFTER_SHUTDOWN, job_lock, run_sec_job
+from carney.net.openfigi import OpenFigiClient
+from carney.sources.identifiers import mapping
 from carney.sources.sec.form13f import ingest as form13f
 
 logger = logging.getLogger(__name__)
@@ -169,6 +171,37 @@ def form13f_retry(
         triggered_by=triggered_by,
         params={"error_ids": error_ids},
         body=lambda ctx, run: form13f.retry_failures(ctx, run, error_ids=error_ids),
+    )
+
+
+@app.task(
+    name="carney.cusips.map",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **job_lock("carney.cusips.map"),
+)
+def cusips_map(
+    context: JobContext,
+    cusips: list[str] | None = None,
+    retry_not_found: bool = False,
+    minutes: float | None = None,
+    triggered_by: str = "ui",
+) -> None:
+    """Map 13F CUSIPs to tickers and companies (ID-1); the 13F jobs also do this after loading."""
+
+    def body(ctx, run) -> None:
+        with OpenFigiClient.from_settings(ctx.settings, ctx.engine) as figi:
+            mapping.map_cusips(
+                ctx, run, figi, cusips=cusips, retry_not_found=retry_not_found, minutes=minutes
+            )
+
+    run_sec_job(
+        context,
+        source=mapping.SOURCE,
+        kind="map",
+        triggered_by=triggered_by,
+        params={"cusips": cusips, "retry_not_found": retry_not_found, "minutes": minutes},
+        body=body,
     )
 
 

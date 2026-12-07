@@ -28,7 +28,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 |---|---|---|---|
 | S-13 | As a user, 13F filings (holdings reports, notices, combination reports and their amendments) are stored as reported, with amendments applied, puts and calls kept apart and totals checked against the cover page. | 13F-1 to 13F-4, 13F-6, ING-8, NF-M2, NF-R3 | ✅ |
 | S-14 | As the operator, 13F filings are backfilled from 2020 with the quarterly data sets, the last two quarters load on first start, and new filings arrive hourly. | ING-1 to ING-3, ING-9, NF-U1 | ✅ |
-| S-15 | As a user, the securities in 13F filings are mapped to tickers and companies from free sources, with history. | ID-1 to ID-3 | ⬜ |
+| S-15 | As a user, the securities in 13F filings are mapped to tickers and companies from free sources, with history. | ID-1 to ID-3 | ✅ |
 | S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ⬜ |
 | S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ⬜ |
 | S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ⬜ |
@@ -480,3 +480,59 @@ under their own source, `sec-13f`: their own runs, cursors, failures and jobs.
   - Bootstrap range; hourly feed; parse failures recorded under `sec-13f`.
   - The bootstrap ordering (`tests/integration/test_jobs.py`).
   - The CLI's source choice (`tests/unit/test_cli.py`).
+
+### S-15 CUSIP to ticker mapping
+
+13F filings name securities by CUSIP. `carney/sources/identifiers/mapping.py` maps each to a
+ticker and a company, and keeps what it found in `cusip_map`: one row per CUSIP, with its
+source, its confidence and a note on why (ID-1). A run:
+
+- Collects the CUSIPs of quarters whose filings changed. It records the name and class filers
+  most often gave, and the long value and holders in the CUSIP's latest quarter.
+- Reads SEC's Official List of 13(f) Securities (`list13f.py`). The text files are fixed width
+  (since 2020); the page is checked weekly for a new quarter. Its names are a second spelling for
+  the checks below.
+- Asks OpenFIGI (`net/openfigi.py`) about pending CUSIPs, most valuable first:
+  - 10 CUSIPs a request at 25 requests a minute without a key, 100 at 25 every 6 seconds with
+    one. The pace is shared through the database, and a 429 holds every process back.
+  - Requests carry a generic `carney` User-Agent and nothing but CUSIPs. Responses are archived.
+  - The run stops after `openfigi.max_minutes_per_run` (60) and the next one continues (SRS Q-3).
+- Takes the US composite listing's ticker (`figi.py`), or another US exchange's. Bonds,
+  foreign-only and delisted securities (Bloomberg's `1234567D` placeholders) are `unlisted`.
+  Preferreds count as listed.
+- Finds the company: the ticker's owner in SEC's ticker list when the names agree. Otherwise a
+  company whose Form 3/4/5 filings used the ticker and whose name agrees (a ticker may have been
+  reused: ID-2). A ticker owned by a company with another name is kept at low confidence, with no
+  company. Names are compared loosely (`names.py`): first words, 13F abbreviations allowed.
+- Matches what OpenFIGI doesn't know, and invalid CUSIPs, by name against SEC's ticker list and the
+  companies in the database: low confidence, never for a company with more than 3 tickers.
+- Creates companies for new CIKs, so the nightly price job prices them (ID-3).
+- Links each mapping to its priced security when the security belongs to the same company. Links
+  are recomputed after each mapping run and each price run; a stale link is cleared.
+- Marks the quarters whose mappings or links changed for rebuilding (S-17).
+- Records how much of the latest complete quarter's long value has a ticker and a priced security
+  (SRS acceptance #3). "Complete" means 50 days past the quarter end, with holdings reports in
+  numbers.
+- Runs at the end of every 13F backfill, bootstrap and nightly job; also `carney ingest cusips`
+  (`--cusip`, `--retry-not-found`, `--minutes`), the `carney.cusips.map` job and a status-page
+  button. An OpenFIGI or SEC failure doesn't fail the load. One run at a time (advisory lock).
+- `ticker_as_of(issuer, date)` (`tickers.py`) resolves a company's ticker on a day from
+  `issuer_ticker` (ID-2).
+- Status page: a CUSIP card with the coverage against the 95% target, counts by status, low
+  confidence, overrides, and whether an OpenFIGI key is set.
+- Live run on the dev database (Jun–Aug 2026 window, no OpenFIGI key, 20-minute limit):
+  - collected 143,320 CUSIPs from 101 quarters (late and amended filings reach back years), and
+    12,462 names from SEC's 2026 Q3 list;
+  - 470 OpenFIGI requests (about 2.5 s each, the odd 429 absorbed): 4,087 mapped, 304 unlisted,
+    309 not found; 6,306 matched by name (mostly CUSIPs with bad check digits: filer typos);
+  - 6,471 security links; 100 quarters marked for rebuilding; 230 MB peak memory;
+  - **96.9% of Q2 2026's long value has a ticker** (target 95%), with the rest of the queue left
+    for later runs.
+  - Non-US CUSIPs (CINS, first character a letter) are only found as OpenFIGI's `ID_CINS`; asked
+    as `ID_CUSIP` they came back "not found" and fell to name matching. Fixed after this run:
+    G54950103 → LIN, G0593M107 → AZN and N07059210 → ASML now map through OpenFIGI.
+- Deferred: SIC codes for companies only held by funds (S-18 needs them for sectors), and mapping
+  by CUSIP-6 issuer prefix (unsafe for fund trusts with many series).
+- Tests: a fake OpenFIGI with real CUSIPs from a filing; the name checks; listing choice; the
+  13(f) list parser on real lines from 2020 and 2026; 429 handling; overrides; time limit; links
+  following securities; coverage.

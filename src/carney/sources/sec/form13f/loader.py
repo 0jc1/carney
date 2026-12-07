@@ -479,16 +479,20 @@ def next_quarter(quarter: date) -> date:
 
 _MARK_DIRTY = text(
     """
-    INSERT INTO quarter_13f (quarter, dirty_at)
-    SELECT q, now() FROM unnest(CAST(:quarters AS date[])) AS q ORDER BY q
-    ON CONFLICT (quarter) DO UPDATE SET dirty_at = now()
+    INSERT INTO quarter_13f (quarter, dirty_at, loaded_at)
+    SELECT q, now(), CASE WHEN q = ANY(CAST(:loaded AS date[])) THEN now() END
+    FROM unnest(CAST(:quarters AS date[])) AS q ORDER BY q
+    ON CONFLICT (quarter) DO UPDATE
+        SET dirty_at = now(), loaded_at = coalesce(excluded.loaded_at, quarter_13f.loaded_at)
     """
 )
 
 
-def mark_dirty(session: Session, quarters: Iterable[date]) -> None:
+def mark_dirty(session: Session, quarters: Iterable[date], *, loaded: bool = True) -> None:
     """Derived tables for these quarters, and the quarters after them (whose changes compare
-    with them), need rebuilding (NF-R2). Run last in a transaction: it locks the rows."""
-    affected = sorted({q for quarter in quarters for q in (quarter, next_quarter(quarter))})
+    with them), need rebuilding (NF-R2). ``loaded``: the quarters' filings changed (not just
+    their mappings). Run last in a transaction: it locks the rows."""
+    own = sorted(set(quarters))
+    affected = sorted({q for quarter in own for q in (quarter, next_quarter(quarter))})
     if affected:
-        session.execute(_MARK_DIRTY, {"quarters": affected})
+        session.execute(_MARK_DIRTY, {"quarters": affected, "loaded": own if loaded else []})

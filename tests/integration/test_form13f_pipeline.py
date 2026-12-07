@@ -26,6 +26,7 @@ from tests.support import (
     FORM13F_2022,
     FORM13F_2026,
     VALID_UA,
+    FakeFigi,
     dataset_without,
     form13f_submission,
 )
@@ -68,6 +69,7 @@ def ctx(clean_db: Engine, fake: FakeSec, tmp_path: Path) -> Iterator[SecContext]
     )
     with open_sec(settings, clean_db, client=client) as context:
         context.today_override = TODAY
+        context.figi = FakeFigi().client()
         yield context
 
 

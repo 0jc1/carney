@@ -148,6 +148,10 @@ class Quarter13F(Base):
     #: change; the quarter needs rebuilding while ``dirty_at`` is after ``rebuilt_at``.
     dirty_at: Mapped[datetime | None]
     rebuilt_at: Mapped[datetime | None]
+    #: When the quarter's filings last changed, and when its CUSIPs were last collected into
+    #: ``cusip_map`` (they are collected again while ``loaded_at`` is later).
+    loaded_at: Mapped[datetime | None]
+    cusips_at: Mapped[datetime | None]
     #: Fingerprint of the splits the last rebuild used (new splits make a quarter dirty).
     split_fingerprint: Mapped[str | None] = mapped_column(String(64))
     managers: Mapped[int] = mapped_column(Integer, server_default="0")
