@@ -19,6 +19,7 @@ from carney.db.models import IngestRun, ParseError
 from carney.ingest.runs import request_cancel
 from carney.jobs.app import defer_in
 from carney.queries import status as queries
+from carney.sources.prices.tickers import sec_symbol
 
 router = APIRouter(tags=["status"])
 
@@ -41,7 +42,7 @@ def freshness(db: DbSession) -> list[SourceFreshness]:
 class Run(BaseModel):
     id: int
     source: str
-    #: backfill | bootstrap | hourly | nightly | reparse | retry
+    #: backfill | bootstrap | hourly | nightly | reparse | retry | update
     kind: str
     #: running | cancelling | succeeded | failed | cancelled
     status: str
@@ -110,8 +111,30 @@ class Worker(BaseModel):
     last_heartbeat: datetime
 
 
+class PriceStatus(BaseModel):
+    """Daily prices (PX-1 to PX-4)."""
+
+    #: Latest day with prices.
+    latest_date: date | None
+    last_success: Run | None
+    last_run: Run | None
+    running: list[Run]
+    #: securities, listed, with_prices, no_data (no provider has any: PX-4), failing (last
+    #: attempt failed), mismatched (prices disagree with the filings: NF-R3)
+    counts: dict[str, int]
+    #: Series by the provider that supplied their latest bars (PX-3)
+    providers: dict[str, int]
+    #: Suspicious bars by flag: nonpositive | inconsistent | jump | gap (PX-3)
+    flags: dict[str, int]
+    #: Filings' open-market prices compared with the day's trading range (NF-R3)
+    trades_checked: int
+    #: ... and how many fell outside it
+    trades_off: int
+
+
 class Status(BaseModel):
     sources: list[SourceStatus]
+    prices: PriceStatus
     #: Registered job workers, most recent heartbeat first.
     workers: list[Worker]
     #: Queued and running jobs.
@@ -144,8 +167,20 @@ def status(db: DbSession, settings: SettingsDep) -> Status:
                 flags=s.flags,
             )
         )
+    p = queries.price_status(db)
     return Status(
         sources=sources,
+        prices=PriceStatus(
+            latest_date=p.latest_date,
+            last_success=Run.of(p.last_success) if p.last_success else None,
+            last_run=Run.of(p.last_run) if p.last_run else None,
+            running=[Run.of(run) for run in p.running],
+            counts=p.counts,
+            providers=p.providers,
+            flags=p.flags,
+            trades_checked=p.trades_checked,
+            trades_off=p.trades_off,
+        ),
         workers=[Worker(id=w.id, last_heartbeat=w.last_heartbeat) for w in queries.workers(db)],
         jobs=[_job(info) for info in queries.list_jobs(db, active=True)],
     )
@@ -322,13 +357,23 @@ class InsiderRetry(BaseModel):
     failure_ids: list[int] | None = None
 
 
+class PricesUpdate(BaseModel):
+    """Fetch daily prices: every due security, or the given tickers (the nightly job)."""
+
+    job: Literal["prices-update"]
+    tickers: list[str] | None = None
+    #: Fetch whole histories again, replacing them.
+    full: bool = False
+
+
 JobRequest = Annotated[
     InsiderLatest
     | InsiderCatchUp
     | InsiderBootstrap
     | InsiderBackfill
     | InsiderReparse
-    | InsiderRetry,
+    | InsiderRetry
+    | PricesUpdate,
     Field(discriminator="job"),
 ]
 
@@ -351,6 +396,9 @@ def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
             return "carney.sec.insider_reparse", {"failed": failed, "outdated": outdated}
         case InsiderRetry(failure_ids=ids):
             return "carney.sec.insider_retry", {"error_ids": ids}
+        case PricesUpdate(tickers=tickers, full=full):
+            symbols = [sec_symbol(t) for t in tickers] if tickers else None
+            return "carney.prices.update", {"tickers": symbols, "full": full}
     raise ValueError(f"unknown job request {request!r}")
 
 

@@ -429,10 +429,11 @@ def test_unknown_entities(client: TestClient, path: str) -> None:
 
 
 def test_freshness(client: TestClient) -> None:
-    [source] = client.get("/api/freshness").json()
+    source, prices = client.get("/api/freshness").json()
     assert source["source"] == "sec-insider"
     assert source["latest_public_date"] == (TODAY - timedelta(days=5)).isoformat()
     assert source["running"] is False
+    assert (prices["source"], prices["label"]) == ("prices", "Daily prices")
 
 
 def test_status(client: TestClient) -> None:
@@ -443,6 +444,19 @@ def test_status(client: TestClient) -> None:
     assert source["queue"] == {"pending": 2, "failed": 1}
     assert source["flags"] == {"price_equals_shares": 1}
     assert source["coverage"]["start_date"] == "2020-01-01"
+
+
+def test_price_status(client: TestClient) -> None:
+    prices = client.get("/api/status").json()["prices"]
+    assert set(prices["counts"]) == {
+        "securities",
+        "listed",
+        "with_prices",
+        "no_data",
+        "failing",
+        "mismatched",
+    }
+    assert prices["last_run"] is None
 
 
 def test_failures(client: TestClient) -> None:
@@ -496,6 +510,8 @@ def test_queueing_and_cancelling_jobs(client: TestClient, engine: Engine) -> Non
     ).json()["job_id"]
     retry = client.post("/api/jobs", json={"job": "insider-retry", "failure_ids": [1, 2]})
     assert retry.status_code == 201
+    prices = client.post("/api/jobs", json={"job": "prices-update", "tickers": ["brk.b"]})
+    assert prices.status_code == 201
 
     active = {j["id"]: j for j in client.get("/api/jobs", params={"active": True}).json()}
     assert active[job_id]["task_name"] == "carney.sec.insider_hourly"
@@ -508,7 +524,9 @@ def test_queueing_and_cancelling_jobs(client: TestClient, engine: Engine) -> Non
         "triggered_by": "ui",
     }
     assert active[retry.json()["job_id"]]["args"]["error_ids"] == [1, 2]
-    assert len(client.get("/api/status").json()["jobs"]) == 3
+    assert active[prices.json()["job_id"]]["task_name"] == "carney.prices.update"
+    assert active[prices.json()["job_id"]]["args"]["tickers"] == ["BRK-B"]
+    assert len(client.get("/api/status").json()["jobs"]) == 4
 
     assert client.post(f"/api/jobs/{job_id}/cancel").status_code == 204
     assert client.post(f"/api/jobs/{job_id}/cancel").status_code == 409

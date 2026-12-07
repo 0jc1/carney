@@ -6,12 +6,21 @@
 		FailureDetail,
 		Job,
 		JobRequest,
+		PriceStatus,
 		Run,
 		SourceStatus,
 		Status
 	} from '#lib/api/types.js';
 	import * as Table from '#lib/components/ui/table/index.js';
-	import { FLAG_LABELS, ago, dateTime, day, duration, integer } from '#lib/format.js';
+	import {
+		FLAG_LABELS,
+		PRICE_FLAG_LABELS,
+		ago,
+		dateTime,
+		day,
+		duration,
+		integer
+	} from '#lib/format.js';
 
 	const TASKS: Record<string, string> = {
 		'carney.sec.insider_hourly': 'Insider: latest filings',
@@ -20,6 +29,7 @@
 		'carney.sec.insider_bootstrap': 'Insider: last 30 days',
 		'carney.sec.insider_reparse': 'Insider: parse again',
 		'carney.sec.insider_retry': 'Insider: retry failures',
+		'carney.prices.update': 'Prices: update',
 		'carney.retry_stalled_jobs': 'Requeue stalled jobs',
 		'carney.prune_jobs': 'Prune old jobs'
 	};
@@ -30,6 +40,25 @@
 		issuers: 'Companies',
 		insiders: 'Insiders'
 	};
+	const PRICE_COUNTS: Record<string, { label: string; title: string }> = {
+		securities: {
+			label: 'Securities',
+			title: 'Listed share classes, delisted companies, benchmarks'
+		},
+		listed: { label: 'Listed now', title: 'In SEC’s list of current tickers: updated nightly' },
+		with_prices: { label: 'With prices', title: 'Securities with a price history' },
+		no_data: {
+			label: 'No price history',
+			title: 'No provider has prices (mostly delisted companies); backtests report these'
+		},
+		failing: { label: 'Failing', title: 'The latest attempt failed; retried on the next run' },
+		mismatched: {
+			label: 'Disagree with filings',
+			title:
+				'Most open-market prices in filings fall outside the day’s range: probably another security'
+		}
+	};
+	const RUN_SOURCES: Record<string, string> = { 'sec-insider': 'Insider', prices: 'Prices' };
 	const WORKER_STALE_MS = 60_000;
 
 	let status = $state<Status | null>(null);
@@ -78,6 +107,7 @@
 
 	const busy = $derived(
 		(status?.sources.some((s) => s.running.length > 0) ?? false) ||
+			(status?.prices.running.length ?? 0) > 0 ||
 			jobs.some((j) => j.status === 'todo' || j.status === 'doing')
 	);
 
@@ -248,6 +278,71 @@
 	</section>
 {/snippet}
 
+{#snippet prices(p: PriceStatus)}
+	<section class="space-y-4 rounded-lg border p-4">
+		<div class="flex flex-wrap items-baseline justify-between gap-2">
+			<h2 class="text-lg font-semibold">Daily prices</h2>
+			<p class="text-sm">
+				Prices through
+				<span class="tabular font-semibold">{day(p.latest_date)}</span>
+				· last successful run
+				<span title={dateTime(p.last_success?.finished_at)}>
+					{ago(p.last_success?.finished_at, now)}
+				</span>
+				{#if p.last_run && p.last_run.status === 'failed'}
+					· <span class="text-sell">the latest run failed</span>
+				{/if}
+			</p>
+		</div>
+		<p class="text-xs text-muted-foreground">
+			Providers:
+			{Object.entries(p.providers)
+				.map(([name, n]) => `${name} ${integer(n)}`)
+				.join(' · ') || 'none yet'}. Prices are stored as traded, with splits and dividends.
+		</p>
+		<dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-6">
+			{#each Object.entries(p.counts) as [key, value] (key)}
+				<div title={PRICE_COUNTS[key]?.title}>
+					<dt class="text-xs text-muted-foreground">{PRICE_COUNTS[key]?.label ?? key}</dt>
+					<dd
+						class="tabular text-base font-semibold {(key === 'failing' || key === 'mismatched') &&
+						value > 0
+							? 'text-estimate'
+							: ''}"
+					>
+						{integer(value)}
+					</dd>
+				</div>
+			{/each}
+		</dl>
+		<div class="grid gap-4 text-sm md:grid-cols-2">
+			<div>
+				<h3 class="text-xs font-medium text-muted-foreground">Suspicious bars (PX-3)</h3>
+				{#if Object.keys(p.flags).length}
+					<ul>
+						{#each Object.entries(p.flags) as [flag, n] (flag)}
+							<li>{integer(n)} × {lowerFirst(PRICE_FLAG_LABELS[flag] ?? flag)}</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="text-buy">None</p>
+				{/if}
+			</div>
+			<div>
+				<h3 class="text-xs font-medium text-muted-foreground">
+					Filing prices against market prices (NF-R3)
+				</h3>
+				<p>
+					{integer(p.trades_checked)} open-market trades checked against the day’s range;
+					<span class={p.trades_off ? 'text-estimate' : ''}>
+						{integer(p.trades_off)} outside it
+					</span>.
+				</p>
+			</div>
+		</div>
+	</section>
+{/snippet}
+
 <div class="space-y-8">
 	<div class="flex flex-wrap items-baseline justify-between gap-2">
 		<h1 class="text-2xl font-semibold tracking-tight">Status</h1>
@@ -269,6 +364,7 @@
 		{#each status.sources as s (s.source)}
 			{@render source(s)}
 		{/each}
+		{@render prices(status.prices)}
 
 		<section class="space-y-3">
 			<h2 class="text-lg font-semibold">Run a job</h2>
@@ -306,6 +402,14 @@
 					title="Parse filings read by an older parser version again, from the archive"
 				>
 					Parse outdated filings again
+				</button>
+				<button
+					type="button"
+					class={button}
+					onclick={() => queue({ job: 'prices-update', full: false }, 'Prices')}
+					title="Fetch daily prices for every security that is due (the nightly job)"
+				>
+					Update prices
 				</button>
 			</div>
 			<form
@@ -402,6 +506,7 @@
 						<Table.Row>
 							<Table.Cell class="tabular">{run.id}</Table.Cell>
 							<Table.Cell title="{run.source}, triggered by {run.triggered_by}">
+								<span class="text-muted-foreground">{RUN_SOURCES[run.source] ?? run.source}</span>
 								{run.kind}
 							</Table.Cell>
 							<Table.Cell class={RUN_TONE[run.status] ?? ''} title={run.error ?? ''}>

@@ -311,6 +311,47 @@ def ingest_retry(
     )
 
 
+@ingest_app.command("prices")
+def ingest_prices(
+    ticker: Annotated[
+        list[str] | None,
+        typer.Option(help="Update this ticker only (repeatable; default: every due security)"),
+    ] = None,
+    full: Annotated[bool, typer.Option(help="Fetch whole histories again, replacing them")] = False,
+    queue: QueueOption = False,
+) -> None:
+    """Fetch daily prices, splits and dividends (the nightly job after the US close)."""
+    from carney.sources.prices.tickers import sec_symbol
+
+    tickers = [sec_symbol(t) for t in ticker] if ticker else None
+    if queue:
+        _enqueue("carney.prices.update", tickers=tickers, full=full)
+        return
+    from carney.db.engine import get_engine
+    from carney.ingest.runs import RunCancelled, start_run
+    from carney.sources.prices import ingest as prices
+
+    settings = _settings()
+    settings.sec.require_user_agent()  # SEC's ticker list is fetched first
+    engine = get_engine()
+    try:
+        with (
+            prices.open_prices(settings, engine) as ctx,
+            start_run(
+                engine,
+                source=prices.SOURCE,
+                kind="update",
+                triggered_by="cli",
+                params={"tickers": tickers, "full": full},
+            ) as run,
+        ):
+            prices.update_prices(ctx, run, tickers=tickers, full=full)
+    except (KeyboardInterrupt, RunCancelled):
+        typer.secho("stopped; run the command again to continue", fg=typer.colors.YELLOW, err=True)
+        raise typer.Exit(130) from None
+    typer.echo(json.dumps(run.stats, indent=2, sort_keys=True, default=str))
+
+
 @app.command()
 def openapi(
     output: Annotated[

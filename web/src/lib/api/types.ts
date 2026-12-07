@@ -15,6 +15,7 @@ export type ActivityWindow = Schemas['ActivityWindow'];
 export type SearchResults = Schemas['SearchResults'];
 export type Status = Schemas['Status'];
 export type SourceStatus = Schemas['SourceStatus'];
+export type PriceStatus = Schemas['PriceStatus'];
 export type Run = Schemas['Run'];
 export type Failure = Schemas['Failure'];
 export type FailureDetail = Schemas['FailureDetail'];

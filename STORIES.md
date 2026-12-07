@@ -15,7 +15,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-04 | As the operator, one command backfills insider filings from 2020 using the SEC quarterly data sets, and can be interrupted and resumed without duplicates. | ING-2, ING-3, ING-9, AD-2 | ✅ |
 | S-05 | As a user, new insider filings appear within two hours of EDGAR acceptance on business days. | ING-1, ING-3, NF-P4, NF-U1 | ✅ |
 | S-06 | As the operator, a status page shows each source's last run, coverage, counts, errors and running jobs; I can retry failed documents and trigger jobs. | ING-7, ING-10, ING-11, UI-10 | ✅ |
-| S-07 | As a user, daily prices, splits and dividends for every disclosed security and the benchmarks are fetched from free providers with fallback, with bad or missing data flagged. | PX-1 to PX-4 | ⬜ |
+| S-07 | As a user, daily prices, splits and dividends for every disclosed security and the benchmarks are fetched from free providers with fallback, with bad or missing data flagged. | PX-1 to PX-4 | ✅ |
 | S-08 | As a user, I search companies and insiders by name, ticker or CIK. | UI-1 | ✅ |
 | S-09 | As a user, a company page shows its price chart with insider trades marked and its insider transactions. | UI-2 | 🚧 |
 | S-10 | As a user, an insider page shows their roles, transactions and returns after each open-market trade. | UI-3 | 🚧 |
@@ -188,6 +188,64 @@ Status: ✅ done · 🚧 partial · ⬜ planned
   (`POST` queues a job, + cancel). Jobs are queued in the request's database transaction, so a
   refused duplicate leaves nothing behind.
 
+### S-07 Daily prices
+
+- `carney ingest prices [--ticker T]... [--full] [--queue]`, or the `carney.prices.update` job:
+  nightly on weekdays at 18:30 US Eastern (`schedules.prices_nightly`), or "Update prices" on the
+  status page.
+- Securities (PX-1):
+  - SEC's list of current tickers (`company_tickers_exchange.json`, archived) names every listed
+    share class of the companies in the filings. A company's first class is its main one.
+  - SEC's current ticker joins the company's ticker history (ID-2) and becomes its ticker, so
+    "NASDAQ:DHC" in a filing doesn't matter once the company is listed.
+  - Companies no longer listed get a security from the ticker in their filings, cleaned up
+    ("GEF, GEF-B" → GEF; "[NONE]" and foreign listings → none), unless a listed company now uses
+    it.
+  - When a ticker passes to another company, its stored prices are dropped and fetched again.
+  - The benchmarks (`prices.benchmarks`, default SPY, IWM, QQQ) are always included.
+  - On 2024 Q4 data: 5,060 securities, 4,438 of them listed.
+- Providers (PX-2), tried in order (`prices.providers`):
+  - Yahoo Finance through `yfinance`, about 1,800 requests an hour.
+  - Tiingo with a free API key, 50 requests an hour. It is skipped without a key, and only asked
+    about listed securities: free tiers are too small to spend on delisted ones.
+  - A provider is dropped for the rest of a run after its quota runs out or 5 failures in a row.
+    If every provider is dropped, the run stops and the rest waits for the next one.
+  - Stooq (DS-9) is not used: since 2026 its downloads need a key obtained through a captcha, and
+    every page runs a browser check that scripts may not bypass (C-2). Naming it in
+    `prices.providers` is an error that says so.
+- Storage (`price_bar`, `corporate_action`):
+  - Bars are stored as traded, not adjusted for later splits: history never changes, and filing
+    prices compare directly. Yahoo's split-adjusted numbers are converted back with the splits in
+    the same response.
+  - Splits and dividends are kept as actions.
+  - `adj_close` is the total-return close, recomputed when an action changes. It matched Yahoo's
+    "Adj Close" for AAPL across its 2020 split.
+  - Each bar records its provider; `price_series` records, per security, the provider, status,
+    dates, counts, failures and checks (PX-3).
+- Updates: each run fetches 10 days of overlap. If the overlap no longer matches what is stored
+  (the provider revised its history, or a split was missed), the whole history is fetched again
+  and replaced. Today's bar waits until 18:00 US Eastern, when the close is final.
+- What is due: new securities; listed ones and benchmarks behind the last weekday, at most every
+  12 hours; failures (each run up to 3 times, then weekly); securities with no data again after a
+  week (listed) or a month (delisted). A delisted security's history is final.
+- No history (PX-4): a security no provider has prices for is recorded with each provider's
+  answer, for the backtests' bias report (BT-8). Yahoo has nothing for many delisted companies,
+  and sometimes just a last day.
+- Checks:
+  - Suspicious bars are flagged (PX-3): a price of zero or less, a close outside the day's high
+    and low, a split-adjusted move above `prices.jump_threshold`, and more than six days since
+    the previous bar.
+  - Filing prices against market prices (NF-R3): every open-market trade in the filings is
+    compared with that day's range (15% tolerance). A series where most of at least 3 trades fall
+    outside it is marked as disagreeing: probably another company's prices under a reused
+    ticker. On the dev data, AAPL's 22 trades and WWD's 15 all fell inside.
+- The status page shows the latest day with prices, the last run, securities by state, providers,
+  suspicious bars and the filing check.
+- Limits:
+  - Filings don't say which share class a trade was in; trades are compared with each of the
+    company's classes.
+  - Importing a CSV price archive (SRS Q-1) is not done yet.
+
 ### S-08 Search
 
 - `/search?q=`, also reached from the box in the header (UI-1).
@@ -252,5 +310,7 @@ Status: ✅ done · 🚧 partial · ⬜ planned
   flagged rows by flag.
 - Done by construction: duplicate accessions. Filings are unique by accession number, and loading
   replaces in place.
+- Done: filing prices against market prices, per security (see S-07).
 - To do: Form 4 share arithmetic (holdings after each transaction against the one before), and
-  prices against market data once S-07 lands. 13F totals against the cover page come with phase 2.
+  flagging single trades far from the market price. 13F totals against the cover page come with
+  phase 2.

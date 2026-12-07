@@ -127,8 +127,10 @@ class FilingRef(BaseModel):
 class SourceFreshness(BaseModel):
     """How fresh a source's data is (UI-10)."""
 
+    #: sec-insider | prices
     source: str
     label: str
+    #: Latest public date loaded; for prices, the latest day with prices.
     latest_public_date: date | None
     last_success_at: datetime | None
     running: bool

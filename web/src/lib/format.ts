@@ -107,3 +107,11 @@ export const FLAG_LABELS: Record<string, string> = {
 	price_implausible: 'Price above $1M a share',
 	value_implausible: 'Value above $50B'
 };
+
+/** Suspicious price bars (PX-3). */
+export const PRICE_FLAG_LABELS: Record<string, string> = {
+	nonpositive: 'Price of zero or less',
+	inconsistent: 'Close outside the day’s high and low',
+	jump: 'Move larger than the jump threshold',
+	gap: 'More than six days after the previous bar'
+};

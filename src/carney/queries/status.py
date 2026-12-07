@@ -13,7 +13,18 @@ from typing import Any
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from carney.db.models import Filer, Filing, IngestRun, InsiderTxn, Issuer, ParseError, SecIndexEntry
+from carney.db.models import (
+    Filer,
+    Filing,
+    IngestRun,
+    InsiderTxn,
+    Issuer,
+    ParseError,
+    PriceBar,
+    PriceSeries,
+    SecIndexEntry,
+    Security,
+)
 from carney.ingest.bookkeeping import get_state
 from carney.ingest.runs import CANCELLING, RUNNING, SUCCEEDED
 from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
@@ -38,6 +49,8 @@ INSIDER = SourceInfo(
     forms=tuple(sorted(OWNERSHIP_FORMS)),
 )
 SOURCES: dict[str, SourceInfo] = {source.name: source for source in (INSIDER,)}
+#: Daily prices: not a filing source, shown on its own (PX-1 to PX-4).
+PRICES = SourceInfo(name="prices", label="Daily prices", filing_source="", forms=())
 
 
 @dataclass
@@ -64,6 +77,23 @@ class SourceStatus:
     queue: dict[str, int]
     #: Rows failing a data-quality check, by flag (NF-R3).
     flags: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass
+class PriceStatus:
+    latest_date: date | None
+    last_success: IngestRun | None
+    last_run: IngestRun | None
+    running: list[IngestRun]
+    #: securities, listed, with_prices, no_data (PX-4), failing, mismatched (NF-R3)
+    counts: dict[str, int]
+    #: Series by the provider that supplied their latest bars (PX-3).
+    providers: dict[str, int]
+    #: Suspicious bars by flag (PX-3).
+    flags: dict[str, int]
+    #: Filings' open-market prices compared with the day's range, and how many were outside.
+    trades_checked: int
+    trades_off: int
 
 
 @dataclass
@@ -97,8 +127,8 @@ def latest_public_date(session: Session, source: SourceInfo) -> date | None:
     )
 
 
-def _last_run(session: Session, source: SourceInfo, *, succeeded: bool) -> IngestRun | None:
-    stmt = select(IngestRun).where(IngestRun.source == source.name)
+def _last_run(session: Session, source: str, *, succeeded: bool) -> IngestRun | None:
+    stmt = select(IngestRun).where(IngestRun.source == source)
     if succeeded:
         stmt = stmt.where(IngestRun.status == SUCCEEDED).order_by(IngestRun.finished_at.desc())
     else:
@@ -106,10 +136,10 @@ def _last_run(session: Session, source: SourceInfo, *, succeeded: bool) -> Inges
     return session.scalars(stmt.limit(1)).first()
 
 
-def running_runs(session: Session, source: SourceInfo | None = None) -> list[IngestRun]:
+def running_runs(session: Session, source: str | None = None) -> list[IngestRun]:
     stmt = select(IngestRun).where(IngestRun.status.in_([RUNNING, CANCELLING]))
     if source is not None:
-        stmt = stmt.where(IngestRun.source == source.name)
+        stmt = stmt.where(IngestRun.source == source)
     return list(session.scalars(stmt.order_by(IngestRun.started_at)))
 
 
@@ -117,15 +147,24 @@ def freshness(session: Session) -> list[Freshness]:
     """How fresh each source's data is (UI-10)."""
     found = []
     for source in SOURCES.values():
-        success = _last_run(session, source, succeeded=True)
+        success = _last_run(session, source.name, succeeded=True)
         found.append(
             Freshness(
                 source=source,
                 latest_public_date=latest_public_date(session, source),
                 last_success_at=success.finished_at if success else None,
-                running=bool(running_runs(session, source)),
+                running=bool(running_runs(session, source.name)),
             )
         )
+    success = _last_run(session, PRICES.name, succeeded=True)
+    found.append(
+        Freshness(
+            source=PRICES,
+            latest_public_date=latest_price_date(session),
+            last_success_at=success.finished_at if success else None,
+            running=bool(running_runs(session, PRICES.name)),
+        )
+    )
     return found
 
 
@@ -172,9 +211,9 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
     return SourceStatus(
         source=source,
         latest_public_date=latest_public_date(session, source),
-        last_success=_last_run(session, source, succeeded=True),
-        last_run=_last_run(session, source, succeeded=False),
-        running=running_runs(session, source),
+        last_success=_last_run(session, source.name, succeeded=True),
+        last_run=_last_run(session, source.name, succeeded=False),
+        running=running_runs(session, source.name),
         coverage={
             "start_date": start_date,
             "datasets_through": _state_date(get_state(session, source.name, "datasets"), "through"),
@@ -194,6 +233,61 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
             .group_by(SecIndexEntry.status),
         ),
         flags=flags,
+    )
+
+
+def latest_price_date(session: Session) -> date | None:
+    """The latest day with prices (UI-10)."""
+    return session.scalar(select(func.max(PriceSeries.last_date)).where(PriceSeries.status == "ok"))
+
+
+def price_status(session: Session) -> PriceStatus:
+    """The prices section of the status page."""
+    securities = session.execute(
+        select(func.count(), func.count().filter(Security.listed)).select_from(Security)
+    ).one()
+    series = session.execute(
+        select(
+            func.count().filter(PriceSeries.status == "ok"),
+            func.count().filter(PriceSeries.status == "no_data"),
+            func.count().filter(PriceSeries.failures > 0),
+            func.count().filter(PriceSeries.mismatch),
+            func.coalesce(func.sum(PriceSeries.trades_checked), 0),
+            func.coalesce(func.sum(PriceSeries.trades_off), 0),
+        )
+    ).one()
+    flag = func.unnest(PriceBar.flags).table_valued("flag").alias("flag")
+    return PriceStatus(
+        latest_date=latest_price_date(session),
+        last_success=_last_run(session, PRICES.name, succeeded=True),
+        last_run=_last_run(session, PRICES.name, succeeded=False),
+        running=running_runs(session, PRICES.name),
+        counts={
+            "securities": securities[0],
+            "listed": securities[1],
+            "with_prices": series[0],
+            "no_data": series[1],
+            "failing": series[2],
+            "mismatched": series[3],
+        },
+        providers=_counted(
+            session,
+            select(PriceSeries.provider, func.count())
+            .where(PriceSeries.provider.is_not(None))
+            .group_by(PriceSeries.provider)
+            .order_by(PriceSeries.provider),
+        ),
+        flags=_counted(
+            session,
+            select(flag.c.flag, func.count())
+            .select_from(PriceBar)
+            .join(flag, text("true"))
+            .where(func.cardinality(PriceBar.flags) > 0)
+            .group_by(flag.c.flag)
+            .order_by(flag.c.flag),
+        ),
+        trades_checked=int(series[4]),
+        trades_off=int(series[5]),
     )
 
 

@@ -742,6 +742,52 @@ export interface components {
 			roles: components['schemas']['Roles'];
 		};
 		/**
+		 * PriceStatus
+		 * @description Daily prices (PX-1 to PX-4).
+		 */
+		PriceStatus: {
+			/** Counts */
+			counts: {
+				[key: string]: number;
+			};
+			/** Flags */
+			flags: {
+				[key: string]: number;
+			};
+			last_run: components['schemas']['Run'] | null;
+			last_success: components['schemas']['Run'] | null;
+			/** Latest Date */
+			latest_date: string | null;
+			/** Providers */
+			providers: {
+				[key: string]: number;
+			};
+			/** Running */
+			running: components['schemas']['Run'][];
+			/** Trades Checked */
+			trades_checked: number;
+			/** Trades Off */
+			trades_off: number;
+		};
+		/**
+		 * PricesUpdate
+		 * @description Fetch daily prices: every due security, or the given tickers (the nightly job).
+		 */
+		PricesUpdate: {
+			/**
+			 * Full
+			 * @default false
+			 */
+			full: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'prices-update';
+			/** Tickers */
+			tickers?: string[] | null;
+		};
+		/**
 		 * Relationship
 		 * @description A filer reporting on a company: roles as of the latest filing, and their history.
 		 */
@@ -886,6 +932,7 @@ export interface components {
 		Status: {
 			/** Jobs */
 			jobs: components['schemas']['Job'][];
+			prices: components['schemas']['PriceStatus'];
 			/** Sources */
 			sources: components['schemas']['SourceStatus'][];
 			/** Workers */
@@ -1438,7 +1485,8 @@ export interface operations {
 					| components['schemas']['InsiderBootstrap']
 					| components['schemas']['InsiderBackfill']
 					| components['schemas']['InsiderReparse']
-					| components['schemas']['InsiderRetry'];
+					| components['schemas']['InsiderRetry']
+					| components['schemas']['PricesUpdate'];
 			};
 		};
 		responses: {

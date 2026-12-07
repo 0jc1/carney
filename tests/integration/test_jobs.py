@@ -30,6 +30,11 @@ def test_sec_tasks_are_scheduled_from_settings(settings: Settings) -> None:
     )
     for name in ("insider_backfill", "insider_bootstrap", "insider_reparse", "insider_retry"):
         assert f"carney.sec.{name}" in app.tasks
+    assert periodic["prices-nightly"] == (
+        "carney.prices.update",
+        settings.schedules.prices_nightly,
+        "America/New_York",
+    )
 
 
 def queued(engine: Engine) -> list[tuple[str, str]]:

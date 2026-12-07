@@ -131,12 +131,46 @@ class ScheduleSettings(BaseModel):
         return v
 
 
+#: Price providers carney can use (PX-2). Stooq is not one: since 2026 its downloads need a key
+#: obtained through a captcha, and every page runs a browser check that scripts may not bypass.
+PRICE_PROVIDERS = ("yahoo", "tiingo")
+
+
 class PriceSettings(BaseModel):
-    providers: list[str] = Field(default_factory=lambda: ["stooq", "yahoo"])
+    #: Tried in order for each security; tiingo is skipped without an API key.
+    providers: list[str] = Field(default_factory=lambda: ["yahoo", "tiingo"])
     benchmarks: list[str] = Field(default_factory=lambda: ["SPY", "IWM", "QQQ"])
     #: Absolute daily close-to-close change above which a bar is flagged as suspicious (PX-3).
     jump_threshold: float = Field(default=0.5, gt=0)
     tiingo_api_key: SecretStr | None = None
+    #: Request budgets. Yahoo publishes no limit and answers bursts with 429; Tiingo's free tier
+    #: allows 50 requests an hour.
+    yahoo_requests_per_hour: int = Field(default=1800, ge=1, le=7200)
+    tiingo_requests_per_hour: int = Field(default=50, ge=1)
+
+    @field_validator("providers")
+    @classmethod
+    def _known_providers(cls, v: list[str]) -> list[str]:
+        names = [name.strip().lower() for name in v]
+        unknown = [name for name in names if name not in PRICE_PROVIDERS]
+        if unknown:
+            hint = (
+                " (Stooq now blocks scripted downloads, so carney cannot use it)"
+                if "stooq" in unknown
+                else ""
+            )
+            raise ValueError(
+                f"unknown price provider(s) {', '.join(unknown)}{hint}; "
+                f"choose from {', '.join(PRICE_PROVIDERS)}"
+            )
+        if not names:
+            raise ValueError("at least one price provider is needed")
+        return list(dict.fromkeys(names))
+
+    @field_validator("benchmarks")
+    @classmethod
+    def _benchmark_symbols(cls, v: list[str]) -> list[str]:
+        return list(dict.fromkeys(symbol.strip().upper().replace(".", "-") for symbol in v))
 
 
 class OpenFigiSettings(BaseModel):

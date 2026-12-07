@@ -28,7 +28,7 @@ It does **not** trade or connect to a broker, give investment advice, serve more
 | House Clerk Financial Disclosure | Congress trade reports (PTRs), House |
 | Senate eFD | Congress trade reports (PTRs), Senate |
 | OpenFIGI | CUSIP → ticker mapping |
-| Stooq, Yahoo Finance, optional free-tier keys (e.g. Tiingo) | Daily prices, splits, dividends |
+| Yahoo Finance; Tiingo with a free API key | Daily prices, splits, dividends |
 
 Things to know about the data:
 
@@ -36,6 +36,7 @@ Things to know about the data:
 - Form 144 coverage effectively starts in 2023, and structured 13D/G filings in December 2024.
 - Congress amounts are disclosed as ranges, and some PTRs are scanned handwritten forms.
 - Free price data lacks most delisted tickers, so each backtest reports its survivorship bias.
+- Stooq, once a common free price source, now blocks scripted downloads, so carney does not use it.
 
 ## Quick start (Docker)
 
@@ -68,6 +69,11 @@ docker compose exec worker carney ingest backfill
 The backfill loads the SEC's quarterly data sets (about 30 downloads, under an hour), then fetches filings one
 by one for the months after the latest data set. You can stop it and run it again: it picks up where it left
 off.
+
+Prices are fetched every weekday evening after the US close, for every company in the filings and the benchmarks
+(SPY, IWM, QQQ). The first run fetches full histories and takes a few hours at Yahoo's default pace; later runs
+fetch only the new days. A free [Tiingo](https://www.tiingo.com) key (`prices.tiingo_api_key`) adds a fallback
+for listed companies Yahoo fails on.
 
 ## Using it
 
@@ -102,6 +108,7 @@ carney ingest latest         new filings from EDGAR's latest-filings feed (the h
 carney ingest catch-up       the daily indexes since the last pass, retrying failures (the nightly job)
 carney ingest reparse        parse archived filings again: failed ones, --outdated, or --accession
 carney ingest retry          retry failures now: fetch again, or parse the archived copy (--id)
+carney ingest prices         daily prices, splits and dividends (the nightly job; --ticker, --full)
 carney db upgrade            create the schema or apply pending migrations
 carney db status             show applied vs. expected migrations
 carney config check          validate configuration
@@ -150,6 +157,7 @@ src/carney/
   ingest/          run records, resume cursors, failure records
   net/             SEC HTTP client and the shared rate limiter
   sources/sec/     EDGAR formats, the per-filing work queue, Forms 3/4/5 (ownership/)
+  sources/prices/  price providers (Yahoo, Tiingo), adjustments and checks, the nightly update
   archive.py       write-once archive of fetched documents
 web/               SvelteKit UI (static build, TypeScript, Tailwind, shadcn-svelte)
 tests/             unit/ (no database) and integration/ (PostgreSQL)
