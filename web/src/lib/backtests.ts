@@ -252,7 +252,12 @@ const LABELS: Record<string, string> = {
 	max_holdings: 'Largest holdings only',
 	days_after_quarter: 'Days after quarter end',
 	manager: 'Manager CIK',
-	managers: 'Manager CIKs'
+	managers: 'Manager CIKs',
+	members: 'Members (Bioguide IDs)',
+	owners: 'Whose trades',
+	asset_classes: 'Assets',
+	min_amount: 'Amount at least ($)',
+	amount: 'Weigh by amount'
 };
 
 function labelOf(name: string): string {

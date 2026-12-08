@@ -3567,6 +3567,10 @@ export interface components {
 		};
 		/** RunDetail */
 		RunDetail: {
+			/** As Held Label */
+			as_held_label: string;
+			/** As Held Note */
+			as_held_note: string;
 			attempts: components['schemas']['Attempts'];
 			bias: components['schemas']['BiasReport'] | null;
 			/**
@@ -3886,6 +3890,10 @@ export interface components {
 		};
 		/** StrategyInfo */
 		StrategyInfo: {
+			/** As Held Label */
+			as_held_label: string;
+			/** As Held Note */
+			as_held_note: string;
 			/** Description */
 			description: string;
 			/** Name */
@@ -3977,6 +3985,11 @@ export interface components {
 		TradeFiling: {
 			/** Accession */
 			accession: string;
+			/**
+			 * Source
+			 * @default sec
+			 */
+			source: string;
 			/** Url */
 			url: string | null;
 		};

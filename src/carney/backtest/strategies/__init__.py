@@ -5,7 +5,12 @@ from __future__ import annotations
 import importlib
 from collections.abc import Iterable
 
-from carney.backtest.strategies import events, form13f, insider  # noqa: F401 (registers its templates)
+from carney.backtest.strategies import (  # noqa: F401 (registers its templates)
+    congress,
+    events,
+    form13f,
+    insider,
+)
 
 
 def load(extra_modules: Iterable[str] = ()) -> None:

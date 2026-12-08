@@ -279,6 +279,15 @@
 
 		<MemberReturns member={ref} />
 
+		{#if p.bioguide_id}
+			<p class="text-sm text-muted-foreground">
+				<a href="/backtests/new?strategy=congress_copy&members={p.bioguide_id}" class="underline">
+					Backtest copying this member
+				</a>: buying their purchases the day after each report was filed, next to buying them on the
+				trade date.
+			</p>
+		{/if}
+
 		<Disclaimer />
 	</div>
 {/if}

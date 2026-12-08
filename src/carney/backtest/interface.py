@@ -184,6 +184,13 @@ class Strategy(ABC):
     Params: ClassVar[type[RunParams]] = RunParams
     #: Which disclosures it follows (for the bias report's unparsed-document counts).
     sources: ClassVar[tuple[str, ...]] = ()
+    #: What ``as_held`` is called and what it means, for the report.
+    as_held_label: ClassVar[str] = "As held"
+    as_held_note: ClassVar[str] = (
+        "“As held” enters each disclosed portfolio at its as-of date (a 13F’s quarter end) with "
+        "no costs: no copier could have had it, and the gap to the strategy is the cost of "
+        "waiting for the filing."
+    )
 
     @abstractmethod
     def decisions(self, ctx: DataContext, params: RunParams) -> Iterable[Decision]:

@@ -98,7 +98,7 @@ Phase 3 checked by hand on the dev database, December 2026:
 | S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ✅ |
 | S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ✅ |
 | S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ✅ |
-| S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ⬜ |
+| S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ✅ |
 
 ## Later phases (SRS Appendix A)
 
@@ -1294,3 +1294,31 @@ typed in the API (`BiasReport`).
   1280 px and at a 390 px viewport; the feed's first page answers in 30 ms.
 - Tests (`tests/integration/test_member_api.py`): every filter, member and company scope,
   unknown ones, amount order, CSV, and the chart's Congress events.
+
+### S-36 Congress copy template
+
+- `congress_copy` (`backtest/strategies/congress.py`, BT-2e) buys members' purchases at the
+  first open after each report's filing date (BT-1) and holds them `hold_days`. Several purchases
+  of one security in one report are one position. Parameters: members (Bioguide IDs), or a
+  chamber and party (from the term covering the trade date, not today's); owners (self, spouse,
+  joint, child); asset classes (stock, ETF and options by default, an option bought as its
+  underlying); a minimum amount; and how ranges weigh positions under value sizing (BT-3: lower
+  bound, midpoint, or equal; an open-ended "over $X" counts as X, and the bias report says so).
+- "On the trade date" is its as-held curve: the same purchases bought at the first open on or
+  after the trade date, at no cost, which no copier could. A strategy now names its as-held
+  curve and explains it (`as_held_label`, `as_held_note`, in the strategy list and run detail);
+  13F strategies keep "As held".
+- Bias report (BT-8): assets mapped to no priced security are unresolved; Treasuries, bonds and
+  private holdings (mapped as not securities) are left out, never counted; reports carney
+  couldn't read and nobody entered rows for, filed in the period, are counted per chamber; and a
+  note says amendments, corrections and asset mappings use today's knowledge. The run snapshot
+  records the latest Congress filing date.
+- The trade log links Congress reports (`house:DocID` in a trade's ref) to their originals, as it
+  does EDGAR filings. The member page links to a backtest of the member.
+- Checked on the dev database: 2026, 60-day hold, holdout from July, in about a second; 49
+  positions entered; most purchases are skipped for want of prices (only 260 securities are
+  priced there), and the run says so. The run page at 1280 px.
+- Tests (`tests/integration/test_backtest_congress.py`): one position per report and security,
+  entry after the filing date, the trade-date curve, members, chamber and party at the trade
+  date, owners, minimum amount, the three weightings, unresolved and left-out assets, unread
+  reports, the snapshot, filing links and labels.
