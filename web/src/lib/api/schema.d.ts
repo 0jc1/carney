@@ -276,6 +276,111 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/congress/documents': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Documents
+		 * @description Congress reports, the latest filed first. ``open``: unparsed or failed, with no rows
+		 *     entered by hand yet (CG-4).
+		 */
+		get: operations['list_documents_api_congress_documents_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/documents/{source}/{doc_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get Document
+		 * @description A report with every row: read from the document and entered by hand.
+		 */
+		get: operations['get_document_api_congress_documents__source___doc_id__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/documents/{source}/{doc_id}/rows': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Add Row
+		 * @description Enter a row by hand (a scanned report's, or a correction of a parsed row).
+		 */
+		post: operations['add_row_api_congress_documents__source___doc_id__rows_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/documents/{source}/{doc_id}/rows/{row_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Update Row
+		 * @description Change a row entered by hand.
+		 */
+		put: operations['update_row_api_congress_documents__source___doc_id__rows__row_id__put'];
+		post?: never;
+		/**
+		 * Delete Row
+		 * @description Delete a row entered by hand (rows read from the document are hidden instead).
+		 */
+		delete: operations['delete_row_api_congress_documents__source___doc_id__rows__row_id__delete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/documents/{source}/{doc_id}/rows/{row_id}/hidden': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Hide Row
+		 * @description Hide a row (wrong, or a duplicate), or show it again.
+		 */
+		put: operations['hide_row_api_congress_documents__source___doc_id__rows__row_id__hidden_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/cusips': {
 		parameters: {
 			query?: never;
@@ -1171,6 +1276,70 @@ export interface components {
 			/** Previous Managers */
 			previous_managers: number;
 		};
+		/** CongressDocumentDetail */
+		CongressDocumentDetail: {
+			/** Doc Id */
+			doc_id: string;
+			/**
+			 * Filed Date
+			 * Format: date
+			 */
+			filed_date: string;
+			/** Filer Name */
+			filer_name: string;
+			/** Kind */
+			kind: string;
+			/** Manual Rows */
+			manual_rows: number;
+			/** Pages */
+			pages: number | null;
+			/** Parse Status */
+			parse_status: string;
+			politician: components['schemas']['PoliticianRef'];
+			/** Rows */
+			rows: components['schemas']['CongressRow'][];
+			/** Source */
+			source: string;
+			/** State Dst */
+			state_dst: string | null;
+			/** Txn Count */
+			txn_count: number;
+			/** Unparsed Reason */
+			unparsed_reason: string | null;
+			/** Url */
+			url: string | null;
+		};
+		/** CongressDocumentInfo */
+		CongressDocumentInfo: {
+			/** Doc Id */
+			doc_id: string;
+			/**
+			 * Filed Date
+			 * Format: date
+			 */
+			filed_date: string;
+			/** Filer Name */
+			filer_name: string;
+			/** Kind */
+			kind: string;
+			/** Manual Rows */
+			manual_rows: number;
+			/** Pages */
+			pages: number | null;
+			/** Parse Status */
+			parse_status: string;
+			politician: components['schemas']['PoliticianRef'];
+			/** Source */
+			source: string;
+			/** State Dst */
+			state_dst: string | null;
+			/** Txn Count */
+			txn_count: number;
+			/** Unparsed Reason */
+			unparsed_reason: string | null;
+			/** Url */
+			url: string | null;
+		};
 		/**
 		 * CongressMembers
 		 * @description Load members of Congress, their terms and committees (the daily jobs do it weekly).
@@ -1181,6 +1350,67 @@ export interface components {
 			 * @enum {string}
 			 */
 			job: 'congress-members';
+		};
+		/** CongressRow */
+		CongressRow: {
+			/** Amount High */
+			amount_high: number | null;
+			/** Amount Low */
+			amount_low: number;
+			/** Amount Text */
+			amount_text: string;
+			/** Asset Class */
+			asset_class: string;
+			/** Asset Key */
+			asset_key: string;
+			/** Asset Text */
+			asset_text: string;
+			/** Comment */
+			comment: string | null;
+			/** Corrects Row No */
+			corrects_row_no: number | null;
+			/** Current */
+			current: boolean;
+			/** Description */
+			description: string | null;
+			/** Filing Status */
+			filing_status: string | null;
+			/** Flags */
+			flags: string[];
+			/** Hidden */
+			hidden: boolean;
+			/** Id */
+			id: number;
+			issuer: components['schemas']['IssuerRef'] | null;
+			/** Lag Days */
+			lag_days: number;
+			/** Late */
+			late: boolean;
+			/** Location */
+			location: string | null;
+			/** Method */
+			method: string;
+			/** Notification Date */
+			notification_date: string | null;
+			/** Owner */
+			owner: string;
+			/** Row No */
+			row_no: number;
+			/** Stated Ticker */
+			stated_ticker: string | null;
+			/** Subholding Of */
+			subholding_of: string | null;
+			/** Superseded By Id */
+			superseded_by_id: number | null;
+			/** Ticker */
+			ticker: string | null;
+			/**
+			 * Txn Date
+			 * Format: date
+			 */
+			txn_date: string;
+			/** Txn Type */
+			txn_type: string;
 		};
 		/** ConsensusPage */
 		ConsensusPage: {
@@ -1421,6 +1651,13 @@ export interface components {
 			value: number;
 			/** Value Share */
 			value_share: number | null;
+		};
+		/** DocumentPage */
+		DocumentPage: {
+			/** Items */
+			items: components['schemas']['CongressDocumentInfo'][];
+			/** Total */
+			total: number;
 		};
 		/**
 		 * EquityCurves
@@ -1928,6 +2165,11 @@ export interface components {
 			full: components['schemas']['CurveStats'];
 			holdout: components['schemas']['CurveStats'] | null;
 			train: components['schemas']['CurveStats'] | null;
+		};
+		/** HiddenBody */
+		HiddenBody: {
+			/** Hidden */
+			hidden: boolean;
 		};
 		/**
 		 * Holder
@@ -2534,6 +2776,26 @@ export interface components {
 			train: components['schemas']['PeriodReport'] | null;
 		};
 		/**
+		 * PoliticianRef
+		 * @description A member of Congress, or a report filer matched to no member (no Bioguide ID).
+		 */
+		PoliticianRef: {
+			/** Bioguide Id */
+			bioguide_id: string | null;
+			/** Chamber */
+			chamber: string | null;
+			/** District */
+			district: number | null;
+			/** Id */
+			id: number;
+			/** Name */
+			name: string;
+			/** Party */
+			party: string | null;
+			/** State */
+			state: string | null;
+		};
+		/**
 		 * PositionPoint
 		 * @description A position in one quarter, as reported (shares not adjusted for later splits).
 		 */
@@ -2691,6 +2953,52 @@ export interface components {
 			officer_title: string | null;
 			/** Other Text */
 			other_text: string | null;
+		};
+		/**
+		 * RowBody
+		 * @description A row entered by hand (CG-6).
+		 */
+		RowBody: {
+			/** Amount */
+			amount: string;
+			/**
+			 * Asset Class
+			 * @enum {string}
+			 */
+			asset_class: 'stock' | 'etf' | 'option' | 'fund' | 'bond' | 'government' | 'crypto' | 'other';
+			/** Asset Text */
+			asset_text: string;
+			/** Comment */
+			comment?: string | null;
+			/** Corrects Row No */
+			corrects_row_no?: number | null;
+			/** Description */
+			description?: string | null;
+			/**
+			 * Filing Status
+			 * @default new
+			 * @enum {string}
+			 */
+			filing_status: 'new' | 'amended';
+			/** Notification Date */
+			notification_date?: string | null;
+			/**
+			 * Owner
+			 * @enum {string}
+			 */
+			owner: 'self' | 'spouse' | 'joint' | 'dependent';
+			/** Ticker */
+			ticker?: string | null;
+			/**
+			 * Txn Date
+			 * Format: date
+			 */
+			txn_date: string;
+			/**
+			 * Txn Type
+			 * @enum {string}
+			 */
+			txn_type: 'purchase' | 'sale' | 'partial_sale' | 'exchange';
 		};
 		/** Run */
 		Run: {
@@ -3765,6 +4073,215 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['AssetMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	list_documents_api_congress_documents_get: {
+		parameters: {
+			query?: {
+				view?: 'open' | 'unparsed' | 'failed' | 'all';
+				q?: string | null;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DocumentPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	get_document_api_congress_documents__source___doc_id__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				source: 'house' | 'senate';
+				doc_id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CongressDocumentDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	add_row_api_congress_documents__source___doc_id__rows_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				source: 'house' | 'senate';
+				doc_id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RowBody'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CongressDocumentDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_row_api_congress_documents__source___doc_id__rows__row_id__put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				source: 'house' | 'senate';
+				doc_id: string;
+				row_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RowBody'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CongressDocumentDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	delete_row_api_congress_documents__source___doc_id__rows__row_id__delete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				source: 'house' | 'senate';
+				doc_id: string;
+				row_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CongressDocumentDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	hide_row_api_congress_documents__source___doc_id__rows__row_id__hidden_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				source: 'house' | 'senate';
+				doc_id: string;
+				row_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HiddenBody'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CongressDocumentDetail'];
 				};
 			};
 			/** @description Validation Error */

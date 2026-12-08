@@ -375,6 +375,7 @@ def congress_counts(session: Session, source: SourceInfo) -> dict[str, int]:
         "members": members,
         "unmatched_filers": unmatched,
         "assets_to_review": congress.assets_to_review(session),
+        "documents_to_enter": congress.open_documents(session, source.filing_source),
         "electronic_parsed_permille": round(1000 * electronic_parsed / electronic)
         if electronic
         else 0,

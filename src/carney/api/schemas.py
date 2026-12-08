@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from carney.db.models import Filer, Filing, FilingOwner, Issuer
+from carney.db.models import Filer, Filing, FilingOwner, Issuer, Politician
 
 TradeType = Literal[
     "open_market_buy",
@@ -45,6 +45,31 @@ class IssuerRef(BaseModel):
     @classmethod
     def of(cls, issuer: Issuer) -> IssuerRef:
         return cls(id=issuer.id, cik=issuer.cik, name=issuer.name, ticker=issuer.ticker)
+
+
+class PoliticianRef(BaseModel):
+    """A member of Congress, or a report filer matched to no member (no Bioguide ID)."""
+
+    id: int
+    bioguide_id: str | None
+    name: str
+    #: house | senate
+    chamber: str | None
+    state: str | None
+    district: int | None
+    party: str | None
+
+    @classmethod
+    def of(cls, politician: Politician) -> PoliticianRef:
+        return cls(
+            id=politician.id,
+            bioguide_id=politician.bioguide_id,
+            name=politician.full_name,
+            chamber=politician.chamber,
+            state=politician.state,
+            district=politician.district,
+            party=politician.party,
+        )
 
 
 class FilerRef(BaseModel):

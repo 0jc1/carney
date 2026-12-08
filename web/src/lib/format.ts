@@ -20,6 +20,27 @@ export function moneyExact(value: number | null | undefined): string {
 	return value === null || value === undefined ? '' : usd.format(value);
 }
 
+/**
+ * A reported amount range, never one number (CG-3): "$1K–$15K", "over $50M" (no upper bound:
+ * the report says "Over $50,000,000", stored as 50,000,001 and up), "$2,500" (exact).
+ */
+export function range(low: number | null | undefined, high: number | null | undefined): string {
+	if (low === null || low === undefined) return '—';
+	if (high === null || high === undefined) return `over ${money(low - 1)}`;
+	if (high === low) return money(low);
+	return `${money(low)}–${money(high)}`;
+}
+
+/** The exact range, for tooltips. */
+export function rangeExact(
+	low: number | null | undefined,
+	high: number | null | undefined
+): string {
+	if (low === null || low === undefined) return '';
+	if (high === null || high === undefined) return `Over ${moneyExact(low - 1)}`;
+	return high === low ? moneyExact(low) : `${moneyExact(low)} – ${moneyExact(high)}`;
+}
+
 export function price(value: number | null | undefined): string {
 	if (value === null || value === undefined) return '—';
 	const digits = value !== 0 && Math.abs(value) < 1 ? 4 : 2;

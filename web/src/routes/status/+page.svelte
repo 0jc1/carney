@@ -68,6 +68,7 @@
 		members: 'Members',
 		unmatched_filers: 'Unmatched filers',
 		assets_to_review: 'Assets to review',
+		documents_to_enter: 'Scans without rows',
 		electronic_parsed_permille: 'Electronic reports read'
 	};
 	/** Counts given in thousandths, shown as a percentage. */

@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Assets from './Assets.svelte';
+	import Documents from './Documents.svelte';
 
-	/** Review tabs: more join as Congress sources grow (unparsed reports, unmatched filers). */
-	const TABS = { assets: 'Assets to map' } as const;
+	/** Review tabs. */
+	const TABS = { documents: 'Unparsed reports', assets: 'Assets to map' } as const;
 	type Tab = keyof typeof TABS;
 
 	const requested = $derived(page.url.searchParams.get('tab'));
-	const tab = $derived<Tab>(requested && requested in TABS ? (requested as Tab) : 'assets');
+	const tab = $derived<Tab>(requested && requested in TABS ? (requested as Tab) : 'documents');
 </script>
 
 <svelte:head><title>Congress reports · carney</title></svelte:head>
@@ -34,5 +35,5 @@
 		{/each}
 	</nav>
 
-	{#if tab === 'assets'}<Assets />{/if}
+	{#if tab === 'documents'}<Documents />{:else if tab === 'assets'}<Assets />{/if}
 </div>

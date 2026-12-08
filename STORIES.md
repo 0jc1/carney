@@ -94,7 +94,7 @@ Phase 3 checked by hand on the dev database, December 2026:
 | S-29 | As a user, members of Congress are known with their chamber, state, district, party, terms and current committees, and every report's filer is matched to one. | CG-7 | ✅ |
 | S-30 | As a user, House trade reports (PTRs) since 2020 are loaded daily: each transaction's member, owner, asset, type, dates and amount range, with its reporting lag and late filings flagged; scanned reports are listed as unparsed. | CG-1 to CG-4, CG-8, ING-6 | ✅ |
 | S-31 | As a user, the assets members traded are linked to companies and priced securities by ticker or name, and I review and override the ones that aren't. | ID-3, ID-4 | ✅ |
-| S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ⬜ |
+| S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ✅ |
 | S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ⬜ |
 | S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ⬜ |
 | S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ⬜ |
@@ -1161,3 +1161,28 @@ typed in the API (`BiasReport`).
   `tests/integration/test_congress_api.py`): company names from asset text, name agreement,
   every resolution path, mapping after loading, linking after the price job, overrides
   winning and surviving, the review list, override validation and removal.
+
+### S-32 Unparsed reports and rows entered by hand
+
+- `/status/congress` ("Unparsed reports") lists the reports carney couldn't read: scans (filed
+  on paper) and failures, with the member, the filing date, the reason, the page count and a
+  link to the original (CG-4). "To enter" shows those with no rows entered yet; the House card
+  counts them. API: `GET /api/congress/documents?view=open|unparsed|failed|all`.
+- The report page `/congress/{house|senate}/{id}` shows its rows, read from the document and
+  entered by hand: owner, asset (with its mapped ticker and company), type, dates, the amount
+  as a range ("$1K–$15K", "over $50M", exact on hover; CG-3), lag and a late badge, flags, and
+  why a row doesn't count (hidden, corrected, amended later).
+- Rows entered by hand (CG-6): a scan's rows are typed in; a parsed row is corrected (the
+  manual row stands in for it) or hidden; rows entered by hand are edited or deleted. Amounts
+  are typed as the report gives them (the form offers the standard ranges). Each change
+  recomputes the row's lag, late flag and checks, which rows amending rows supersede, and the
+  asset's mapping. Re-parsing replaces only the rows read from the document. Errors (an amount
+  that isn't one, a ticker that isn't one, a correction of a row the report doesn't have) show
+  at their field. API: `GET /api/congress/documents/{source}/{id}`, `POST .../rows`,
+  `PUT`/`DELETE .../rows/{row_id}`, `PUT .../rows/{row_id}/hidden`.
+- Checked in Chrome against the dev database: the review tab lists this year's 58 House scans;
+  a parsed report and a scan render at 1280 px and at a 390 px viewport (tables scroll
+  sideways; long descriptions are clamped, in full on hover).
+- Tests (`tests/integration/test_congress_api.py`): the list and its views, entering a scan's
+  rows (lag, late, key), correcting, editing (an open-ended amount), hiding, deleting, refusing
+  to edit or delete parsed rows, field errors, unknown reports.
