@@ -3,7 +3,7 @@
 Self-hosted web app to collect, explore and backtest US public trading disclosures from corporate insiders,
 institutional managers (13F), 5%+ holders and members of Congress.
 
-> **Status:** under construction: delivery phases 1 (insider filings, prices), 2 (13F holdings) and 3 (backtests) are done; phase 4 (Congress) is next. Requirements are in [docs/SRS.md](docs/SRS.md);
+> **Status:** under construction: delivery phases 1 (insider filings, prices), 2 (13F holdings), 3 (backtests) and 4 (Congress) are done; phase 5 (5% holders, Form 144, watchlists and alerts, sweeps) is next. Requirements are in [docs/SRS.md](docs/SRS.md);
 > what works so far is tracked in [STORIES.md](STORIES.md).
 
 ## What it does
@@ -91,17 +91,18 @@ for listed companies Yahoo fails on.
 
 ## Using it
 
-- **Feed:** new insider transactions, newest disclosure first. Filter by trade type, role, form, value,
-  dates, 10b5-1 plan and derivative or not; the filters are kept in the URL, so a filtered feed can be
-  bookmarked. Sort by disclosure date, trade date or value.
+- **Feed:** new disclosures, newest first, a tab per source. Insider transactions filter by trade type, role,
+  form, value, dates, 10b5-1 plan and derivative or not, and sort by disclosure date, trade date or value.
+  Congress trades filter by chamber, type, owner, asset, minimum amount, report date and late reporting. The
+  filters are kept in the URL, so a filtered feed can be bookmarked.
 - **Search** (also the box at the top of every page): companies by name, ticker, former ticker or CIK,
-  insiders by name in either order ("tim cook" finds COOK TIMOTHY D), and funds (13F managers) by name or
-  CIK.
+  insiders by name in either order ("tim cook" finds COOK TIMOTHY D), funds (13F managers) by name or
+  CIK, and members of Congress by name, Bioguide ID or House seat ("MO-4").
 - **Company page:** a price chart with the insiders' open-market buys and sells marked on it (at the trade
   or the disclosure date), open-market buying and selling over the last 90 and 365 days, every insider with
   what they bought and sold, and the company's transactions. Its institutional ownership from 13F reports:
   holders by quarter, how many opened, added to, reduced and sold out of positions, and each quarter's holders
-  with their changes.
+  with their changes. Members of Congress's trades in it, also marked on the chart.
 - **Insider page:** the companies they report at, their roles, their transactions, and the returns after each
   open-market purchase and sale: from the first open after the filing was public to 5, 20, 60 and 120 trading
   days later, raw and against SPY, with averages.
@@ -109,21 +110,25 @@ for listed companies Yahoo fails on.
   change from the quarter before (new, added, reduced, sold out; adjusted for splits), weights, long value
   by quarter, sectors, top-10 weight, turnover and the filings behind it. Each position opens to its
   history. Values are as reported at the quarter's end; 13F reports are public up to 45 days later.
+- **Member page** (`/member/<Bioguide ID>`): a member of Congress's terms and committees, how late they
+  report trades, their trades as reported (amounts are ranges), the holdings their trades imply, and returns
+  after their trades from the report's filing date and, not achievable, from the trade date. Reports carney
+  couldn't read (scans) are listed with links, and their rows can be entered by hand.
 - **Screeners** (`/screeners`): the 13F consensus: which securities managers held most, bought and sold most
   on net, and opened new positions in, for any quarter (by default the latest one whose 45-day filing
   deadline has passed; a quarter still being filed is marked as incomplete). Insider clusters: companies
   where several insiders, or the CEO or CFO, bought on the open market within a window, dated by the filing
-  that completed the cluster.
+  that completed the cluster. The largest Congress trades reported lately.
 - **Feed returns:** above the feed, the forward returns of every event matching its filters (5 to 120
   trading days, raw and against a benchmark), from the first open after each filing was public.
 - **Backtests** (`/backtests`): templates for insider clusters, any feed filter, copying one fund or several,
-  and the 13F consensus top N. A form made from each template's parameters sets the period, holdout split,
+  the 13F consensus top N, and copying members of Congress (chosen members, or a chamber or party). A form made from each template's parameters sets the period, holdout split,
   capital, sizing, costs and slippage, and what happens when prices stop. Runs go to the worker with progress
   and cancel. Each run shows its equity curve against the benchmarks (and, for 13F, the "as-held" result no
-  copier could get), metrics for training, holdout and the whole period, year by year, its trades with their
+  copier could get; for Congress, buying on the trade date), metrics for training, holdout and the whole period, year by year, its trades with their
   filings, and a bias report of the signals it skipped and why. Every run is kept: the attempt log counts the
   variants tried, and up to five runs can be compared.
-- **Status:** per source (insider filings, 13F holdings), the latest filing loaded, counts, queued and
+- **Status:** per source (insider filings, 13F holdings, House and Senate reports), the latest filing loaded, counts, queued and
   failed documents, rows with data-quality flags (implausible prices, holdings that don't add up, prices far
   outside the day's range, 13F totals that don't match the cover page, guessed amendment types), the
   worker, jobs and runs. Start, cancel and retry jobs from here.
@@ -205,12 +210,14 @@ src/carney/
   queries/         read queries behind the API: feed, search, entity pages, status
   analytics/       returns after disclosures, insider roles and clusters, returns after filtered events
   backtest/        engine (no look-ahead), price loader, metrics, bias report, point-in-time 13F, runs
-  backtest/strategies/  templates: insider clusters, event filter, fund copy, multi-fund, 13F consensus
+  backtest/strategies/  templates: insider clusters, event filter, fund copy, multi-fund, 13F consensus,
+                   Congress copy
   db/              SQLAlchemy models, engine, Alembic migrations
   jobs/            procrastinate job queue: tasks and schedules
   ingest/          run records, resume cursors, failure records
-  net/             SEC and OpenFIGI HTTP clients and the shared rate limiter
+  net/             SEC, Congress and OpenFIGI HTTP clients and the shared rate limiters
   sources/sec/     EDGAR formats, the per-filing work queue, Forms 3/4/5 (ownership/), 13F (form13f/)
+  sources/congress/  members, House and Senate trade reports (PTRs), assets to securities, rows by hand
   sources/identifiers/  CUSIPs: validation and repair, mapping to tickers (OpenFIGI, names), SEC's 13(f) list
   sources/prices/  price providers (Yahoo, Tiingo), adjustments and checks, the nightly update
   archive.py       write-once archive of fetched documents

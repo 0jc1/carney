@@ -100,6 +100,19 @@ Phase 3 checked by hand on the dev database, December 2026:
 | S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ✅ |
 | S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ✅ |
 
+Phase 4 checked by hand on the dev database (this year's House reports), December 2026:
+
+- Reports: 437 electronic House PTRs, all parsed (acceptance #1 asks 95%), and 58 scans listed as
+  unparsed with links. 20 rows drawn at random were compared with a separate text extraction of
+  their archived PDFs: date, type, both ends of the amount range and the asset's name match in
+  all 20 (acceptance #2).
+- Senate: not checked live. The eFD refused scripted access from this machine during planning,
+  and turning the source on accepts its terms for the operator (see S-33).
+- Pages: member, trades, holdings and returns, the Congress feed and screener, a company's chart
+  and trades, search and the unparsed list all answer within 120 ms (NF-P1's 1 s), and were
+  looked at in Chrome at 1280 px and at a 390 px viewport (S-34, S-35).
+- The Congress template ran end to end with its bias report (S-36, acceptance #5).
+
 ## Later phases (SRS Appendix A)
 
 - **Phase 5:** Schedules 13D/G, Form 144, watchlists and alerts, parameter sweeps, polish (13D-1 to
