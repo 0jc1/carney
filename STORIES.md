@@ -49,10 +49,21 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 - Pages respond within NF-P1's 1 s: fund page, screener, company holders and search (see S-18
   to S-20). They were clicked through in the browser and render at 390 px wide.
 
+## Phase 3: backtest engine, insider and 13F templates, attempt log, bias report
+
+| # | Story | SRS | Status |
+|---|---|---|---|
+| S-21 | As a user, a backtest engine fills each decision no earlier than the first open after its disclosure was public, with costs, slippage, position sizing and limits, total-return prices, and delisted securities sold or written off; tests prove it can't look ahead. | BT-1, BT-3, BT-4, BT-11, NF-M3 | ✅ |
+| S-22 | As a user, every backtest is stored for good with its parameters and the data it saw, runs in the background with progress and can be cancelled, and the log shows how many variants I have tried. | BT-7, BT-13, AD-2 | ⬜ |
+| S-23 | As a user, a backtest reports its equity curve against benchmarks and its returns, risk and trading statistics, year by year, with the holdout period shown apart as the only out-of-sample evidence. | BT-5, BT-6 | ⬜ |
+| S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ⬜ |
+| S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ⬜ |
+| S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ⬜ |
+| S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ⬜ |
+| S-28 | As a user, I start, follow, read and compare backtests in the UI, with the notice that backtests don't predict future results. | BT-5 to BT-7, BT-12, BT-13, NF-C3, NF-U2 | ⬜ |
+
 ## Later phases (SRS Appendix A)
 
-- **Phase 3:** backtest engine with no-look-ahead tests, insider and 13F templates, attempt log, bias
-  report (BT-1 to BT-13, AN-5, NF-M3).
 - **Phase 4:** Congress PTRs (House, then Senate), member pages and templates (CG-1 to CG-8, UI-5).
 - **Phase 5:** Schedules 13D/G, Form 144, watchlists and alerts, parameter sweeps, polish (13D-1 to
   13D-3, 144-1, 144-2, AL-1 to AL-5, BT-10).
@@ -703,3 +714,51 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
   isn't a seller; a company under two CUSIPs is one security; calls), holders' order, changes,
   filters, sorting, paging past the end and CSV, another company's CUSIP refused, and funds in
   search by name and CIK, larger first.
+
+### S-21 Backtest engine
+
+`carney/backtest/` simulates strategies that copy disclosures, day by day.
+
+- Strategies (BT-11, `interface.py`): a class with a name, a Pydantic parameter model (whose
+  JSON Schema the UI will render) and a `decisions` method, registered with `@register`. A
+  decision says when its information became public (`public_date`, and `accepted_at` when EDGAR
+  gave one) and what to do:
+  - `open`: open a position in each item and hold it (event strategies);
+  - `target`: rebalance to the items' weights, the rest in cash (copy strategies). `normalize`
+    spreads unpriced items' weight over the priced ones (scaled to 100%).
+  - Items carry the disclosed dollars (for value sizing and the bias report) and, when they
+    can't be traded, why (unresolved, no prices, price mismatch).
+- Entry (BT-1): the first open on or after `earliest_entry` (shared with the insider returns of
+  S-10): that day's open if EDGAR accepted the filing before 9:30 ET, else the next trading day's;
+  without an acceptance time (data set rows, 13F), the first open after the public date. A missing
+  bar waits up to 6 calendar days. A `target` public before the period starts applies on its first
+  day.
+- Prices (`prices.py`): total return (`adj_close`, the open scaled by `adj_close / close`), so a
+  split or dividend during a hold needs no bookkeeping. Loaded with one query per 500 securities
+  into NumPy arrays; the calendar is the first benchmark's trading days. The engine reads them only
+  through `PriceView`, pinned to the simulated day: asking for a later day raises
+  `LookAheadError` (NF-M3).
+- Each day (`engine.py`): sell held securities whose prices stopped for more than 6 days, at their
+  last close or at zero (BT-4, `on_missing_prices`); rebalance at the open (sells first, trades
+  under 0.1% of equity skipped); open new positions at the open; exit holds at the close of their
+  `hold_days`-th day; mark at the close and accrue interest on cash.
+- Parameters (BT-3): period, capital, costs and slippage in basis points per side (10 and 0), cash
+  rate, and for event strategies sizing (`equal`: one slot of equity / `max_positions`; `value`:
+  the day's new positions share their slots by dollars disclosed), `max_positions`, `max_weight`
+  and `hold_days`. Purchases never overdraw the cash; the largest disclosures fill first. A
+  security already held isn't bought again: its hold is extended.
+- Output: the daily equity, cash and exposure; round trips (first purchase to sale, costs in,
+  with the decisions' references); what became of every decision item (entered, pending, or why
+  it was skipped); exits by reason; amounts bought and sold; costs. `as_held_decisions` moves
+  decisions to their holdings' as-of date for BT-9, and `benchmark_curve` buys and holds a
+  benchmark.
+- Tests:
+  - `tests/unit/test_backtest_engine.py`: fills, costs and slippage, sizing, caps, capacity, cash
+    limits, extended holds, entry waits, pending decisions, open trades, both missing-price
+    treatments, a dividend and a split during a hold, cash interest, rebalancing, scaling to
+    100%, drift.
+  - `tests/unit/test_no_lookahead.py` (NF-M3, acceptance #4): a stock that doubles during a day
+    is captured only by a filing accepted before that day's open, not at or after it or without
+    a time. A 13F copy enters after the filing date, not the period end (as-held does). Random
+    decisions never fill before they are public. Rewriting every price after a day leaves the
+    equity before it unchanged. The price view refuses later days.
