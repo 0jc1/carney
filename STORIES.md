@@ -54,7 +54,7 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 | # | Story | SRS | Status |
 |---|---|---|---|
 | S-21 | As a user, a backtest engine fills each decision no earlier than the first open after its disclosure was public, with costs, slippage, position sizing and limits, total-return prices, and delisted securities sold or written off; tests prove it can't look ahead. | BT-1, BT-3, BT-4, BT-11, NF-M3 | ✅ |
-| S-22 | As a user, every backtest is stored for good with its parameters and the data it saw, runs in the background with progress and can be cancelled, and the log shows how many variants I have tried. | BT-7, BT-13, AD-2 | ⬜ |
+| S-22 | As a user, every backtest is stored for good with its parameters and the data it saw, runs in the background with progress and can be cancelled, and the log shows how many variants I have tried. | BT-7, BT-13, AD-2 | ✅ |
 | S-23 | As a user, a backtest reports its equity curve against benchmarks and its returns, risk and trading statistics, year by year, with the holdout period shown apart as the only out-of-sample evidence. | BT-5, BT-6 | ⬜ |
 | S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ⬜ |
 | S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ⬜ |
@@ -762,3 +762,43 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
     a time. A 13F copy enters after the filing date, not the period end (as-held does). Random
     decisions never fill before they are public. Rewriting every price after a day leaves the
     equity before it unchanged. The price view refuses later days.
+
+### S-22 Runs, jobs and the attempt log
+
+- Every backtest is a `strategy_run` row (migration `0009`), never deleted (BT-7). It keeps:
+  - the strategy and its validated parameters, defaults filled in;
+  - its *variant*: a hash of the parameters without the period, capital and benchmarks;
+  - status (queued, running, cancelling, succeeded, failed, cancelled), progress, stage and error;
+  - a snapshot of the data it saw: the latest public date of insider and 13F filings and the
+    latest price;
+  - its report, year-by-year table and bias report.
+  - Its positions go to `run_trade` and its daily values (strategy, as-held, each benchmark) to
+    `run_equity_point`.
+- Runs execute as `carney.backtest.run` jobs on the `analysis` queue (BT-13; `backtest/runner.py`,
+  `jobs/backtest.py`):
+  - progress and stage are saved at most every 2 s (finding signals, loading prices, simulating,
+    saving), and each report checks for a cancel;
+  - cancelling a queued run cancels its job; a running one stops at its next report;
+  - results are saved in one transaction at the end, so a failed or cancelled run has none;
+  - a run with no benchmark prices fails with "run `carney ingest prices`";
+  - the worker marks runs without progress for 15 minutes as failed when it starts.
+- The run's period ends at the latest benchmark price unless an earlier end is given. Items whose
+  security has no usable price history (`price_series` not `ok`) or whose prices probably belong
+  to another security (`mismatch`) are skipped, with the reason.
+- Attempts (BT-7): the number of variants of a strategy, and the runs behind them, on
+  overlapping periods (failed and cancelled runs don't count; a queued run without an end runs
+  to today).
+- Your own strategies (BT-11): any module listed in `[backtest] strategy_modules` is imported
+  and registers its strategies; `interface.py` documents how.
+- API: `GET /api/backtests/strategies` (with each one's parameter JSON Schema), `POST
+  /api/backtests`, `GET /api/backtests` (`strategy`, `status`, `offset`, `limit`), `GET
+  /api/backtests/{id}`, `/equity`, `/trades` (`exit_reason`, `q`, `sort`, `order`, `offset`,
+  `limit`), `/trades.csv`, and `POST /api/backtests/{id}/cancel`.
+- CLI (AD-2): `carney backtest strategies`, `carney backtest run <strategy> -p name=value ...
+  [--queue]` (values are JSON when they parse; lists may be comma-separated), `carney backtest
+  list` and `carney backtest show <id>`, which warns when several variants were tried.
+- Tests (`tests/integration/test_backtests_api.py`, `tests/unit/test_backtest_interface.py`), with
+  a test strategy of fixed signals: queueing writes the job; a run's trades, skips, equity curves
+  and CSV; bad strategies and parameters; no benchmark prices; cancelling queued and running runs
+  and aborting from the queue; attempt counts; stale runs; the CLI; loading a user's strategy
+  module; variants; parameter checks.

@@ -33,6 +33,11 @@ app.add_typer(config_app, name="config")
 app.add_typer(ingest_app, name="ingest")
 rebuild_app = typer.Typer(no_args_is_help=True, help="Rebuild derived tables.")
 app.add_typer(rebuild_app, name="rebuild")
+backtest_app = typer.Typer(
+    no_args_is_help=True,
+    help="Backtests. Every run is kept (the attempt log); not investment advice.",
+)
+app.add_typer(backtest_app, name="backtest")
 
 QueueOption = Annotated[
     bool, typer.Option("--queue", help="Hand the job to the worker instead of running it here")
@@ -144,6 +149,7 @@ def worker(
     migrate: Annotated[bool, typer.Option(help="Apply pending migrations first")] = True,
 ) -> None:
     """Run the background worker: scheduled ingestion, backtests and other jobs."""
+    from carney.backtest.runner import fail_stale
     from carney.db.engine import get_engine
     from carney.ingest.runs import fail_stale_runs
     from carney.jobs.app import configure
@@ -155,6 +161,7 @@ def worker(
         _migrate(settings)
     job_app = configure(settings)
     fail_stale_runs(get_engine())
+    fail_stale(get_engine())
     on_worker_start(get_engine())
     job_app.run_worker(queues=queue or None, concurrency=concurrency, name="carney-worker")
 
@@ -492,6 +499,172 @@ def ingest_prices(
         typer.secho("stopped; run the command again to continue", fg=typer.colors.YELLOW, err=True)
         raise typer.Exit(130) from None
     typer.echo(json.dumps(run.stats, indent=2, sort_keys=True, default=str))
+
+
+def _param_value(raw: str) -> object:
+    """A --param value: JSON when it parses (numbers, true, lists), else the text."""
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        return raw
+
+
+@backtest_app.command("strategies")
+def backtest_strategies() -> None:
+    """List the strategies and their parameters."""
+    from carney.backtest import runner
+
+    for name, cls in sorted(runner.strategies(_settings()).items()):
+        typer.secho(f"{name}: {cls.title}", bold=True)
+        typer.echo(f"  {cls.description}")
+        for field, info in cls.Params.model_fields.items():
+            default = (
+                ""
+                if info.is_required()
+                else f" (default {info.get_default(call_default_factory=True)!r})"
+            )
+            typer.echo(f"  --param {field}=...{default}")
+
+
+@backtest_app.command("run")
+def backtest_run(
+    strategy: Annotated[
+        str, typer.Argument(help="Strategy name (see `carney backtest strategies`)")
+    ],
+    param: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--param",
+            "-p",
+            help="A parameter as name=value (repeatable); values are JSON when they parse",
+        ),
+    ] = None,
+    queue: QueueOption = False,
+) -> None:
+    """Run a backtest here, or queue it for the worker, and record it."""
+    from sqlalchemy import update
+    from sqlalchemy.orm import Session
+
+    from carney.backtest import runner
+    from carney.db.engine import get_engine
+    from carney.db.models import StrategyRun
+    from carney.ingest.runs import RunCancelled
+
+    settings = _settings()
+    params: dict[str, object] = {}
+    for item in param or []:
+        key, sep, value = item.partition("=")
+        if not sep or not key.strip():
+            raise typer.BadParameter(f"expected name=value, got {item!r}", param_hint="--param")
+        params[key.strip()] = _param_value(value)
+    found = runner.strategies(settings).get(strategy)
+    if found is not None:
+        params = runner.text_lists(found, params)
+    engine = get_engine()
+    with Session(engine) as session:
+        try:
+            run = runner.create_run(session, settings, strategy, params, triggered_by="cli")
+        except runner.UnknownStrategyError as exc:
+            typer.secho(str(exc), fg=typer.colors.RED, err=True)
+            raise typer.Exit(2) from None
+        except ValidationError as exc:
+            typer.secho(f"bad parameters: {exc}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(2) from None
+        session.commit()
+        run_id = run.id
+    if queue:
+        from carney.jobs.app import configure
+
+        job_app = configure(settings)
+        with job_app.open():
+            job_id = job_app.tasks[runner.TASK].defer(run_id=run_id, triggered_by="cli")
+        with Session(engine) as session:
+            session.execute(
+                update(StrategyRun).where(StrategyRun.id == run_id).values(job_id=job_id)
+            )
+            session.commit()
+        typer.echo(f"queued backtest {run_id} (job {job_id})")
+        return
+    typer.echo(f"running backtest {run_id}")
+    try:
+        status = runner.execute(engine, settings, run_id)
+    except (KeyboardInterrupt, RunCancelled):
+        typer.secho("cancelled", fg=typer.colors.YELLOW, err=True)
+        raise typer.Exit(130) from None
+    _show_run(run_id)
+    if status != runner.SUCCEEDED:
+        raise typer.Exit(1)
+
+
+def _show_run(run_id: int) -> None:
+    from sqlalchemy.orm import Session
+
+    from carney.backtest import runner
+    from carney.db.engine import get_engine
+    from carney.db.models import StrategyRun
+
+    with Session(get_engine()) as session:
+        run = session.get(StrategyRun, run_id)
+        if run is None:
+            typer.secho(f"no backtest {run_id}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(1)
+        tried = runner.attempts(session, [run_id]).get(run_id)
+        out = {
+            "id": run.id,
+            "strategy": run.strategy,
+            "status": run.status,
+            "error": run.error,
+            "period": [str(run.start), str(run.end)],
+            "holdout_from": str(run.holdout_from) if run.holdout_from else None,
+            "params": run.params,
+            "metrics": run.metrics,
+            "bias": run.bias,
+            "attempts": {"variants": tried.variants, "runs": tried.runs} if tried else None,
+        }
+    typer.echo(json.dumps(out, indent=2, sort_keys=True, default=str))
+    if tried and tried.variants > 1:
+        typer.secho(
+            f"{tried.variants} variants of {run.strategy} were tried on overlapping periods: "
+            "the best of many tries is likely luck.",
+            fg=typer.colors.YELLOW,
+        )
+
+
+@backtest_app.command("show")
+def backtest_show(run_id: Annotated[int, typer.Argument(help="Backtest id")]) -> None:
+    """Print a backtest's parameters, report and bias report as JSON."""
+    _settings()
+    _show_run(run_id)
+
+
+@backtest_app.command("list")
+def backtest_list(
+    strategy: Annotated[str | None, typer.Option(help="Only this strategy")] = None,
+    limit: Annotated[int, typer.Option(help="Most recent runs shown")] = 50,
+) -> None:
+    """The attempt log: recent runs with their status and headline result."""
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from carney.backtest import runner
+    from carney.db.engine import get_engine
+    from carney.db.models import StrategyRun
+
+    _settings()
+    with Session(get_engine()) as session:
+        stmt = select(StrategyRun).order_by(StrategyRun.id.desc()).limit(limit)
+        if strategy:
+            stmt = stmt.where(StrategyRun.strategy == strategy)
+        runs = list(session.scalars(stmt))
+        tried = runner.attempts(session, [r.id for r in runs]) if runs else {}
+        for r in runs:
+            total = r.metrics.get("total_return")
+            result = f"{total:+.1%}" if isinstance(total, int | float) else ""
+            variants = tried[r.id].variants if r.id in tried else 0
+            typer.echo(
+                f"{r.id:>6}  {r.strategy:<20} {r.status:<10} {r.start} to {r.end or '...'}  "
+                f"{result:>8}  variants tried: {variants}"
+            )
 
 
 @app.command()

@@ -190,6 +190,14 @@ class OpenFigiSettings(BaseModel):
     max_minutes_per_run: int = Field(60, ge=1, le=24 * 60)
 
 
+class BacktestSettings(BaseModel):
+    """Backtests (§3.5)."""
+
+    #: Python modules with your own strategies (BT-11), imported when backtests run: each
+    #: registers its strategies with ``carney.backtest.interface.register``.
+    strategy_modules: list[str] = Field(default_factory=list)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="CARNEY_",
@@ -207,6 +215,7 @@ class Settings(BaseSettings):
     prices: PriceSettings = Field(default_factory=PriceSettings)
     form13f: Form13FSettings = Field(default_factory=Form13FSettings)
     openfigi: OpenFigiSettings = Field(default_factory=OpenFigiSettings)
+    backtest: BacktestSettings = Field(default_factory=BacktestSettings)
 
     @model_validator(mode="after")
     def _exposed_needs_password(self) -> Settings:

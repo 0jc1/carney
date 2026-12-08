@@ -55,6 +55,144 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/backtests': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Runs
+		 * @description The attempt log (BT-7): every run, newest first.
+		 */
+		get: operations['list_runs_api_backtests_get'];
+		put?: never;
+		/**
+		 * Queue Run
+		 * @description Queue a backtest. A worker must be running to execute it.
+		 */
+		post: operations['queue_run_api_backtests_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/strategies': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Strategies
+		 * @description The strategies a run can use: the built-in templates (BT-2) and your own (BT-11).
+		 */
+		get: operations['list_strategies_api_backtests_strategies_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Run Detail */
+		get: operations['run_detail_api_backtests__run_id__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel Run
+		 * @description Cancel a queued run, or stop a running one at its next progress report.
+		 */
+		post: operations['cancel_run_api_backtests__run_id__cancel_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}/equity': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Run Equity */
+		get: operations['run_equity_api_backtests__run_id__equity_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}/trades': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Run Trades
+		 * @description The trade log (BT-5).
+		 */
+		get: operations['run_trades_api_backtests__run_id__trades_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}/trades.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Run Trades Csv
+		 * @description Every trade of the run as CSV.
+		 */
+		get: operations['run_trades_csv_api_backtests__run_id__trades_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/cusips': {
 		parameters: {
 			query?: never;
@@ -674,6 +812,17 @@ export interface components {
 			sells: components['schemas']['TradeTotals'];
 		};
 		/**
+		 * Attempts
+		 * @description Variants of this strategy tried on overlapping periods, this one included, and the runs
+		 *     behind them (BT-7). The best of many variants is likely luck.
+		 */
+		Attempts: {
+			/** Runs */
+			runs: number;
+			/** Variants */
+			variants: number;
+		};
+		/**
 		 * ChartBar
 		 * @description One day, adjusted for later splits.
 		 */
@@ -928,6 +1077,28 @@ export interface components {
 			 * @default false
 			 */
 			retry_not_found: boolean;
+		};
+		/**
+		 * EquityCurves
+		 * @description Daily values of the strategy, "as-held" (BT-9: entered at the holdings' as-of date, not
+		 *     achievable by a copier) and the benchmarks, from the same capital.
+		 */
+		EquityCurves: {
+			/** Cash */
+			cash: (number | null)[];
+			/** Dates */
+			dates: string[];
+			/** Exposure */
+			exposure: (number | null)[];
+			/** Series */
+			series: components['schemas']['EquitySeries'][];
+		};
+		/** EquitySeries */
+		EquitySeries: {
+			/** Name */
+			name: string;
+			/** Values */
+			values: (number | null)[];
 		};
 		/**
 		 * Failure
@@ -2006,12 +2177,124 @@ export interface components {
 			/** Triggered By */
 			triggered_by: string;
 		};
-		/** RunPage */
-		RunPage: {
-			/** Items */
-			items: components['schemas']['Run'][];
-			/** Next Before Id */
-			next_before_id: number | null;
+		/** RunDetail */
+		RunDetail: {
+			attempts: components['schemas']['Attempts'];
+			/** Bias */
+			bias: {
+				[key: string]: unknown;
+			};
+			/**
+			 * Created At
+			 * Format: date-time
+			 */
+			created_at: string;
+			/** End */
+			end: string | null;
+			/** Error */
+			error: string | null;
+			/** Finished At */
+			finished_at: string | null;
+			/** Holdout From */
+			holdout_from: string | null;
+			/** Id */
+			id: number;
+			/** Metrics */
+			metrics: {
+				[key: string]: unknown;
+			};
+			/** Params */
+			params: {
+				[key: string]: unknown;
+			};
+			/** Progress */
+			progress: number;
+			/** Snapshot */
+			snapshot: {
+				[key: string]: unknown;
+			};
+			/** Stage */
+			stage: string | null;
+			/**
+			 * Start
+			 * Format: date
+			 */
+			start: string;
+			/** Started At */
+			started_at: string | null;
+			/** Status */
+			status: string;
+			/** Strategy */
+			strategy: string;
+			/** Title */
+			title: string;
+			/** Variant */
+			variant: string;
+			/** Yearly */
+			yearly: {
+				[key: string]: unknown;
+			}[];
+		};
+		/** RunQueued */
+		RunQueued: {
+			/** Id */
+			id: number;
+			/** Job Id */
+			job_id: number;
+		};
+		/** RunRequest */
+		RunRequest: {
+			/**
+			 * Params
+			 * @default {}
+			 */
+			params: {
+				[key: string]: unknown;
+			};
+			/** Strategy */
+			strategy: string;
+		};
+		/** RunSummary */
+		RunSummary: {
+			attempts: components['schemas']['Attempts'];
+			/**
+			 * Created At
+			 * Format: date-time
+			 */
+			created_at: string;
+			/** End */
+			end: string | null;
+			/** Error */
+			error: string | null;
+			/** Finished At */
+			finished_at: string | null;
+			/** Holdout From */
+			holdout_from: string | null;
+			/** Id */
+			id: number;
+			/** Metrics */
+			metrics: {
+				[key: string]: unknown;
+			};
+			/** Progress */
+			progress: number;
+			/** Stage */
+			stage: string | null;
+			/**
+			 * Start
+			 * Format: date
+			 */
+			start: string;
+			/** Started At */
+			started_at: string | null;
+			/** Status */
+			status: string;
+			/** Strategy */
+			strategy: string;
+			/** Title */
+			title: string;
+			/** Variant */
+			variant: string;
 		};
 		/** SearchResults */
 		SearchResults: {
@@ -2135,6 +2418,19 @@ export interface components {
 			/** Workers */
 			workers: components['schemas']['Worker'][];
 		};
+		/** StrategyInfo */
+		StrategyInfo: {
+			/** Description */
+			description: string;
+			/** Name */
+			name: string;
+			/** Parameters */
+			parameters: {
+				[key: string]: unknown;
+			};
+			/** Title */
+			title: string;
+		};
 		/** TickerSpan */
 		TickerSpan: {
 			/**
@@ -2182,6 +2478,13 @@ export interface components {
 			txn_date: string;
 			/** Value */
 			value: number;
+		};
+		/** TradePage */
+		TradePage: {
+			/** Items */
+			items: components['schemas']['TradeRow'][];
+			/** Total */
+			total: number;
 		};
 		/**
 		 * TradeReturns
@@ -2231,6 +2534,39 @@ export interface components {
 			url: string | null;
 			/** Value */
 			value: number;
+		};
+		/**
+		 * TradeRow
+		 * @description A position from its first purchase until sold out, or still held at the end.
+		 */
+		TradeRow: {
+			/** Days */
+			days: number;
+			/**
+			 * Entry Date
+			 * Format: date
+			 */
+			entry_date: string;
+			/** Exit Date */
+			exit_date: string | null;
+			/** Exit Reason */
+			exit_reason: string;
+			/** Invested */
+			invested: number;
+			/** Label */
+			label: string | null;
+			/** Proceeds */
+			proceeds: number;
+			/** Ref */
+			ref: string | null;
+			/** Ret */
+			ret: number | null;
+			/** Security Id */
+			security_id: number;
+			/** Seq */
+			seq: number;
+			/** Ticker */
+			ticker: string | null;
 		};
 		/** TradeTotals */
 		TradeTotals: {
@@ -2348,6 +2684,20 @@ export interface components {
 			 */
 			last_heartbeat: string;
 		};
+		/** RunPage */
+		carney__api__routers__backtests__RunPage: {
+			/** Items */
+			items: components['schemas']['RunSummary'][];
+			/** Total */
+			total: number;
+		};
+		/** RunPage */
+		carney__api__routers__status__RunPage: {
+			/** Items */
+			items: components['schemas']['Run'][];
+			/** Next Before Id */
+			next_before_id: number | null;
+		};
 	};
 	responses: never;
 	parameters: never;
@@ -2422,6 +2772,262 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['SessionInfo'];
+				};
+			};
+		};
+	};
+	list_runs_api_backtests_get: {
+		parameters: {
+			query?: {
+				strategy?: string | null;
+				status?: string | null;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['carney__api__routers__backtests__RunPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	queue_run_api_backtests_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RunRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RunQueued'];
+				};
+			};
+			/** @description No such strategy */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Bad parameters */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	list_strategies_api_backtests_strategies_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StrategyInfo'][];
+				};
+			};
+		};
+	};
+	run_detail_api_backtests__run_id__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RunDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	cancel_run_api_backtests__run_id__cancel_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	run_equity_api_backtests__run_id__equity_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['EquityCurves'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	run_trades_api_backtests__run_id__trades_get: {
+		parameters: {
+			query?: {
+				exit_reason?: string | null;
+				/** @description Ticker or name */
+				q?: string | null;
+				sort?: 'entry_date' | 'exit_date' | 'ret' | 'invested' | 'days' | 'ticker';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TradePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	run_trades_csv_api_backtests__run_id__trades_csv_get: {
+		parameters: {
+			query?: {
+				exit_reason?: string | null;
+				q?: string | null;
+			};
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
 				};
 			};
 		};
@@ -3364,7 +3970,7 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content: {
-					'application/json': components['schemas']['RunPage'];
+					'application/json': components['schemas']['carney__api__routers__status__RunPage'];
 				};
 			};
 			/** @description Validation Error */

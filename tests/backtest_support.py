@@ -87,3 +87,50 @@ def target(
         as_of=as_of,
         normalize=normalize,
     )
+
+
+def add_priced(
+    session,
+    ticker: str,
+    days: Sequence[date],
+    prices: Sequence[tuple[float, float]],
+    *,
+    status: str = "ok",
+    mismatch: bool = False,
+    issuer_id: int | None = None,
+) -> int:
+    """A security with a price series and one bar per (open, close) on ``days``."""
+    from sqlalchemy import func
+
+    from carney.db.models import PriceBar, PriceSeries, Security
+
+    security = Security(
+        ticker=ticker, issuer_id=issuer_id, ticker_source="config", listed=True, name=ticker
+    )
+    session.add(security)
+    session.flush()
+    session.add(
+        PriceSeries(
+            security_id=security.id,
+            status=status,
+            provider="test",
+            first_date=days[0] if prices else None,
+            last_date=days[len(prices) - 1] if prices else None,
+            bars=len(prices),
+            attempted_at=func.now(),
+            mismatch=mismatch,
+        )
+    )
+    session.add_all(
+        PriceBar(
+            security_id=security.id,
+            date=d,
+            open=o,
+            close=c,
+            adj_close=c,
+            provider="test",
+        )
+        for d, (o, c) in zip(days, prices, strict=False)
+    )
+    session.flush()
+    return security.id

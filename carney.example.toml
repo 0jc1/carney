@@ -49,6 +49,11 @@ bootstrap_months = 6
 # api_key = ""                   # optional free key (openfigi.com): 100x the throughput
 max_minutes_per_run = 60
 
+[backtest]
+# Python modules defining your own strategies (see carney/backtest/interface.py), importable
+# from where carney runs, e.g. ["my_strategies"].
+strategy_modules = []
+
 [server]
 # The UI listens on localhost only. To reach it from other machines (or set
 # CARNEY_BIND_ADDRESS=0.0.0.0 for Docker), you must also set a password hash created
