@@ -3,7 +3,7 @@
 Self-hosted web app to collect, explore and backtest US public trading disclosures from corporate insiders,
 institutional managers (13F), 5%+ holders and members of Congress.
 
-> **Status:** under construction: delivery phases 1 (insider filings, prices) and 2 (13F holdings) are done; phase 3 (backtests) is next. Requirements are in [docs/SRS.md](docs/SRS.md);
+> **Status:** under construction: delivery phases 1 (insider filings, prices), 2 (13F holdings) and 3 (backtests) are done; phase 4 (Congress) is next. Requirements are in [docs/SRS.md](docs/SRS.md);
 > what works so far is tracked in [STORIES.md](STORIES.md).
 
 ## What it does
@@ -111,7 +111,18 @@ for listed companies Yahoo fails on.
   history. Values are as reported at the quarter's end; 13F reports are public up to 45 days later.
 - **Screeners** (`/screeners`): the 13F consensus: which securities managers held most, bought and sold most
   on net, and opened new positions in, for any quarter (by default the latest one whose 45-day filing
-  deadline has passed; a quarter still being filed is marked as incomplete).
+  deadline has passed; a quarter still being filed is marked as incomplete). Insider clusters: companies
+  where several insiders, or the CEO or CFO, bought on the open market within a window, dated by the filing
+  that completed the cluster.
+- **Feed returns:** above the feed, the forward returns of every event matching its filters (5 to 120
+  trading days, raw and against a benchmark), from the first open after each filing was public.
+- **Backtests** (`/backtests`): templates for insider clusters, any feed filter, copying one fund or several,
+  and the 13F consensus top N. A form made from each template's parameters sets the period, holdout split,
+  capital, sizing, costs and slippage, and what happens when prices stop. Runs go to the worker with progress
+  and cancel. Each run shows its equity curve against the benchmarks (and, for 13F, the "as-held" result no
+  copier could get), metrics for training, holdout and the whole period, year by year, its trades with their
+  filings, and a bias report of the signals it skipped and why. Every run is kept: the attempt log counts the
+  variants tried, and up to five runs can be compared.
 - **Status:** per source (insider filings, 13F holdings), the latest filing loaded, counts, queued and
   failed documents, rows with data-quality flags (implausible prices, holdings that don't add up, prices far
   outside the day's range, 13F totals that don't match the cover page, guessed amendment types), the
@@ -144,6 +155,10 @@ carney ingest retry          retry failures now: fetch again, or parse the archi
 carney ingest cusips         map 13F CUSIPs to tickers (--cusip, --retry-not-found, --minutes; after 13F loads too)
 carney ingest prices         daily prices, splits and dividends (the nightly job; --ticker, --full)
 carney rebuild 13f           13F changes quarter over quarter (--quarter, --all; after 13F loads too)
+carney backtest strategies   the backtest templates and their parameters
+carney backtest run          run a template (--param name=value …; --queue for the worker)
+carney backtest list         the attempt log
+carney backtest show         a run's parameters, report and bias report as JSON
 carney db upgrade            create the schema or apply pending migrations
 carney db status             show applied vs. expected migrations
 carney config check          validate configuration
@@ -188,7 +203,9 @@ src/carney/
   cli.py           `carney` command
   api/             FastAPI app: JSON API under /api (routers/), serves the built UI
   queries/         read queries behind the API: feed, search, entity pages, status
-  analytics/       returns after disclosures (no database access)
+  analytics/       returns after disclosures, insider roles and clusters, returns after filtered events
+  backtest/        engine (no look-ahead), price loader, metrics, bias report, point-in-time 13F, runs
+  backtest/strategies/  templates: insider clusters, event filter, fund copy, multi-fund, 13F consensus
   db/              SQLAlchemy models, engine, Alembic migrations
   jobs/            procrastinate job queue: tasks and schedules
   ingest/          run records, resume cursors, failure records

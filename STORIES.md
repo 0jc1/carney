@@ -62,6 +62,31 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 | S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ✅ |
 | S-28 | As a user, I start, follow, read and compare backtests in the UI, with the notice that backtests don't predict future results. | BT-5 to BT-7, BT-12, BT-13, NF-C3, NF-U2 | ✅ |
 
+Phase 3 checked by hand on the dev database, December 2026:
+
+- Prices: the dev database priced few securities, so prices were fetched from Yahoo for 272
+  tickers (the benchmarks, the clustered issuers and the larger 13F holdings), giving 260 usable
+  series. The SEC ticker list wasn't refreshed: without an SEC User-Agent in `carney.toml`,
+  `carney ingest prices` and the worker won't start.
+- Every template ran end to end through `runner.execute`, the job's own code path, and
+  produced the full report, bias report and attempt count. Times are well within NF-P5's 60 s:
+  `insider_cluster` (October 2024 to June 2025, holdout from December 2024) 0.3 s, `event_filter`
+  0.2 s, `fund_copy` on Berkshire Hathaway 0.1 s (as-weighted and scaled), `multi_fund_copy`
+  0.1 s, and `consensus_top_n` from January 2020 5.7 s.
+- Variants: the two Berkshire `fund_copy` runs show 2 variants tried, and so do the two
+  `multi_fund_copy` runs.
+- No look-ahead: all 75 13F trades entered after their filing's filed date (a SQL check of
+  `run_trade` against `filing_13f`).
+- Weights: Berkshire's Q2 2026 rebalance (AAPL 22.04%, AXP 17.14%, KO 10.86%, GOOGL 9.41%, BAC
+  9.20%, CVX 4.67%, …) matches a separate SQL recomputation from `holding_13f`. It was not
+  compared with EDGAR's information table again, which would need the SEC User-Agent; phase 2
+  already checked that table against what carney stored.
+- The `consensus_top_n` run from 2020 trails SPY by 141 points: the dev database's 13F filings
+  start in 2026, so the run holds cash until then. That is the data, not the engine.
+- Pages: the attempt log, the new-run form, run pages and compare were clicked through at
+  1280 px; the attempt log, form and run page also at a real 390 px viewport, with no horizontal
+  overflow (see S-28).
+
 ## Later phases (SRS Appendix A)
 
 - **Phase 4:** Congress PTRs (House, then Senate), member pages and templates (CG-1 to CG-8, UI-5).
