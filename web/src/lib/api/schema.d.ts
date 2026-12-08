@@ -755,6 +755,46 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/screeners/insider-clusters': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Insider Clusters
+		 * @description Insider clusters (AN-1, UI-7) completed between two public dates, latest first.
+		 */
+		get: operations['insider_clusters_api_screeners_insider_clusters_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/screeners/insider-clusters.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Insider Clusters Csv
+		 * @description Every matching cluster as CSV.
+		 */
+		get: operations['insider_clusters_csv_api_screeners_insider_clusters_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/search': {
 		parameters: {
 			query?: never;
@@ -889,6 +929,97 @@ export interface components {
 			date: string;
 			/** Ratio */
 			ratio: number;
+		};
+		/** ClusterBuyer */
+		ClusterBuyer: {
+			/** Chief */
+			chief: string[];
+			/** Filer Cik */
+			filer_cik: string;
+			/** Name */
+			name: string;
+			/** Officer Title */
+			officer_title: string | null;
+		};
+		/**
+		 * ClusterFiling
+		 * @description A filing of open-market purchases in the cluster's window.
+		 */
+		ClusterFiling: {
+			/** Accepted At */
+			accepted_at: string | null;
+			/** Accession */
+			accession: string;
+			/** Buyers */
+			buyers: components['schemas']['ClusterBuyer'][];
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Url */
+			url: string | null;
+			/** Value */
+			value: number;
+		};
+		/** ClusterPage */
+		ClusterPage: {
+			/** Items */
+			items: components['schemas']['ClusterRow'][];
+			rule: components['schemas']['ClusterRule'];
+			/**
+			 * Since
+			 * Format: date
+			 */
+			since: string;
+			/** Total */
+			total: number;
+			/**
+			 * Until
+			 * Format: date
+			 */
+			until: string;
+		};
+		/** ClusterRow */
+		ClusterRow: {
+			/** Accepted At */
+			accepted_at: string | null;
+			/** Chiefs */
+			chiefs: string[];
+			/** Filings */
+			filings: components['schemas']['ClusterFiling'][];
+			/**
+			 * First Date
+			 * Format: date
+			 */
+			first_date: string;
+			/** Insiders */
+			insiders: number;
+			issuer: components['schemas']['IssuerRef'];
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Trigger */
+			trigger: string;
+			/** Value */
+			value: number;
+		};
+		/** ClusterRule */
+		ClusterRule: {
+			/** Ceo Cfo Value */
+			ceo_cfo_value: number;
+			/** Include Planned */
+			include_planned: boolean;
+			/** Include Ten Percent */
+			include_ten_percent: boolean;
+			/** Min Insiders */
+			min_insiders: number;
+			/** Min Value */
+			min_value: number;
+			/** Window Days */
+			window_days: number;
 		};
 		/**
 		 * Completeness
@@ -4244,6 +4375,96 @@ export interface operations {
 				kind?: string;
 				/** @description Fewest holders (for the new view: new holders) */
 				min_holders?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	insider_clusters_api_screeners_insider_clusters_get: {
+		parameters: {
+			query?: {
+				/** @description First public date of completion (default: 90 days ago) */
+				since?: string | null;
+				/** @description Last public date (default: today) */
+				until?: string | null;
+				/** @description Default from config */
+				min_insiders?: number | null;
+				/** @description Default from config */
+				min_value?: number | null;
+				/** @description Default from config */
+				window_days?: number | null;
+				/** @description CEO/CFO rule's dollars; 0 turns it off */
+				ceo_cfo_value?: number | null;
+				include_planned?: boolean | null;
+				include_ten_percent?: boolean | null;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ClusterPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	insider_clusters_csv_api_screeners_insider_clusters_csv_get: {
+		parameters: {
+			query?: {
+				/** @description First public date of completion (default: 90 days ago) */
+				since?: string | null;
+				/** @description Last public date (default: today) */
+				until?: string | null;
+				/** @description Default from config */
+				min_insiders?: number | null;
+				/** @description Default from config */
+				min_value?: number | null;
+				/** @description Default from config */
+				window_days?: number | null;
+				/** @description CEO/CFO rule's dollars; 0 turns it off */
+				ceo_cfo_value?: number | null;
+				include_planned?: boolean | null;
+				include_ten_percent?: boolean | null;
 			};
 			header?: never;
 			path?: never;

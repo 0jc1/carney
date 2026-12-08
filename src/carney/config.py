@@ -190,6 +190,28 @@ class OpenFigiSettings(BaseModel):
     max_minutes_per_run: int = Field(60, ge=1, le=24 * 60)
 
 
+class ClusterSettings(BaseModel):
+    """Insider clusters (AN-1): issuers where several insiders bought within a window, or the CEO
+    or CFO bought a lot. Defaults for the screener; backtests take their own parameters."""
+
+    #: Distinct insiders buying in the window ...
+    min_insiders: int = Field(default=3, ge=1, le=50)
+    #: ... for at least this many dollars together ...
+    min_value: float = Field(default=250_000, ge=0)
+    #: ... within this many days, by public date.
+    window_days: int = Field(default=30, ge=1, le=365)
+    #: Or one CEO or CFO buying at least this much in the window (0 turns the rule off).
+    ceo_cfo_value: float = Field(default=100_000, ge=0)
+    #: Count trades under a Rule 10b5-1 plan (excluded by default).
+    include_planned: bool = False
+    #: Count owners who are only 10% holders, not officers or directors (excluded by default).
+    include_ten_percent: bool = False
+
+
+class AnalyticsSettings(BaseModel):
+    clusters: ClusterSettings = Field(default_factory=ClusterSettings)
+
+
 class BacktestSettings(BaseModel):
     """Backtests (§3.5)."""
 
@@ -216,6 +238,7 @@ class Settings(BaseSettings):
     form13f: Form13FSettings = Field(default_factory=Form13FSettings)
     openfigi: OpenFigiSettings = Field(default_factory=OpenFigiSettings)
     backtest: BacktestSettings = Field(default_factory=BacktestSettings)
+    analytics: AnalyticsSettings = Field(default_factory=AnalyticsSettings)
 
     @model_validator(mode="after")
     def _exposed_needs_password(self) -> Settings:

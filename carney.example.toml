@@ -49,6 +49,17 @@ bootstrap_months = 6
 # api_key = ""                   # optional free key (openfigi.com): 100x the throughput
 max_minutes_per_run = 60
 
+[analytics.clusters]
+# Insider clusters (the screener's defaults): at least min_insiders distinct insiders buying
+# min_value dollars together within window_days (by public date), or one CEO or CFO buying
+# ceo_cfo_value. Trades under 10b5-1 plans and owners who are only 10% holders don't count.
+min_insiders = 3
+min_value = 250000
+window_days = 30
+ceo_cfo_value = 100000
+include_planned = false
+include_ten_percent = false
+
 [backtest]
 # Python modules defining your own strategies (see carney/backtest/interface.py), importable
 # from where carney runs, e.g. ["my_strategies"].

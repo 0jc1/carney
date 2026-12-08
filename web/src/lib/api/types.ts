@@ -72,3 +72,8 @@ export type HoldersPage = Schemas['HoldersPage'];
 export type HoldersQuery = NonNullable<
 	operations['issuer_holders_api_issuers__cik__holders_get']['parameters']['query']
 >;
+export type ClusterPage = Schemas['ClusterPage'];
+export type ClusterRow = Schemas['ClusterRow'];
+export type ClusterQuery = NonNullable<
+	operations['insider_clusters_api_screeners_insider_clusters_get']['parameters']['query']
+>;

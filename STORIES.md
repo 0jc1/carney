@@ -57,7 +57,7 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 | S-22 | As a user, every backtest is stored for good with its parameters and the data it saw, runs in the background with progress and can be cancelled, and the log shows how many variants I have tried. | BT-7, BT-13, AD-2 | ✅ |
 | S-23 | As a user, a backtest reports its equity curve against benchmarks and its returns, risk and trading statistics, year by year, with the holdout period shown apart as the only out-of-sample evidence. | BT-5, BT-6 | ✅ |
 | S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ✅ |
-| S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ⬜ |
+| S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ✅ |
 | S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ⬜ |
 | S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ⬜ |
 | S-28 | As a user, I start, follow, read and compare backtests in the UI, with the notice that backtests don't predict future results. | BT-5 to BT-7, BT-12, BT-13, NF-C3, NF-U2 | ⬜ |
@@ -855,3 +855,43 @@ typed in the API (`BiasReport`).
 - Tests (`tests/unit/test_backtest_bias.py`, `test_backtests_api.py`): every outcome counted by
   item and value, shares, an empty run; unparsed documents of the run's years only, unresolved
   only.
+
+### S-25 Insider clusters
+
+- Roles (`carney/analytics/roles.py`): officer titles are free text, so the CEO and CFO are read
+  from them: "Chief Executive Officer", "President & CEO", "EVP, Chief Financial Officer",
+  "Interim CFO", "Principal Financial Officer"; not "Deputy CFO", "Former CEO", "Assistant to
+  the CEO" or "See Remarks".
+- Clusters (AN-1, `carney/analytics/clusters.py`): a company clusters when, within a window of
+  public dates, at least N distinct insiders bought at least $X together, or one CEO or CFO bought
+  at least $Y.
+  - Only open-market purchases of shares with a dollar value count, from current filing versions.
+    Trades under 10b5-1 plans and owners who are only 10% holders are left out unless included.
+  - A filing's value counts once however many owners it has (F4-5); a joint filing by two chiefs
+    splits its value between them.
+  - A cluster is dated by the filing that completed it (with its acceptance time), so a backtest
+    acts on it when it became public. A company can't cluster again until the window has passed.
+    Purchases before the period count towards clusters in it, as they would have at the time.
+  - Defaults in `[analytics.clusters]`: 3 insiders, $250,000, 30 days, CEO or CFO $100,000.
+- Screener (UI-7): `/screeners` has two tabs, 13F consensus and insider clusters (`?screener=
+  clusters`). Clusters show the completing date, company, trigger, insiders, dollars, the
+  window's start, the CEOs and CFOs, and the window's filings (EDGAR links, buyers linked to their
+  pages). Filters: completion dates (default the last 90 days), the rule's four numbers, and
+  including planned trades or 10% holders. Paged; CSV; "Backtest this rule" opens the new-backtest
+  form with the rule. The screeners page carries the NF-C3 notice (`Disclaimer.svelte`).
+- API: `GET /api/screeners/insider-clusters` and `.csv` (`since`, `until`, `min_insiders`,
+  `min_value`, `window_days`, `ceo_cfo_value`, `include_planned`, `include_ten_percent`,
+  `offset`, `limit`).
+- Template (BT-2a, `backtest/strategies/insider.py`): `insider_cluster` opens a position in the
+  company's main share class (as on the company page) at the first open after each cluster, with
+  the run's sizing (by dollars bought, or equal) and hold. Companies without a security are
+  skipped as unresolved.
+- Live, on the dev database (insider filings of October to December 2024): 221 clusters (137 CEO or
+  CFO, 75 several insiders, 9 both) in 0.16 s.
+- Tests (`tests/unit/test_clusters.py`, `tests/integration/test_clusters.py`): titles; window
+  edges; one insider twice; too few dollars; a CEO alone; the rule turned off; both triggers; a
+  joint filing of two chiefs; no new cluster within the window; companies apart; same-day order by
+  acceptance; from loaded filings, 10b5-1 and 10%-only exclusions and their inclusion, an amended
+  filing counted once from the amendment, a joint filing counted once; the screener's filters,
+  paging and CSV; a backtest entering the day after the cluster, or the same day when accepted
+  before the open.

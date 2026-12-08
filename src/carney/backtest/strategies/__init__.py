@@ -5,6 +5,8 @@ from __future__ import annotations
 import importlib
 from collections.abc import Iterable
 
+from carney.backtest.strategies import insider  # noqa: F401 (registers its templates)
+
 
 def load(extra_modules: Iterable[str] = ()) -> None:
     """Register the built-in templates and the user's strategy modules (BT-11)."""
