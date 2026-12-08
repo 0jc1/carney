@@ -93,7 +93,7 @@ Phase 3 checked by hand on the dev database, December 2026:
 |---|---|---|---|
 | S-29 | As a user, members of Congress are known with their chamber, state, district, party, terms and current committees, and every report's filer is matched to one. | CG-7 | ✅ |
 | S-30 | As a user, House trade reports (PTRs) since 2020 are loaded daily: each transaction's member, owner, asset, type, dates and amount range, with its reporting lag and late filings flagged; scanned reports are listed as unparsed. | CG-1 to CG-4, CG-8, ING-6 | ✅ |
-| S-31 | As a user, the assets members traded are linked to companies and priced securities by ticker or name, and I review and override the ones that aren't. | ID-3, ID-4 | ⬜ |
+| S-31 | As a user, the assets members traded are linked to companies and priced securities by ticker or name, and I review and override the ones that aren't. | ID-3, ID-4 | ✅ |
 | S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ⬜ |
 | S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ⬜ |
 | S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ⬜ |
@@ -1124,3 +1124,40 @@ typed in the API (`BiasReport`).
   spouse, dependent, joint, options, exchanges, crypto, "Over $X"), scans, broken and oversized
   documents, lag and flags; end to end: loading, running again, give-up and retry, failed and
   fixed, manual rows surviving, amendments, status counts; API job requests and CLI sources.
+
+### S-31 Assets to securities
+
+- Each distinct reported asset (`congress_txn.asset_key`: "T:" and the stated ticker, else "N:"
+  and the name) has a `congress_asset_map` row: what it is, how that was decided, how sure, its
+  ticker, company and priced security. Rows join to it by key, so remapping never rewrites them.
+  Migration `0012`.
+- Resolving (`sources/congress/securities.py`), after every House load and for every asset
+  each time (it is cheap, and SEC's list and the companies known change):
+  - the operator's override wins (ID-4);
+  - Treasuries, bonds and crypto are not listed securities;
+  - a stated ticker in SEC's current list whose company's name agrees with the asset's is
+    mapped with high confidence (names agree on their first words, or share a distinctive
+    word: "SCHWAB CHARLES CORP" is "Charles Schwab Corporation"); a ticker used before by a
+    company whose name agrees, known from its filings, is that company (ID-2); a listed ticker
+    whose company's name differs ("GE Aerospace", listed as GENERAL ELECTRIC CO) or a ticker
+    SEC doesn't list (mutual funds, foreign shares) is kept at low confidence;
+  - an option is its underlying's ticker (its rows keep the class `option`);
+  - without a ticker, the name is matched against SEC's list and the companies in the database,
+    at low confidence; a fund or partnership without a ticker ("Smash Capital Fund II LP") is
+    taken to be private, at low confidence; anything else is unresolved.
+- A mapped company that is new is created, so the nightly price job prices it; the price job
+  then links assets to the priced security of the same ticker and company (or, for a ticker of
+  no known company, a security of none: a fund).
+- "TICKER: CCLFX" in an asset's text is read as its ticker (parser `house-ptr-2`).
+- Review: `/status/congress` ("Assets to map") lists the unresolved and low-confidence assets,
+  the most reported first, with overrides (ticker, CIK, or not a listed security) applied at
+  once; the House card counts the assets to review. API: `GET /api/congress/assets`,
+  `GET`/`PUT`/`DELETE /api/congress/assets/{key}/override`.
+- Checked live on this year's House reports: of 1,192 assets in 4,100 rows, 693 map to a
+  ticker stated and confirmed by name (3,330 rows), 22 by the company's past tickers, 47 at
+  low confidence, 2 by name; 387 are not listed securities (555 rows, mostly Treasuries);
+  41 assets in 51 rows are left for review (private companies, preferred shares, annuities).
+- Tests (`tests/unit/test_congress_assets.py`, `tests/integration/test_house_pipeline.py`,
+  `tests/integration/test_congress_api.py`): company names from asset text, name agreement,
+  every resolution path, mapping after loading, linking after the price job, overrides
+  winning and surviving, the review list, override validation and removal.

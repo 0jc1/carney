@@ -25,7 +25,7 @@ from carney.db.models.congress import FAILED, HOUSE, PARSED, UNPARSED
 from carney.ingest.bookkeeping import get_state, put_state, record_failure, resolve_failure
 from carney.ingest.runs import Run
 from carney.net.congress import CongressHttpError, ResponseTooLargeError
-from carney.sources.congress import members
+from carney.sources.congress import members, securities
 from carney.sources.congress.context import CongressContext
 from carney.sources.congress.house.index import (
     ELECTRONIC,
@@ -330,6 +330,7 @@ def daily(ctx: CongressContext, run: Run) -> None:
     for year in years:
         discover_year(ctx, run, year)
     process_pending(ctx, run)
+    map_assets(ctx, run)
 
 
 def backfill(
@@ -362,6 +363,7 @@ def backfill(
             )
             session.commit()
     process_pending(ctx, run, years=years)
+    map_assets(ctx, run)
     _covered_from(ctx, date(start.year, 1, 1))
 
 
@@ -374,7 +376,16 @@ def bootstrap(ctx: CongressContext, run: Run, *, years: int | None = None) -> No
     for year in _years(first, today):
         discover_year(ctx, run, year)
     process_pending(ctx, run, years=_years(first, today))
+    map_assets(ctx, run)
     _covered_from(ctx, first)
+
+
+def map_assets(ctx: CongressContext, run: Run) -> None:
+    """Map the reported assets to securities (S-31), after loading."""
+    run.note(stage="assets")
+    with ctx.sessions() as session:
+        run.add(**securities.map_with_archive(session, ctx.archive, ctx.today()))
+        session.commit()
 
 
 def _covered_from(ctx: CongressContext, first: date) -> None:
@@ -444,6 +455,8 @@ def reparse(
             entry.status = DONE
             session.commit()
             run.add(reparsed=1)
+    if doc_ids:
+        map_assets(ctx, run)
 
 
 def retry_failures(ctx: CongressContext, run: Run, *, error_ids: list[int] | None = None) -> None:
@@ -469,6 +482,7 @@ def retry_failures(ctx: CongressContext, run: Run, *, error_ids: list[int] | Non
             session.commit()
     if refetch:
         process_pending(ctx, run, doc_ids=refetch)
+        map_assets(ctx, run)
     if reread:
         reparse(ctx, run, accessions=reread, failed=False)
 

@@ -36,6 +36,7 @@ from carney.db.models import (
 )
 from carney.ingest.bookkeeping import get_state
 from carney.ingest.runs import CANCELLING, RUNNING, SUCCEEDED
+from carney.queries import congress
 from carney.sources.sec.form13f.model import FORMS_13F
 from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
 
@@ -373,6 +374,7 @@ def congress_counts(session: Session, source: SourceInfo) -> dict[str, int]:
         "manual_rows": manual,
         "members": members,
         "unmatched_filers": unmatched,
+        "assets_to_review": congress.assets_to_review(session),
         "electronic_parsed_permille": round(1000 * electronic_parsed / electronic)
         if electronic
         else 0,

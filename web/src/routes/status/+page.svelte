@@ -67,6 +67,7 @@
 		manual_rows: 'Rows entered by hand',
 		members: 'Members',
 		unmatched_filers: 'Unmatched filers',
+		assets_to_review: 'Assets to review',
 		electronic_parsed_permille: 'Electronic reports read'
 	};
 	/** Counts given in thousandths, shown as a percentage. */
@@ -288,7 +289,12 @@
 {#snippet source(s: SourceStatus)}
 	<section class="space-y-4 rounded-lg border p-4">
 		<div class="flex flex-wrap items-baseline justify-between gap-2">
-			<h2 class="text-lg font-semibold">{s.label}</h2>
+			<h2 class="text-lg font-semibold">
+				{s.label}
+				{#if s.source.startsWith('congress-')}
+					<a href="/status/congress" class="ml-2 text-sm font-normal underline">Review</a>
+				{/if}
+			</h2>
 			<p class="text-sm">
 				Data through
 				<span class="tabular font-semibold">{day(s.latest_public_date)}</span>

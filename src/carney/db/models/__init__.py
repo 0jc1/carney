@@ -2,6 +2,8 @@
 
 from carney.db.models.backtest import RunEquityPoint, RunTrade, StrategyRun
 from carney.db.models.congress import (
+    CongressAssetMap,
+    CongressAssetOverride,
     CongressDocument,
     CongressIndexEntry,
     CongressTxn,
@@ -24,6 +26,8 @@ from carney.db.models.insider import InsiderTxn
 from carney.db.models.prices import CorporateAction, PriceBar, PriceSeries, Security
 
 __all__ = [
+    "CongressAssetMap",
+    "CongressAssetOverride",
     "CongressDocument",
     "CongressIndexEntry",
     "CongressTxn",

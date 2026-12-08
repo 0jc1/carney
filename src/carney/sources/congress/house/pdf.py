@@ -28,7 +28,7 @@ from carney.sources.congress.amounts import AmountError, parse_amount
 from carney.sources.congress.assets import house_class, stated_ticker
 from carney.sources.congress.model import TxnRow
 
-PARSER_VERSION = "house-ptr-1"
+PARSER_VERSION = "house-ptr-2"
 #: Untrusted input limits (NF-S4).
 MAX_BYTES = 20 * 1024 * 1024
 MAX_PAGES = 200

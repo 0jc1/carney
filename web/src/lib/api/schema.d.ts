@@ -214,6 +214,68 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/congress/assets': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Assets
+		 * @description Assets named in Congress reports, the most reported first. ``view``: review (unresolved
+		 *     or low confidence, without an override), all, or overrides.
+		 */
+		get: operations['list_assets_api_congress_assets_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/assets/{asset_key}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get Asset */
+		get: operations['get_asset_api_congress_assets__asset_key__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/assets/{asset_key}/override': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Put Asset Override
+		 * @description Say what an asset is (ID-4): applied now, and kept through later mapping runs.
+		 */
+		put: operations['put_asset_override_api_congress_assets__asset_key__override_put'];
+		post?: never;
+		/**
+		 * Delete Asset Override
+		 * @description Remove an override: the asset is resolved again from its ticker and name.
+		 */
+		delete: operations['delete_asset_override_api_congress_assets__asset_key__override_delete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/cusips': {
 		parameters: {
 			query?: never;
@@ -871,6 +933,44 @@ export interface components {
 			/** Sellers */
 			sellers: number;
 			sells: components['schemas']['TradeTotals'];
+		};
+		/** AssetMapping */
+		AssetMapping: {
+			/** Asset Class */
+			asset_class: string | null;
+			/** Asset Key */
+			asset_key: string;
+			/** Asset Text */
+			asset_text: string | null;
+			/** Confidence */
+			confidence: string | null;
+			issuer: components['schemas']['IssuerRef'] | null;
+			/** Last Txn Date */
+			last_txn_date: string | null;
+			/** Linked */
+			linked: boolean;
+			/** Method */
+			method: string | null;
+			/** Note */
+			note: string | null;
+			override: components['schemas']['Override'] | null;
+			/** Resolved At */
+			resolved_at: string | null;
+			/** Rows */
+			rows: number;
+			/** Stated Ticker */
+			stated_ticker: string | null;
+			/** Status */
+			status: string;
+			/** Ticker */
+			ticker: string | null;
+		};
+		/** AssetPage */
+		AssetPage: {
+			/** Items */
+			items: components['schemas']['AssetMapping'][];
+			/** Total */
+			total: number;
 		};
 		/**
 		 * Attempts
@@ -3533,6 +3633,138 @@ export interface operations {
 				};
 				content: {
 					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	list_assets_api_congress_assets_get: {
+		parameters: {
+			query?: {
+				view?: 'review' | 'all' | 'overrides';
+				status?: ('pending' | 'mapped' | 'not_security' | 'unresolved') | null;
+				q?: string | null;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AssetPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	get_asset_api_congress_assets__asset_key__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				asset_key: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AssetMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	put_asset_override_api_congress_assets__asset_key__override_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				asset_key: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['Override'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AssetMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	delete_asset_override_api_congress_assets__asset_key__override_delete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				asset_key: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AssetMapping'];
 				};
 			};
 			/** @description Validation Error */

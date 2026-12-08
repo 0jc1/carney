@@ -37,6 +37,10 @@ export type CusipOverrideBody = Schemas['Override'];
 export type CusipQuery = NonNullable<
 	operations['list_cusips_api_cusips_get']['parameters']['query']
 >;
+export type CongressAsset = Schemas['AssetMapping'];
+export type CongressAssetQuery = NonNullable<
+	operations['list_assets_api_congress_assets_get']['parameters']['query']
+>;
 export type JobRequest =
 	operations['queue_job_api_jobs_post']['requestBody']['content']['application/json'];
 export type TradeType = NonNullable<Transaction['trade_type']>;

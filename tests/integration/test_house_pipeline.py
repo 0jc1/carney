@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
 
 import pytest
@@ -9,26 +10,31 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from carney.db.models import (
+    CongressAssetMap,
+    CongressAssetOverride,
     CongressDocument,
     CongressIndexEntry,
     CongressTxn,
     Filing,
+    Issuer,
     ParseError,
     Politician,
     RawDocument,
+    Security,
 )
 from carney.db.models.congress import FAILED, HOUSE, MANUAL, PARSED, UNPARSED
 from carney.ingest.bookkeeping import get_state
 from carney.ingest.runs import start_run
 from carney.queries.status import HOUSE as HOUSE_SOURCE
 from carney.queries.status import source_status
-from carney.sources.congress import members
+from carney.sources.congress import members, securities
 from carney.sources.congress.context import open_congress
 from carney.sources.congress.house import ingest as house
 from carney.sources.congress.house.index import BASE_URL, index_url
 from carney.sources.congress.loader import current_rows, load_report
 from carney.sources.congress.members import MemberIndex
 from carney.sources.congress.model import Report, TxnRow
+from carney.sources.prices.tickers import COMPANY_TICKERS_URL
 from tests.support import CONGRESS_FIXTURES, MEMBERS_URL, FakeSite, members_site
 
 pytestmark = pytest.mark.db
@@ -317,3 +323,66 @@ def test_status_counts(ctx) -> None:
     assert counts["electronic_parsed_permille"] == 1000
     assert status.queue == {"done": 4, "pending": 1}
     assert status.errors == {"fetch": 1}
+
+
+LISTING = {
+    "fields": ["cik", "name", "ticker", "exchange"],
+    "data": [
+        [320193, "Apple Inc.", "AAPL", "Nasdaq"],
+        [1018724, "AMAZON COM INC", "AMZN", "Nasdaq"],
+        [1067983, "BERKSHIRE HATHAWAY INC", "BRK-A", "NYSE"],
+        [1067983, "BERKSHIRE HATHAWAY INC", "BRK-B", "NYSE"],
+        [1041130, "SPDR DOW JONES INDUSTRIAL AVERAGE ETF TRUST", "DIA", "NYSE"],
+        [89800, "SHERWIN WILLIAMS CO", "SHW", "NYSE"],
+    ],
+}
+
+
+def assets(engine: Engine) -> dict[str, tuple]:
+    with Session(engine) as session:
+        rows = session.scalars(select(CongressAssetMap)).all()
+        return {
+            r.asset_key: (r.status, r.method, r.confidence, r.ticker, r.security_id is not None)
+            for r in rows
+        }
+
+
+def test_reported_assets_are_mapped_after_loading(ctx) -> None:
+    with Session(ctx.engine) as session:
+        ctx.archive.put(
+            session,
+            source="sec",
+            url=COMPANY_TICKERS_URL,
+            content=json.dumps(LISTING).encode(),
+            content_type="application/json",
+        )
+        session.commit()
+    r = run(ctx, house.daily)
+    assert r.stats["assets_collected"] > 0
+    found = assets(ctx.engine)
+    assert found["T:AAPL"] == ("mapped", "stated_ticker", "high", "AAPL", False)
+    assert found["T:BRK-B"][:4] == ("mapped", "stated_ticker", "high", "BRK-B")
+    # Its SEC name and the report's differ ("State Street SPDR ..."), but share a word.
+    assert found["T:DIA"][:3] == ("mapped", "stated_ticker", "high")
+    assert found["T:SHW"][:4] == ("mapped", "stated_ticker", "high", "SHW")
+    # Not in this listing: kept at low confidence without a company.
+    assert found["T:PYPL"][:3] == ("mapped", "stated_ticker", "low")
+    assert found["N:BITCOIN (CRYPTO:BTC)"][0] == "not_security"
+    assert found["N:US TREASURY NOTE 4% DUE 7/31/29 (91282CLC3)"][0] == "not_security"
+    assert found["N:INVESCO QQQ"][0] == "unresolved"
+    with Session(ctx.engine) as session:
+        apple = session.scalar(select(Issuer).where(Issuer.cik == "0000320193"))
+        assert apple is not None  # created for the price job to price
+        # The price job adds the security; linking follows.
+        session.add(Security(ticker="AAPL", issuer_id=apple.id, ticker_source="test"))
+        session.flush()
+        assert securities.link_securities(session) == 1
+        session.commit()
+    assert assets(ctx.engine)["T:AAPL"][4] is True
+
+    # An override wins and survives mapping again.
+    with Session(ctx.engine) as session:
+        session.add(CongressAssetOverride(asset_key="N:INVESCO QQQ", ticker="QQQ"))
+        session.commit()
+    run(ctx, house.daily)
+    assert assets(ctx.engine)["N:INVESCO QQQ"][:4] == ("mapped", "override", "high", "QQQ")

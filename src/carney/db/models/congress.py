@@ -255,3 +255,62 @@ class CongressTxn(Base):
         ForeignKey("congress_txn.id", ondelete="SET NULL")
     )
     created_at: Mapped[datetime] = created_at_column()
+
+
+#: ``congress_asset_map.status``
+PENDING_ASSET = "pending"
+MAPPED_ASSET = "mapped"
+NOT_SECURITY = "not_security"
+UNRESOLVED = "unresolved"
+ASSET_STATUSES = (PENDING_ASSET, MAPPED_ASSET, NOT_SECURITY, UNRESOLVED)
+
+
+class CongressAssetMap(Base):
+    """What a reported asset is (ID-3): one row per ``congress_txn.asset_key``, with its ticker,
+    company and priced security when it is a listed security."""
+
+    __tablename__ = "congress_asset_map"
+    __table_args__ = (
+        Index(None, "status", "rows"),
+        Index(None, "ticker"),
+        Index(None, "issuer_id"),
+        Index(None, "security_id"),
+    )
+
+    asset_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    #: pending | mapped | not_security (bonds, Treasuries, crypto, private funds) | unresolved
+    status: Mapped[str] = mapped_column(String(16), server_default=PENDING_ASSET)
+    #: stated_ticker | ticker_history | name | class | override
+    method: Mapped[str | None] = mapped_column(String(16))
+    #: high | low
+    confidence: Mapped[str | None] = mapped_column(String(8))
+    #: SEC style (BRK-B). An option's is its underlying's.
+    ticker: Mapped[str | None] = mapped_column(String(16))
+    issuer_id: Mapped[int | None] = mapped_column(ForeignKey("issuer.id", ondelete="SET NULL"))
+    security_id: Mapped[int | None] = mapped_column(ForeignKey("security.id", ondelete="SET NULL"))
+    note: Mapped[str | None] = mapped_column(Text)
+    #: As reported (the most common spelling), with the ticker it states and its class.
+    asset_text: Mapped[str | None] = mapped_column(Text)
+    stated_ticker: Mapped[str | None] = mapped_column(String(16))
+    asset_class: Mapped[str | None] = mapped_column(String(12))
+    #: Rows reporting it, and their latest trade date.
+    rows: Mapped[int] = mapped_column(Integer, server_default="0")
+    last_txn_date: Mapped[date | None] = mapped_column(Date)
+    resolved_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = created_at_column()
+    updated_at: Mapped[datetime] = updated_at_column()
+
+
+class CongressAssetOverride(Base):
+    """The operator's mapping for a reported asset (ID-4): a ticker, a company, or "not a
+    listed security". Wins over every other source and survives remapping."""
+
+    __tablename__ = "congress_asset_override"
+
+    asset_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    ticker: Mapped[str | None] = mapped_column(String(16))
+    issuer_cik: Mapped[str | None] = mapped_column(String(10))
+    no_security: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at_column()
+    updated_at: Mapped[datetime] = updated_at_column()
