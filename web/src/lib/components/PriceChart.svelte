@@ -1,7 +1,7 @@
 <script lang="ts">
-	/** Daily prices, adjusted for splits, with the company's open-market insider trades marked on
-	 * them (UI-2). Buys sit below the line pointing up, sells above pointing down, so shape and
-	 * position carry the side as well as colour. */
+	/** Daily prices, adjusted for splits, with the company's open-market insider trades and
+	 * members' Congress trades marked on them (UI-2). Buys sit below the line, sells above, so
+	 * position carries the side as well as colour; insiders are arrows, Congress squares. */
 	import { untrack } from 'svelte';
 	import {
 		ColorType,
@@ -21,6 +21,7 @@
 	import {
 		RANGES,
 		chartDays,
+		chartEvents,
 		defaultRange,
 		cssColor,
 		rangeStart,
@@ -29,7 +30,7 @@
 		type PlotBy
 	} from '#lib/chart.js';
 	import { download, toCsv } from '#lib/csv.js';
-	import { day, integer, money, price } from '#lib/format.js';
+	import { day, integer, money, price, range as amountRange } from '#lib/format.js';
 
 	let { cik }: { cik: string } = $props();
 
@@ -42,6 +43,7 @@
 	let rangePicked = false;
 	let plotBy = $state<PlotBy>('txn_date');
 	let includePlanned = $state(true);
+	let showCongress = $state(true);
 	let container = $state<HTMLDivElement>();
 	let hover = $state<{ date: string; close: number | null; x: number } | null>(null);
 	let width = $state(0);
@@ -85,6 +87,13 @@
 		for (const d of days) (found[d.date] ??= []).push(d);
 		return found;
 	});
+	const events = $derived(data && showCongress ? chartEvents(data.bars, data.events, plotBy) : []);
+	const eventsByDate = $derived.by(() => {
+		const found: Record<string, typeof events> = {};
+		for (const e of events) (found[e.at] ??= []).push(e);
+		return found;
+	});
+	const congressCount = $derived(data?.events.filter((e) => e.kind === 'congress').length ?? 0);
 	const closes = $derived(new Map(bars.map((b) => [b.date, b.close])));
 	const withPrices = $derived(data?.securities.filter((s) => s.status === 'ok') ?? []);
 	const shownTrades = $derived(days.reduce((n, d) => n + d.trades, 0));
@@ -156,10 +165,11 @@
 		};
 	});
 
-	// Markers: insider trades, and splits.
+	// Markers: insider trades, Congress trades, and splits.
 	$effect(() => {
 		void ready;
 		const list = days;
+		const others = events;
 		const splits = data?.splits ?? [];
 		if (!markers) return;
 		const first = bars[0]?.date ?? '';
@@ -173,6 +183,19 @@
 				size: d.value >= 1_000_000 ? 1.6 : 1.1
 			}
 		}));
+		for (const e of others) {
+			const buy = e.side === 'buy';
+			dated.push({
+				date: e.at,
+				marker: {
+					time: e.at,
+					position: buy ? 'belowBar' : 'aboveBar',
+					shape: 'square',
+					color: buy ? colors.buy : colors.sell,
+					size: 0.9
+				}
+			});
+		}
 		for (const split of splits) {
 			if (split.date < first) continue;
 			const ratio =
@@ -274,6 +297,12 @@
 			<input type="checkbox" bind:checked={includePlanned} />
 			Include 10b5-1 plan trades
 		</label>
+		{#if congressCount}
+			<label class="flex items-center gap-1.5">
+				<input type="checkbox" bind:checked={showCongress} />
+				Congress trades
+			</label>
+		{/if}
 		{#if bars.length}
 			<button type="button" class="ml-auto text-xs underline" onclick={exportCsv}>
 				Prices CSV
@@ -316,6 +345,7 @@
 			<div bind:this={container} class="h-full w-full"></div>
 			{#if hover}
 				{@const found = daysByDate[hover.date] ?? []}
+				{@const other = eventsByDate[hover.date] ?? []}
 				<div
 					class="pointer-events-none absolute top-2 z-10 w-64 rounded-md border bg-popover p-2 text-xs shadow-sm"
 					style:left="{hover.x > width - 280 ? hover.x - 272 : hover.x + 16}px"
@@ -341,6 +371,26 @@
 							</div>
 						</div>
 					{/each}
+					{#each other.slice(0, 4) as e, i (i)}
+						<div class="mt-1.5 flex gap-2">
+							<span
+								class="mt-1 size-2 shrink-0 {e.side === 'buy' ? 'bg-chart-buy' : 'bg-chart-sell'}"
+							></span>
+							<div>
+								<p class="font-medium text-foreground">
+									{e.who}
+									{e.side === 'buy' ? 'bought' : 'sold'}
+									{amountRange(e.amount_low ?? 0, e.amount_high ?? null)}
+								</p>
+								<p class="text-muted-foreground">
+									Congress · traded {day(e.date)}, reported {day(e.public_date)}
+								</p>
+							</div>
+						</div>
+					{/each}
+					{#if other.length > 4}
+						<p class="mt-1 text-muted-foreground">+{other.length - 4} more Congress reports</p>
+					{/if}
 				</div>
 			{/if}
 		</div>
@@ -357,9 +407,20 @@
 				</svg>
 				Open-market sell
 			</span>
+			{#if congressCount}
+				<span class="flex items-center gap-1">
+					<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+						<rect x="1" y="1" width="8" height="8" class="fill-chart-buy" />
+					</svg>
+					<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+						<rect x="1" y="1" width="8" height="8" class="fill-chart-sell" />
+					</svg>
+					Congress purchase / sale
+				</span>
+			{/if}
 			<span>
-				{integer(shownTrades)} trade{shownTrades === 1 ? '' : 's'} marked, larger markers for days of
-				$1M or more.
+				{integer(shownTrades)} insider trade{shownTrades === 1 ? '' : 's'} marked, larger markers for
+				days of $1M or more.
 			</span>
 			<span class="w-full">
 				{data?.security?.ticker} closing prices adjusted for splits, from {data?.security

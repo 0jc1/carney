@@ -1,4 +1,4 @@
-import type { ChartBar, TradeDay } from '#lib/api/types.js';
+import type { ChartBar, ChartEvent, TradeDay } from '#lib/api/types.js';
 
 /** Insider trades marked on the price chart, grouped by the day they are plotted at. */
 export interface ChartDay {
@@ -63,6 +63,22 @@ export function chartDays(
 	return [...days.values()].sort((a, b) =>
 		a.date === b.date ? a.side.localeCompare(b.side) : a.date < b.date ? -1 : 1
 	);
+}
+
+/** Other disclosures (Congress trades) with the trading day they are plotted at: their date or
+ * their public date, snapped to the next bar. Those after the last bar are left out. */
+export function chartEvents(
+	bars: ChartBar[],
+	events: ChartEvent[],
+	plotBy: PlotBy
+): (ChartEvent & { at: string })[] {
+	const dates = bars.map((b) => b.date);
+	const out: (ChartEvent & { at: string })[] = [];
+	for (const e of events) {
+		const at = snapToBar(dates, plotBy === 'txn_date' ? e.date : e.public_date);
+		if (at !== null) out.push({ ...e, at });
+	}
+	return out;
 }
 
 /** First day of a range ending at ``last`` (YYYY-MM-DD). */

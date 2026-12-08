@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from carney.api.deps import DbSession
-from carney.queries import entities
+from carney.queries import entities, members
 from carney.queries import prices as queries
 from carney.sources.prices.base import round_price
 
@@ -94,8 +94,31 @@ class TradeDay(BaseModel):
     insiders: list[str]
 
 
+class ChartEvent(BaseModel):
+    """Another disclosure about the company, marked on the chart: a member of Congress's trade
+    report (and, in later stories, 5% stakes and Form 144 notices)."""
+
+    #: congress
+    kind: Literal["congress"]
+    #: When it happened (the trade date).
+    date: date
+    #: When it became public (the report's filing date).
+    public_date: date
+    side: Literal["buy", "sell"] | None
+    #: Who: the member's name.
+    who: str
+    #: The member, for a link.
+    ref: str | None
+    #: A range for Congress amounts (CG-3): high is None when open-ended.
+    amount_low: int | None
+    amount_high: int | None
+    rows: int
+    url: str | None
+
+
 class IssuerChart(BaseModel):
-    """The company's securities, the bars of the one shown and its open-market insider trades."""
+    """The company's securities, the bars of the one shown, its open-market insider trades and
+    other disclosures (Congress trades)."""
 
     securities: list[SecurityPrices]
     #: The security the bars belong to (the main class unless ``ticker`` asked otherwise).
@@ -103,6 +126,7 @@ class IssuerChart(BaseModel):
     bars: list[ChartBar]
     splits: list[ChartSplit]
     trades: list[TradeDay]
+    events: list[ChartEvent]
 
 
 @router.get("/issuers/{cik}/chart", response_model=IssuerChart)
@@ -113,7 +137,8 @@ def issuer_chart(
     since: date | None = None,
     trades: bool = Query(True, description="Include the open-market insider trades"),
 ) -> IssuerChart:
-    """Daily prices, split-adjusted, with the company's open-market insider trades (UI-2)."""
+    """Daily prices, split-adjusted, with the company's open-market insider trades and members'
+    trade reports (UI-2)."""
     issuer = entities.find_issuer(db, cik)
     if issuer is None:
         raise HTTPException(status_code=404, detail="No such company")
@@ -158,5 +183,20 @@ def issuer_chart(
                 insiders=d.insiders,
             )
             for d in (queries.trade_days(db, issuer.id) if trades else [])
+        ],
+        events=[
+            ChartEvent(
+                kind="congress",
+                date=e.first_txn,
+                public_date=e.filing.public_date,
+                side=e.side,  # type: ignore[arg-type]
+                who=e.politician.full_name,
+                ref=e.politician.bioguide_id or str(e.politician.id),
+                amount_low=e.low,
+                amount_high=e.high,
+                rows=e.rows,
+                url=e.filing.url,
+            )
+            for e in (members.issuer_congress_events(db, issuer.id) if trades else [])
         ],
     )

@@ -97,7 +97,7 @@ Phase 3 checked by hand on the dev database, December 2026:
 | S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ✅ |
 | S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ✅ |
 | S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ✅ |
-| S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ⬜ |
+| S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ✅ |
 | S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ⬜ |
 
 ## Later phases (SRS Appendix A)
@@ -1270,3 +1270,27 @@ typed in the API (`BiasReport`).
   and lag statistics, unknown members, trade filters, sorting and CSV, implied holdings and the
   range arithmetic, returns from both entries and their paired summary, search by name, ID and
   seat, linking a filer (and their next report following the link), a member without trades.
+
+### S-35 Congress on the company page, screener and feed
+
+- One query serves every page (`queries/members.congress_trades`): trades as they stand, by any
+  member, filtered by member, company (assets mapped to it, options under their underlying),
+  chamber, type, owner, asset class, late, a minimum amount (the range's low end) and filing
+  dates, sorted by trade date, filing date, lag or amount. Sorting by amount ranks by the range's
+  top, an open-ended "over $X" above a closed range starting at X. API:
+  `GET /api/congress/trades` and `.csv`; each row names its member.
+- `CongressTrades.svelte` (the member page's table, generalized) pages that endpoint. With
+  `showMember` it adds a member column, which on a phone moves under the asset so the amount
+  stays in view.
+- Company page: a "Congress trades" section, and members' trades on the price chart as squares
+  (buys below the line, sells above, in the insider colours), one per report, member and side,
+  placed at the trade date or the filing date like insider trades, with a toggle. The chart API
+  returns them as `events` (`ChartEvent`), which later disclosures will join.
+- Feed: tabs per source (`/feed`, `/feed?source=congress`). The Congress tab's filters (chamber,
+  type, owner, asset, minimum amount, reported since, late) live in the address. The insider
+  feed's address now keeps `issuer_id` and `filer_id` too.
+- Screener: "Largest Congress trades", purchases reported in the last 90 days by default.
+- Checked against the dev database: the feed, screener and MSFT's page (70 trades, 53 marks) at
+  1280 px and at a 390 px viewport; the feed's first page answers in 30 ms.
+- Tests (`tests/integration/test_member_api.py`): every filter, member and company scope,
+  unknown ones, amount order, CSV, and the chart's Congress events.

@@ -1,21 +1,31 @@
 <script lang="ts">
-	/** Screeners (UI-7): the 13F consensus (AN-3) and insider clusters (AN-1). */
+	/** Screeners (UI-7): the 13F consensus (AN-3), insider clusters (AN-1) and the largest
+	 * Congress trades. */
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ConsensusScreener from '#lib/components/ConsensusScreener.svelte';
 	import Disclaimer from '#lib/components/Disclaimer.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import InsiderClusters from '#lib/components/InsiderClusters.svelte';
+	import CongressTrades from '#lib/components/congress/CongressTrades.svelte';
+	import type { TradeFilters } from '#lib/congress.js';
 
-	type Screener = '13f' | 'clusters';
+	type Screener = '13f' | 'clusters' | 'congress';
 	const SCREENERS: { value: Screener; label: string }[] = [
 		{ value: '13f', label: '13F consensus' },
-		{ value: 'clusters', label: 'Insider clusters' }
+		{ value: 'clusters', label: 'Insider clusters' },
+		{ value: 'congress', label: 'Largest Congress trades' }
 	];
 
 	const screener = $derived<Screener>(
-		page.url.searchParams.get('screener') === 'clusters' ? 'clusters' : '13f'
+		SCREENERS.find((s) => s.value === page.url.searchParams.get('screener'))?.value ?? '13f'
 	);
+
+	/** The last 90 days of reports, by default. */
+	function daysAgo(days: number): string {
+		return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+	}
+	let congressFilters = $state<TradeFilters>({ since: daysAgo(90), txn_type: 'purchase' });
 
 	function choose(value: Screener) {
 		void goto(value === '13f' ? '/screeners' : `/screeners?screener=${value}`, { replace: true });
@@ -49,6 +59,13 @@
 				reports.
 			</p>
 			<Freshness source="sec-13f" noun="13F filings" />
+		{:else if screener === 'congress'}
+			<p class="text-sm text-muted-foreground">
+				Members' largest reported trades, by the top of the reported range (an open-ended “over $X”
+				ranks above a closed range starting at X). Reported since the date chosen; purchases by
+				default.
+			</p>
+			<Freshness source="congress-house" noun="House reports" />
 		{:else}
 			<p class="text-sm text-muted-foreground">
 				Companies where several insiders bought in the open market within a few weeks, or the CEO or
@@ -58,13 +75,15 @@
 			<Freshness />
 		{/if}
 		<p class="text-xs text-muted-foreground">
-			Activist stakes, Congress trades and Form 144 screeners come in later phases.
+			Activist stakes and Form 144 screeners come in later phases.
 		</p>
 		<Disclaimer />
 	</header>
 
 	{#if screener === '13f'}
 		<ConsensusScreener />
+	{:else if screener === 'congress'}
+		<CongressTrades bind:filters={congressFilters} sort="amount" showMember wide />
 	{:else}
 		<InsiderClusters />
 	{/if}

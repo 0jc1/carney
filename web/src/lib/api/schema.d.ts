@@ -422,6 +422,47 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/congress/trades': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Congress Trades
+		 * @description Trades as they stand, by every member: the latest reports first, or the largest amounts
+		 *     first (``sort=amount``: by the range's high end, an open-ended range above a bounded one).
+		 */
+		get: operations['congress_trades_api_congress_trades_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/trades.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Congress Trades Csv
+		 * @description The matching trades as CSV (at most 20,000 rows).
+		 */
+		get: operations['congress_trades_csv_api_congress_trades_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/cusips': {
 		parameters: {
 			query?: never;
@@ -670,7 +711,8 @@ export interface paths {
 		};
 		/**
 		 * Issuer Chart
-		 * @description Daily prices, split-adjusted, with the company's open-market insider trades (UI-2).
+		 * @description Daily prices, split-adjusted, with the company's open-market insider trades and members'
+		 *     trade reports (UI-2).
 		 */
 		get: operations['issuer_chart_api_issuers__cik__chart_get'];
 		put?: never;
@@ -1292,6 +1334,42 @@ export interface components {
 			open: number | null;
 			/** Volume */
 			volume: number | null;
+		};
+		/**
+		 * ChartEvent
+		 * @description Another disclosure about the company, marked on the chart: a member of Congress's trade
+		 *     report (and, in later stories, 5% stakes and Form 144 notices).
+		 */
+		ChartEvent: {
+			/** Amount High */
+			amount_high: number | null;
+			/** Amount Low */
+			amount_low: number | null;
+			/**
+			 * Date
+			 * Format: date
+			 */
+			date: string;
+			/**
+			 * Kind
+			 * @constant
+			 */
+			kind: 'congress';
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Ref */
+			ref: string | null;
+			/** Rows */
+			rows: number;
+			/** Side */
+			side: ('buy' | 'sell') | null;
+			/** Url */
+			url: string | null;
+			/** Who */
+			who: string;
 		};
 		/** ChartSplit */
 		ChartSplit: {
@@ -2651,11 +2729,14 @@ export interface components {
 		};
 		/**
 		 * IssuerChart
-		 * @description The company's securities, the bars of the one shown and its open-market insider trades.
+		 * @description The company's securities, the bars of the one shown, its open-market insider trades and
+		 *     other disclosures (Congress trades).
 		 */
 		IssuerChart: {
 			/** Bars */
 			bars: components['schemas']['ChartBar'][];
+			/** Events */
+			events: components['schemas']['ChartEvent'][];
 			/** Securities */
 			securities: components['schemas']['SecurityPrices'][];
 			security: components['schemas']['SecurityPrices'] | null;
@@ -2982,6 +3063,7 @@ export interface components {
 			notification_date: string | null;
 			/** Owner */
 			owner: string;
+			politician: components['schemas']['PoliticianRef'];
 			/** Row No */
 			row_no: number;
 			/** Source */
@@ -4895,6 +4977,106 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['LinkResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	congress_trades_api_congress_trades_get: {
+		parameters: {
+			query?: {
+				/** @description A member's Bioguide ID or id */
+				member?: string | null;
+				/** @description A company's CIK */
+				issuer?: string | null;
+				chamber?: ('house' | 'senate') | null;
+				/** @description sale includes partial sales */
+				txn_type?: ('purchase' | 'sale' | 'partial_sale' | 'exchange') | null;
+				owner?: ('self' | 'spouse' | 'joint' | 'dependent') | null;
+				asset_class?:
+					('stock' | 'etf' | 'option' | 'fund' | 'bond' | 'government' | 'crypto' | 'other') | null;
+				late?: boolean;
+				/** @description At least this at the amount range's low end */
+				min_amount?: number | null;
+				/** @description Reports filed on or after (the public date) */
+				since?: string | null;
+				/** @description Reports filed on or before */
+				until?: string | null;
+				sort?: 'txn_date' | 'filed_date' | 'amount' | 'lag';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemberTradePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	congress_trades_csv_api_congress_trades_csv_get: {
+		parameters: {
+			query?: {
+				/** @description A member's Bioguide ID or id */
+				member?: string | null;
+				/** @description A company's CIK */
+				issuer?: string | null;
+				chamber?: ('house' | 'senate') | null;
+				/** @description sale includes partial sales */
+				txn_type?: ('purchase' | 'sale' | 'partial_sale' | 'exchange') | null;
+				owner?: ('self' | 'spouse' | 'joint' | 'dependent') | null;
+				asset_class?:
+					('stock' | 'etf' | 'option' | 'fund' | 'bond' | 'government' | 'crypto' | 'other') | null;
+				late?: boolean;
+				/** @description At least this at the amount range's low end */
+				min_amount?: number | null;
+				/** @description Reports filed on or after (the public date) */
+				since?: string | null;
+				/** @description Reports filed on or before */
+				until?: string | null;
+				sort?: 'txn_date' | 'filed_date' | 'amount' | 'lag';
+				order?: 'asc' | 'desc';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
 				};
 			};
 			/** @description Validation Error */

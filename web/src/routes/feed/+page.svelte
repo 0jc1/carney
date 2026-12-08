@@ -5,10 +5,36 @@
 	import EventReturns from '#lib/components/EventReturns.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
+	import CongressTrades from '#lib/components/congress/CongressTrades.svelte';
+	import {
+		tradeFiltersFromParams,
+		tradeFiltersToParams,
+		type TradeFilters
+	} from '#lib/congress.js';
 	import { paramsFromQuery, queryFromParams, toggle } from '#lib/feed.js';
 	import { TRADE_TYPES } from '#lib/format.js';
 
+	/** Each source has its own tab and filters; insider filings are the default. */
+	const SOURCES = [
+		{ value: 'insider', label: 'Insiders' },
+		{ value: 'congress', label: 'Congress' }
+	] as const;
+	type Source = (typeof SOURCES)[number]['value'];
+	const source = $derived<Source>(
+		page.url.searchParams.get('source') === 'congress' ? 'congress' : 'insider'
+	);
+
 	const query = $derived(queryFromParams(page.url.searchParams));
+
+	function congressFilters(): TradeFilters {
+		return tradeFiltersFromParams(page.url.searchParams);
+	}
+
+	function setCongressFilters(next: TradeFilters) {
+		const params = new URLSearchParams({ source: 'congress' });
+		tradeFiltersToParams(next, params);
+		void goto(`/feed?${params}`, { replace: true, reset: false });
+	}
 
 	function apply(next: FeedQuery) {
 		const params = paramsFromQuery(next).toString();
@@ -57,132 +83,165 @@
 
 <div class="space-y-4">
 	<div class="flex flex-wrap items-baseline justify-between gap-2">
-		<h1 class="text-2xl font-semibold tracking-tight">Insider feed</h1>
-		<Freshness />
+		<h1 class="text-2xl font-semibold tracking-tight">Feed</h1>
+		{#if source === 'congress'}
+			<Freshness source="congress-house" noun="House reports" />
+		{:else}
+			<Freshness />
+		{/if}
 	</div>
 
-	<div class="flex flex-wrap gap-2 text-sm">
-		{#each PRESETS as preset (preset.label)}
-			<button
-				type="button"
-				class="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-				onclick={() => apply(preset.query)}
+	<nav class="flex gap-1 border-b text-sm" aria-label="Disclosures">
+		{#each SOURCES as s (s.value)}
+			<a
+				href={s.value === 'insider' ? '/feed' : `/feed?source=${s.value}`}
+				class="-mb-px border-b-2 px-3 py-1.5 {source === s.value
+					? 'border-foreground font-medium'
+					: 'border-transparent text-muted-foreground hover:text-foreground'}"
+				aria-current={source === s.value ? 'page' : undefined}
 			>
-				{preset.label}
-			</button>
+				{s.label}
+			</a>
 		{/each}
-	</div>
+	</nav>
 
-	<section class="space-y-3 rounded-lg border p-3" aria-label="Filters">
-		<div class="flex flex-wrap items-center gap-1.5">
-			<span class="mr-1 w-16 text-xs text-muted-foreground">Type</span>
-			{#each TRADE_TYPES as type (type.value)}
+	{#if source === 'congress'}
+		<p class="text-sm text-muted-foreground">
+			Members' trades as they stand, the latest reports first. A trade became public on its report's
+			filing date; amounts are the ranges reported.
+		</p>
+		{#key source}
+			<CongressTrades
+				bind:filters={congressFilters, setCongressFilters}
+				sort="filed_date"
+				showMember
+				wide
+			/>
+		{/key}
+	{:else}
+		<div class="flex flex-wrap gap-2 text-sm">
+			{#each PRESETS as preset (preset.label)}
 				<button
 					type="button"
-					class={chip}
-					aria-pressed={query.trade_type?.includes(type.value) ?? false}
-					onclick={() => update({ trade_type: toggle(query.trade_type, type.value) })}
+					class="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+					onclick={() => apply(preset.query)}
 				>
-					{type.label}
+					{preset.label}
 				</button>
 			{/each}
 		</div>
-		<div class="flex flex-wrap items-center gap-1.5">
-			<span class="mr-1 w-16 text-xs text-muted-foreground">Role</span>
-			{#each ROLES as role (role.value)}
-				<button
-					type="button"
-					class={chip}
-					aria-pressed={query.role?.includes(role.value) ?? false}
-					onclick={() => update({ role: toggle(query.role, role.value) })}
-				>
-					{role.label}
-				</button>
-			{/each}
-			<span class="mr-1 ml-4 text-xs text-muted-foreground">Form</span>
-			{#each FORMS as form (form)}
-				<button
-					type="button"
-					class={chip}
-					aria-pressed={query.form?.includes(form) ?? false}
-					onclick={() => update({ form: toggle(query.form, form) })}
-				>
-					{form}
-				</button>
-			{/each}
-		</div>
-		<div class="flex flex-wrap items-center gap-3 text-sm">
-			<select
-				class={control}
-				aria-label="Minimum value"
-				value={query.min_value ?? 0}
-				onchange={(e) => update({ min_value: Number(e.currentTarget.value) || undefined })}
-			>
-				{#each MIN_VALUES as option (option.value)}
-					<option value={option.value}>{option.label}</option>
+
+		<section class="space-y-3 rounded-lg border p-3" aria-label="Filters">
+			<div class="flex flex-wrap items-center gap-1.5">
+				<span class="mr-1 w-16 text-xs text-muted-foreground">Type</span>
+				{#each TRADE_TYPES as type (type.value)}
+					<button
+						type="button"
+						class={chip}
+						aria-pressed={query.trade_type?.includes(type.value) ?? false}
+						onclick={() => update({ trade_type: toggle(query.trade_type, type.value) })}
+					>
+						{type.label}
+					</button>
 				{/each}
-			</select>
-			<select
-				class={control}
-				aria-label="Securities"
-				value={query.derivative === undefined || query.derivative === null
-					? ''
-					: String(query.derivative)}
-				onchange={(e) => {
-					const v = e.currentTarget.value;
-					update({ derivative: v === '' ? undefined : v === 'true' });
-				}}
-			>
-				<option value="">All securities</option>
-				<option value="false">Shares only</option>
-				<option value="true">Derivatives only</option>
-			</select>
-			<label class="flex items-center gap-1.5">
-				<span class="text-xs text-muted-foreground">Disclosed from</span>
-				<input
-					type="date"
+			</div>
+			<div class="flex flex-wrap items-center gap-1.5">
+				<span class="mr-1 w-16 text-xs text-muted-foreground">Role</span>
+				{#each ROLES as role (role.value)}
+					<button
+						type="button"
+						class={chip}
+						aria-pressed={query.role?.includes(role.value) ?? false}
+						onclick={() => update({ role: toggle(query.role, role.value) })}
+					>
+						{role.label}
+					</button>
+				{/each}
+				<span class="mr-1 ml-4 text-xs text-muted-foreground">Form</span>
+				{#each FORMS as form (form)}
+					<button
+						type="button"
+						class={chip}
+						aria-pressed={query.form?.includes(form) ?? false}
+						onclick={() => update({ form: toggle(query.form, form) })}
+					>
+						{form}
+					</button>
+				{/each}
+			</div>
+			<div class="flex flex-wrap items-center gap-3 text-sm">
+				<select
 					class={control}
-					value={query.since ?? ''}
-					onchange={(e) => update({ since: e.currentTarget.value || undefined })}
-				/>
-			</label>
-			<label class="flex items-center gap-1.5">
-				<span class="text-xs text-muted-foreground">to</span>
-				<input
-					type="date"
+					aria-label="Minimum value"
+					value={query.min_value ?? 0}
+					onchange={(e) => update({ min_value: Number(e.currentTarget.value) || undefined })}
+				>
+					{#each MIN_VALUES as option (option.value)}
+						<option value={option.value}>{option.label}</option>
+					{/each}
+				</select>
+				<select
 					class={control}
-					value={query.until ?? ''}
-					onchange={(e) => update({ until: e.currentTarget.value || undefined })}
-				/>
-			</label>
-			<label class="flex items-center gap-1.5">
-				<input
-					type="checkbox"
-					checked={query.exclude_planned ?? false}
-					onchange={(e) => update({ exclude_planned: e.currentTarget.checked })}
-				/>
-				Leave out 10b5-1 plan trades
-			</label>
-			<label class="flex items-center gap-1.5">
-				<input
-					type="checkbox"
-					checked={query.holdings ?? false}
-					onchange={(e) => update({ holdings: e.currentTarget.checked })}
-				/>
-				Include holdings
-			</label>
-			{#if page.url.search}
-				<button type="button" class="ml-auto text-xs underline" onclick={() => apply({})}>
-					Clear filters
-				</button>
-			{/if}
-		</div>
-	</section>
+					aria-label="Securities"
+					value={query.derivative === undefined || query.derivative === null
+						? ''
+						: String(query.derivative)}
+					onchange={(e) => {
+						const v = e.currentTarget.value;
+						update({ derivative: v === '' ? undefined : v === 'true' });
+					}}
+				>
+					<option value="">All securities</option>
+					<option value="false">Shares only</option>
+					<option value="true">Derivatives only</option>
+				</select>
+				<label class="flex items-center gap-1.5">
+					<span class="text-xs text-muted-foreground">Disclosed from</span>
+					<input
+						type="date"
+						class={control}
+						value={query.since ?? ''}
+						onchange={(e) => update({ since: e.currentTarget.value || undefined })}
+					/>
+				</label>
+				<label class="flex items-center gap-1.5">
+					<span class="text-xs text-muted-foreground">to</span>
+					<input
+						type="date"
+						class={control}
+						value={query.until ?? ''}
+						onchange={(e) => update({ until: e.currentTarget.value || undefined })}
+					/>
+				</label>
+				<label class="flex items-center gap-1.5">
+					<input
+						type="checkbox"
+						checked={query.exclude_planned ?? false}
+						onchange={(e) => update({ exclude_planned: e.currentTarget.checked })}
+					/>
+					Leave out 10b5-1 plan trades
+				</label>
+				<label class="flex items-center gap-1.5">
+					<input
+						type="checkbox"
+						checked={query.holdings ?? false}
+						onchange={(e) => update({ holdings: e.currentTarget.checked })}
+					/>
+					Include holdings
+				</label>
+				{#if page.url.search}
+					<button type="button" class="ml-auto text-xs underline" onclick={() => apply({})}>
+						Clear filters
+					</button>
+				{/if}
+			</div>
+		</section>
 
-	<EventReturns {query} />
+		<EventReturns {query} />
 
-	<TransactionsTable
-		{query}
-		onSort={(sort: FeedSort, order: SortOrder) => update({ sort, order })}
-	/>
+		<TransactionsTable
+			{query}
+			onSort={(sort: FeedSort, order: SortOrder) => update({ sort, order })}
+		/>
+	{/if}
 </div>

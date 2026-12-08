@@ -8,7 +8,7 @@
 	import Disclaimer from '#lib/components/Disclaimer.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import MemberReturns from '#lib/components/congress/MemberReturns.svelte';
-	import MemberTrades from '#lib/components/congress/MemberTrades.svelte';
+	import CongressTrades from '#lib/components/congress/CongressTrades.svelte';
 	import type { Column } from '#lib/components/data-table.js';
 	import { ASSET_CLASSES, chamberLabel, seat } from '#lib/congress.js';
 	import { day, integer, money, moneyExact, share } from '#lib/format.js';
@@ -252,7 +252,7 @@
 				As they stand: rows restated by an amendment, hidden or corrected by hand are replaced.
 				Amounts are the ranges reported, not values.
 			</p>
-			<MemberTrades member={ref} lateDays={lag.late_days} />
+			<CongressTrades member={ref} lateDays={lag.late_days} />
 		</section>
 
 		<section class="space-y-3" aria-labelledby="holdings-heading">

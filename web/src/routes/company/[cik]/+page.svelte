@@ -9,6 +9,7 @@
 		IssuerDetail
 	} from '#lib/api/types.js';
 	import Freshness from '#lib/components/Freshness.svelte';
+	import CongressTrades from '#lib/components/congress/CongressTrades.svelte';
 	import InstitutionalOwnership from '#lib/components/InstitutionalOwnership.svelte';
 	import PriceChart from '#lib/components/PriceChart.svelte';
 	import QuickFilters from '#lib/components/QuickFilters.svelte';
@@ -109,7 +110,7 @@
 
 		<section class="space-y-2">
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h2 class="text-lg font-semibold">Price and insider trades</h2>
+				<h2 class="text-lg font-semibold">Price and disclosures</h2>
 				<Freshness source="prices" noun="Prices" />
 			</div>
 			<PriceChart cik={detail.cik} />
@@ -142,6 +143,20 @@
 				showIssuer={false}
 				onSort={(sort: FeedSort, order: SortOrder) => (filters = { ...filters, sort, order })}
 			/>
+		</section>
+
+		<section class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">Congress trades</h2>
+				<Freshness source="congress-house" noun="House reports" />
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Members' trades in this company's securities (options count under their underlying), as
+				reported: amounts are ranges, and a trade became public on its report's filing date.
+			</p>
+			{#key detail.cik}
+				<CongressTrades issuer={detail.cik} showMember pageSize={25} />
+			{/key}
 		</section>
 	</div>
 {/if}

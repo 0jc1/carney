@@ -50,6 +50,10 @@ export type CongressDocumentQuery = NonNullable<
 >;
 export type MemberDetail = Schemas['MemberDetail'];
 export type MemberTrade = Schemas['MemberTrade'];
+export type CongressTradeQuery = NonNullable<
+	operations['congress_trades_api_congress_trades_get']['parameters']['query']
+>;
+export type ChartEvent = Schemas['ChartEvent'];
 export type MemberTradeQuery = NonNullable<
 	operations['member_trades_api_members__ref__trades_get']['parameters']['query']
 >;

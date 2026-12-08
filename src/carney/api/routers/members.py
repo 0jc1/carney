@@ -25,6 +25,7 @@ from carney.api.routers.returns import HorizonReturn, ReturnStats, _rounded, _st
 from carney.api.schemas import IssuerRef, PoliticianRef
 from carney.db.models import Politician
 from carney.queries import congress as congress_queries
+from carney.queries import entities
 from carney.queries import members as queries
 from carney.sources.prices.base import round_price
 
@@ -162,6 +163,8 @@ class MemberTrade(CongressRow):
     doc_id: str
     filed_date: date
     url: str | None
+    #: Who reported it.
+    politician: PoliticianRef
 
     @classmethod
     def of_row(cls, row: queries.TradeRow) -> MemberTrade:
@@ -172,6 +175,7 @@ class MemberTrade(CongressRow):
             doc_id=row.filing.accession,
             filed_date=row.filing.filed_date,
             url=row.filing.url,
+            politician=PoliticianRef.of(row.politician),
         )
 
 
@@ -252,6 +256,46 @@ _CSV_COLUMNS = (
 )
 
 
+def _csv_lines(rows: list[queries.TradeRow]) -> Iterator[str]:
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(_CSV_COLUMNS)
+    for r in rows:
+        t, a, p = r.txn, r.asset, r.politician
+        writer.writerow(
+            [
+                p.full_name,
+                p.bioguide_id,
+                p.chamber,
+                r.filing.source,
+                r.filing.accession,
+                r.filing.filed_date.isoformat(),
+                t.txn_date.isoformat(),
+                t.lag_days,
+                "yes" if t.late else "",
+                t.owner,
+                t.txn_type,
+                t.asset_text,
+                t.stated_ticker,
+                t.asset_class,
+                a.ticker if a is not None and a.status == "mapped" else "",
+                r.issuer.cik if r.issuer else "",
+                t.amount_low,
+                "" if t.amount_high is None else t.amount_high,
+                t.amount_text,
+                t.filing_status,
+                t.method,
+                t.description,
+                t.comment,
+                " ".join(t.flags or []),
+                r.filing.url,
+            ]
+        )
+        yield buffer.getvalue()
+        buffer.seek(0)
+        buffer.truncate()
+
+
 @router.get(
     "/members/{ref}/trades.csv",
     response_class=StreamingResponse,
@@ -270,51 +314,111 @@ def member_trades_csv(
     rows, _ = queries.member_trades(
         db, p.id, filters=_filters(txn_type, owner, asset_class, late), limit=CSV_LIMIT
     )
-
-    def lines() -> Iterator[str]:
-        buffer = io.StringIO()
-        writer = csv.writer(buffer)
-        writer.writerow(_CSV_COLUMNS)
-        for r in rows:
-            t, a = r.txn, r.asset
-            writer.writerow(
-                [
-                    p.full_name,
-                    p.bioguide_id,
-                    p.chamber,
-                    r.filing.source,
-                    r.filing.accession,
-                    r.filing.filed_date.isoformat(),
-                    t.txn_date.isoformat(),
-                    t.lag_days,
-                    "yes" if t.late else "",
-                    t.owner,
-                    t.txn_type,
-                    t.asset_text,
-                    t.stated_ticker,
-                    t.asset_class,
-                    a.ticker if a is not None and a.status == "mapped" else "",
-                    r.issuer.cik if r.issuer else "",
-                    t.amount_low,
-                    "" if t.amount_high is None else t.amount_high,
-                    t.amount_text,
-                    t.filing_status,
-                    t.method,
-                    t.description,
-                    t.comment,
-                    " ".join(t.flags or []),
-                    r.filing.url,
-                ]
-            )
-            yield buffer.getvalue()
-            buffer.seek(0)
-            buffer.truncate()
-
     name = f"carney-member-{p.bioguide_id or p.id}-trades.csv"
     return StreamingResponse(
-        lines(),
+        _csv_lines(rows),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+# --- trades by every member (feed, company page, screener) --------------------------------------
+
+
+class CongressTradeQuery(BaseModel):
+    """Which trades: every filter is optional, and they combine."""
+
+    model_config = {"extra": "forbid"}
+
+    member: str | None = Field(None, description="A member's Bioguide ID or id")
+    issuer: str | None = Field(None, description="A company's CIK")
+    chamber: Literal["house", "senate"] | None = None
+    txn_type: TxnTypeFilter | None = Field(None, description="sale includes partial sales")
+    owner: OwnerFilter | None = None
+    asset_class: ClassFilter | None = None
+    late: bool = False
+    min_amount: int | None = Field(
+        None, ge=0, description="At least this at the amount range's low end"
+    )
+    since: date | None = Field(None, description="Reports filed on or after (the public date)")
+    until: date | None = Field(None, description="Reports filed on or before")
+
+
+class CongressTradeOrder(CongressTradeQuery):
+    sort: queries.TradeSort = "filed_date"
+    order: Literal["asc", "desc"] = "desc"
+
+
+class CongressTradePageQuery(CongressTradeOrder):
+    offset: int = Field(0, ge=0)
+    limit: int = Field(50, ge=1, le=200)
+
+
+def _trade_filter(db: DbSession, q: CongressTradeQuery) -> queries.TradeFilter | None:
+    """The query as a filter; None when the member or company doesn't exist (nothing matches)."""
+    politician_id = issuer_id = None
+    if q.member is not None:
+        p = queries.find_member(db, q.member)
+        if p is None:
+            return None
+        politician_id = p.id
+    if q.issuer is not None:
+        issuer = entities.find_issuer(db, q.issuer)
+        if issuer is None:
+            return None
+        issuer_id = issuer.id
+    return queries.TradeFilter(
+        txn_type=q.txn_type,
+        owner=q.owner,
+        asset_class=q.asset_class,
+        late=q.late,
+        politician_id=politician_id,
+        issuer_id=issuer_id,
+        chamber=q.chamber,
+        min_amount=q.min_amount,
+        since=q.since,
+        until=q.until,
+    )
+
+
+@router.get("/congress/trades", response_model=MemberTradePage)
+def congress_trades(
+    db: DbSession,
+    q: Annotated[CongressTradePageQuery, Query()],
+) -> MemberTradePage:
+    """Trades as they stand, by every member: the latest reports first, or the largest amounts
+    first (``sort=amount``: by the range's high end, an open-ended range above a bounded one)."""
+    f = _trade_filter(db, q)
+    if f is None:
+        return MemberTradePage(items=[], total=0)
+    rows, total = queries.congress_trades(
+        db, filters=f, sort=q.sort, order=q.order, offset=q.offset, limit=q.limit
+    )
+    return MemberTradePage(items=[MemberTrade.of_row(r) for r in rows], total=total or 0)
+
+
+@router.get(
+    "/congress/trades.csv",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"text/csv": {}}, "description": "CSV file"}},
+)
+def congress_trades_csv(
+    db: DbSession,
+    q: Annotated[CongressTradeOrder, Query()],
+) -> StreamingResponse:
+    """The matching trades as CSV (at most 20,000 rows)."""
+    f = _trade_filter(db, q)
+    rows = (
+        []
+        if f is None
+        else queries.congress_trades(
+            db, filters=f, sort=q.sort, order=q.order, limit=CSV_LIMIT, count=False
+        )[0]
+    )
+    return StreamingResponse(
+        _csv_lines(rows),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="carney-congress-trades.csv"'},
     )
 
 
