@@ -51,8 +51,13 @@ def test_sec_tasks_are_scheduled_from_settings(settings: Settings) -> None:
         "America/New_York",
     )
     assert "carney.congress.members" in app.tasks
+    assert periodic["congress-senate-daily"][:2] == (
+        "carney.congress.senate_daily",
+        settings.schedules.congress_daily,
+    )
     for kind in ("backfill", "bootstrap", "reparse", "retry"):
         assert f"carney.congress.house_{kind}" in app.tasks
+        assert f"carney.congress.senate_{kind}" in app.tasks
     assert periodic["prices-nightly"] == (
         "carney.prices.update",
         settings.schedules.prices_nightly,
@@ -143,3 +148,6 @@ def test_scheduled_congress_runs_skip_a_chamber_that_is_off(
     assert not congress_jobs._off("ui", "house")
     monkeypatch.setattr(congress_jobs, "get_settings", lambda: settings)
     assert not congress_jobs._off("schedule", "house")
+    # The Senate is off by default: scheduled runs skip it, runs asked for by hand don't.
+    assert congress_jobs._off("schedule", "senate")
+    assert not congress_jobs._off("ui", "senate")

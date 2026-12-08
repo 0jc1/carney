@@ -3209,6 +3209,82 @@ export interface components {
 			/** Trades Off */
 			trades_off: number;
 		};
+		/**
+		 * SenateBackfill
+		 * @description Load Senate PTRs from the eFD search, year by year since the start date.
+		 */
+		SenateBackfill: {
+			/**
+			 * Force
+			 * @default false
+			 */
+			force: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'senate-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * SenateBootstrap
+		 * @description Load this year's Senate PTRs.
+		 */
+		SenateBootstrap: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'senate-bootstrap';
+		};
+		/**
+		 * SenateLatest
+		 * @description Search the Senate eFD since the last search and load new PTRs (the daily job).
+		 */
+		SenateLatest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'senate-latest';
+		};
+		/**
+		 * SenateReparse
+		 * @description Read archived Senate report pages again (no requests to the eFD).
+		 */
+		SenateReparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'senate-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * SenateRetry
+		 * @description Retry Senate PTR failures now.
+		 */
+		SenateRetry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'senate-retry';
+		};
 		/** SessionInfo */
 		SessionInfo: {
 			/** Auth Required */
@@ -3253,6 +3329,8 @@ export interface components {
 			last_success: components['schemas']['Run'] | null;
 			/** Latest Public Date */
 			latest_public_date: string | null;
+			/** Notice */
+			notice?: string | null;
 			/** Queue */
 			queue: {
 				[key: string]: number;
@@ -4980,6 +5058,11 @@ export interface operations {
 					| components['schemas']['HouseBackfill']
 					| components['schemas']['HouseReparse']
 					| components['schemas']['HouseRetry']
+					| components['schemas']['SenateLatest']
+					| components['schemas']['SenateBootstrap']
+					| components['schemas']['SenateBackfill']
+					| components['schemas']['SenateReparse']
+					| components['schemas']['SenateRetry']
 					| components['schemas']['CongressMembers']
 					| components['schemas']['Retry']
 					| components['schemas']['PricesUpdate'];

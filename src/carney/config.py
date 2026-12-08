@@ -194,7 +194,11 @@ class CongressSettings(BaseModel):
     enabled: bool = True
     #: Each chamber's source can be turned off on its own.
     house: bool = True
-    senate: bool = True
+    #: Off unless turned on: the Senate's eFD asks every visitor to agree to its prohibition
+    #: statement (no unlawful or commercial use, no credit ratings, no soliciting money), and
+    #: turning this on agrees to it for you. From some networks the eFD refuses automated
+    #: access (403); the source then stops and the status page says why (NF-C2).
+    senate: bool = False
     #: Requests per second to each site (polite: the sites publish no limit).
     rate_limit: float = 1.0
     #: Member data (CG-7): the public-domain congress-legislators project.

@@ -1,0 +1,28 @@
+{
+  "draw": 1,
+  "recordsTotal": 3,
+  "recordsFiltered": 3,
+  "data": [
+    [
+      "Tommy",
+      "Tuberville",
+      "Tuberville, Tommy (Senator)",
+      "<a href=\"/search/view/ptr/7a3f1c2e-1b2c-4d5e-8f90-1234567890ab/\" target=\"_blank\">Periodic Transaction Report for 11/20/2026</a>",
+      "11/24/2026"
+    ],
+    [
+      "Tommy",
+      "Tuberville",
+      "Tuberville, Tommy (Senator)",
+      "<a href=\"/search/view/ptr/9b8c7d6e-5f4a-4b3c-9d2e-abcdef012345/\" target=\"_blank\">Periodic Transaction Report (Amendment 1) for 10/01/2026</a>",
+      "11/30/2026"
+    ],
+    [
+      "Jane",
+      "Doe",
+      "Doe, Jane (Senator)",
+      "<a href=\"/search/view/paper/0c1d2e3f-4a5b-4c6d-8e7f-0123456789ab/\" target=\"_blank\">Periodic Transaction Report</a>",
+      "12/01/2026"
+    ]
+  ]
+}

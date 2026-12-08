@@ -95,7 +95,7 @@ Phase 3 checked by hand on the dev database, December 2026:
 | S-30 | As a user, House trade reports (PTRs) since 2020 are loaded daily: each transaction's member, owner, asset, type, dates and amount range, with its reporting lag and late filings flagged; scanned reports are listed as unparsed. | CG-1 to CG-4, CG-8, ING-6 | ✅ |
 | S-31 | As a user, the assets members traded are linked to companies and priced securities by ticker or name, and I review and override the ones that aren't. | ID-3, ID-4 | ✅ |
 | S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ✅ |
-| S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ⬜ |
+| S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ✅ |
 | S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ⬜ |
 | S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ⬜ |
 | S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ⬜ |
@@ -1186,3 +1186,45 @@ typed in the API (`BiasReport`).
 - Tests (`tests/integration/test_congress_api.py`): the list and its views, entering a scan's
   rows (lag, late, key), correcting, editing (an open-ended amount), hiding, deleting, refusing
   to edit or delete parsed rows, field errors, unknown reports.
+
+### S-33 Senate eFD
+
+- What both chambers share moved to `sources/congress/pipeline.py`: queueing, fetching,
+  archiving, reading and loading, giving up on a report after five failed fetches, re-reading,
+  retrying and asset mapping. Each chamber describes itself (`pipeline.Chamber`: its sources,
+  parser version, size limit, reader and fetcher). A 403 from either site now stops the run
+  instead of counting as a failed report (NF-C2).
+- The Senate source (`sources/congress/senate/`) follows the eFD's documented flow: the terms
+  page (`GET /search/home/` for its CSRF token, `POST` with `prohibition_agreement=1`), the search
+  (`POST /search/report/data/`, report type 11, 100 at a time, by date received, with the CSRF
+  cookie), then each report: `/search/view/ptr/{id}/` is parsed (`senate/html.py`: date, owner,
+  ticker, asset, asset type, type, amount, comment; "Amendment" in the title marks its rows
+  amended), and `/search/view/paper/{id}/` is a scan, listed as unparsed with its page count.
+  Report IDs are stored without dashes (a UUID is then 32 characters, `filing.accession`'s size).
+  Senators are matched by name and term dates.
+- Jobs: `carney.congress.senate_daily` (scheduled with the House; the days since the last search,
+  with a week's overlap; this year on its first run), `senate_backfill` (year by year from
+  `start_date`), `senate_bootstrap`, `senate_reparse` (no requests), `senate_retry`. CLI:
+  `--source senate`. API job requests `senate-*`; the status page's job form has the Senate.
+- Self-disabling (NF-C2): a 403 at any step, a home page without the terms form (a challenge or a
+  redesign), a search answering something other than results, or a report page asking to agree
+  again stops the run there. carney records why (`source_state` "access"), and the Senate card
+  says so ("Off since …: the eFD refused access (HTTP 403); carney doesn't work around a refusal;
+  the next daily run asks once more"). It never retries a refusal, changes how it identifies
+  itself, or answers a challenge. Nothing is recorded against a report for the site's refusal.
+- **Off unless turned on** (`congress.senate = false`): the eFD asks every visitor to agree to
+  its prohibition statement (no unlawful or commercial use other than by news media, no credit
+  ratings, no soliciting money), and turning the source on agrees to it for the operator. The
+  example config quotes it, and the status card says when the source is off in settings.
+- **Not checked live.** During planning the eFD answered every scripted request from this machine
+  with 403. Running the source live means turning it on, which accepts the eFD's terms; that is
+  the operator's decision, so it wasn't done here. The fixtures are hand-made from the
+  documented flow and labelled as such (`tests/fixtures/congress/senate/README.md`); replace
+  them with saved pages once the site can be reached.
+- Tests (`tests/unit/test_senate_ptr.py`, `tests/integration/test_senate_pipeline.py`): the terms
+  form and a challenge, search results and bad answers, every field of an electronic report
+  (stock, class shares, an option, a child's municipal bond, crypto with an open-ended amount),
+  an amendment, a scan's pages, unreadable reports; end to end: the flow's order and tokens,
+  loading and matching the senator, lag, searching again from the last search, a refusal at
+  each step turning the source off with no retry, asking again the next day, off in settings,
+  re-reading without requests; job schedule, API job requests and CLI sources.

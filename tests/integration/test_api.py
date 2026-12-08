@@ -662,9 +662,10 @@ def test_unknown_entities(client: TestClient, path: str) -> None:
 
 
 def test_freshness(client: TestClient) -> None:
-    source, form13f, house, prices = client.get("/api/freshness").json()
+    source, form13f, house, senate, prices = client.get("/api/freshness").json()
     assert source["source"] == "sec-insider"
     assert (house["source"], house["latest_public_date"]) == ("congress-house", None)
+    assert senate["source"] == "congress-senate"
     assert source["latest_public_date"] == (TODAY - timedelta(days=5)).isoformat()
     assert source["running"] is False
     assert (form13f["source"], form13f["latest_public_date"]) == ("sec-13f", "2026-08-14")
@@ -672,8 +673,11 @@ def test_freshness(client: TestClient) -> None:
 
 
 def test_status(client: TestClient, engine: Engine) -> None:
-    source, form13f, house = client.get("/api/status").json()["sources"]
-    assert house["counts"]["filings"] == 0
+    source, form13f, house, senate = client.get("/api/status").json()["sources"]
+    assert (house["counts"]["filings"], house["notice"]) == (0, None)
+    # Off unless turned on: the eFD's terms are the operator's to accept.
+    assert senate["notice"].startswith("Off in settings (congress.senate)")
+    assert source["notice"] is None
     assert source["counts"]["filings"] == 17
     # Only companies and filers with insider filings: not "Held Only Corp" or the fund managers.
     assert source["counts"]["issuers"] == 12
@@ -877,9 +881,21 @@ def test_queueing_congress_jobs(client: TestClient, engine: Engine) -> None:
         ),
         "house-reparse": ("carney.congress.house_reparse", {"failed": True, "outdated": False}),
         "house-retry": ("carney.congress.house_retry", {"error_ids": None}),
+        "senate-latest": ("carney.congress.senate_daily", {}),
+        "senate-bootstrap": ("carney.congress.senate_bootstrap", {}),
+        "senate-backfill": (
+            "carney.congress.senate_backfill",
+            {"since": None, "until": None, "force": False},
+        ),
+        "senate-reparse": ("carney.congress.senate_reparse", {"failed": False, "outdated": True}),
+        "senate-retry": ("carney.congress.senate_retry", {"error_ids": [1]}),
         "congress-members": ("carney.congress.members", {}),
     }
-    bodies = {"house-backfill": {"since": "2024-01-01", "force": True}}
+    bodies = {
+        "house-backfill": {"since": "2024-01-01", "force": True},
+        "senate-reparse": {"failed": False, "outdated": True},
+        "senate-retry": {"failure_ids": [1]},
+    }
     try:
         queued = {}
         for job in calls:

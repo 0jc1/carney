@@ -71,9 +71,17 @@ HOUSE = SourceInfo(
     filing_source="house",
     forms=("PTR",),
 )
-SOURCES: dict[str, SourceInfo] = {source.name: source for source in (INSIDER, FORM13F, HOUSE)}
+SENATE = SourceInfo(
+    name="congress-senate",
+    label="Senate trade reports (PTRs)",
+    filing_source="senate",
+    forms=("PTR",),
+)
+SOURCES: dict[str, SourceInfo] = {
+    source.name: source for source in (INSIDER, FORM13F, HOUSE, SENATE)
+}
 #: Congress sources: their own work queue, documents and rows.
-CONGRESS_SOURCES = frozenset({HOUSE.name})
+CONGRESS_SOURCES = frozenset({HOUSE.name, SENATE.name})
 #: Daily prices: not a filing source, shown on its own (PX-1 to PX-4).
 PRICES = SourceInfo(name="prices", label="Daily prices", filing_source="", forms=())
 #: CUSIP -> ticker mapping for 13F holdings (ID-1 to ID-4).
@@ -329,6 +337,21 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
         ),
         flags=flags,
     )
+
+
+def congress_notice(session: Session, source: SourceInfo, *, enabled: bool) -> str | None:
+    """Why a Congress source isn't loading: off in settings, or refused by its site (NF-C2)."""
+    chamber = source.filing_source
+    if not enabled:
+        return f"Off in settings (congress.{chamber}): scheduled runs skip it."
+    access = get_state(session, source.name, "access")
+    if access and not access.get("ok", True):
+        checked = (access.get("checked_at") or "")[:10]
+        return (
+            f"Off since {checked}: {access.get('reason')}. carney doesn't work around a refusal; "
+            "the next daily run asks once more."
+        )
+    return None
 
 
 def congress_counts(session: Session, source: SourceInfo) -> dict[str, int]:

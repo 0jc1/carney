@@ -49,7 +49,12 @@ bootstrap_months = 6
 # reports; `carney ingest backfill --source house` (or senate) loads history from start_date.
 enabled = true
 house = true
-senate = true
+# The Senate's eFD asks every visitor to agree to its prohibition statement: no use for any
+# unlawful or commercial purpose (other than news media), for credit ratings, or for soliciting
+# money. Turning this on agrees to it for you. From some networks the eFD refuses automated
+# access (403): the source then stops, and the status page says why. carney never works around
+# that.
+senate = false
 # Requests per second to each site (at most 2).
 rate_limit = 1.0
 # A trade reported more than this many days after it happened is late (the STOCK Act's 45).

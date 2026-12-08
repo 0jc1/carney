@@ -26,6 +26,13 @@ def test_sources(settings: Settings) -> None:
     assert labels(cli.Source.insider) == ["Forms 3, 4, 5"]
     assert labels(cli.Source.form13f) == ["Form 13F"]
     assert labels(cli.Source.house) == ["House PTRs"]
+    # The Senate is off unless turned on, but runs when asked for by name.
+    assert labels(cli.Source.senate) == ["Senate PTRs"]
+
+
+def test_all_includes_the_senate_when_on(settings: Settings) -> None:
+    settings.congress.senate = True
+    assert labels(cli.Source.all)[-1] == "Senate PTRs"
 
 
 @pytest.mark.parametrize("off", ["enabled", "house"])

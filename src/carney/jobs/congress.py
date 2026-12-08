@@ -23,6 +23,7 @@ from carney.jobs.sec import RESUME_AFTER_SHUTDOWN, job_lock
 from carney.sources.congress import members
 from carney.sources.congress.context import CongressContext, open_congress
 from carney.sources.congress.house import ingest as house
+from carney.sources.congress.senate import ingest as senate
 
 logger = logging.getLogger(__name__)
 
@@ -215,3 +216,129 @@ def queue_bootstrap(engine: Engine) -> None:
         logger.info("first run: queued members and this year's House PTRs")
     except AlreadyEnqueued:
         pass
+
+
+# --- Senate -------------------------------------------------------------------------------------
+
+
+def _senate(
+    context: JobContext,
+    *,
+    kind: str,
+    triggered_by: str,
+    params: dict[str, Any],
+    body: Callable[[CongressContext, Run], None],
+) -> None:
+    run_congress_job(
+        context,
+        source=senate.SOURCE,
+        kind=kind,
+        triggered_by=triggered_by,
+        params=params,
+        body=body,
+    )
+
+
+def _senate_daily(ctx: CongressContext, run: Run) -> None:
+    with ctx.sessions() as session:
+        loaded = senate.is_bootstrapped(session)
+    (senate.daily if loaded else senate.bootstrap)(ctx, run)
+
+
+@scheduled(lambda s: s.schedules.congress_daily, "congress-senate-daily")
+@app.task(
+    name="carney.congress.senate_daily",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **job_lock("carney.congress.senate_daily"),
+)
+def senate_daily(
+    context: JobContext, timestamp: int | None = None, triggered_by: str = "schedule"
+) -> None:
+    """New Senate PTRs: the eFD search since the last one (this year's, until it has loaded
+    once), then every report not loaded yet. Stops, and says why, when the eFD refuses."""
+    if _off(triggered_by, "senate"):
+        return
+    _senate(context, kind="daily", triggered_by=triggered_by, params={}, body=_senate_daily)
+
+
+@app.task(
+    name="carney.congress.senate_backfill",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    retry=RESUME_AFTER_SHUTDOWN,
+    **job_lock("carney.congress.senate_backfill"),
+)
+def senate_backfill(
+    context: JobContext,
+    since: str | None = None,
+    until: str | None = None,
+    force: bool = False,
+    triggered_by: str = "ui",
+) -> None:
+    """Senate PTR history: the eFD search year by year from the start date, then each report."""
+    start = date.fromisoformat(since) if since else None
+    end = date.fromisoformat(until) if until else None
+    _senate(
+        context,
+        kind="backfill",
+        triggered_by=triggered_by,
+        params={"since": since, "until": until, "force": force},
+        body=lambda ctx, run: senate.backfill(ctx, run, start=start, end=end, force=force),
+    )
+
+
+@app.task(
+    name="carney.congress.senate_bootstrap",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    retry=RESUME_AFTER_SHUTDOWN,
+    **job_lock("carney.congress.senate_bootstrap"),
+)
+def senate_bootstrap(context: JobContext, triggered_by: str = "ui") -> None:
+    """This year's Senate PTRs."""
+    _senate(context, kind="bootstrap", triggered_by=triggered_by, params={}, body=senate.bootstrap)
+
+
+@app.task(
+    name="carney.congress.senate_reparse",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **job_lock("carney.congress.senate_reparse"),
+)
+def senate_reparse(
+    context: JobContext,
+    accessions: list[str] | None = None,
+    failed: bool = True,
+    outdated: bool = False,
+    triggered_by: str = "ui",
+) -> None:
+    """Read archived Senate report pages again (no requests to the eFD)."""
+    _senate(
+        context,
+        kind="reparse",
+        triggered_by=triggered_by,
+        params={"accessions": accessions, "failed": failed, "outdated": outdated},
+        body=lambda ctx, run: senate.reparse(
+            ctx, run, accessions=accessions, failed=failed, outdated=outdated
+        ),
+    )
+
+
+@app.task(
+    name="carney.congress.senate_retry",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **job_lock("carney.congress.senate_retry"),
+)
+def senate_retry(
+    context: JobContext, error_ids: list[int] | None = None, triggered_by: str = "ui"
+) -> None:
+    """Retry failed Senate PTRs now: fetch them again, or read the archived copy again."""
+    _senate(
+        context,
+        kind="retry",
+        triggered_by=triggered_by,
+        params={"error_ids": error_ids},
+        body=lambda ctx, run: senate.retry_failures(ctx, run, error_ids=error_ids),
+    )

@@ -170,13 +170,15 @@ class Source(StrEnum):
     insider = "insider"
     form13f = "13f"
     house = "house"
+    senate = "senate"
     all = "all"
 
 
 SourceOption = Annotated[
     Source,
     typer.Option(
-        help="insider (Forms 3, 4, 5), 13f (Form 13F), house (House PTRs), or all (those enabled)"
+        help="insider (Forms 3, 4, 5), 13f (Form 13F), house (House PTRs), senate (Senate PTRs), "
+        "or all (those enabled)"
     ),
 ]
 
@@ -199,6 +201,7 @@ class _Pipeline:
 
 def _pipelines(source: Source) -> list[_Pipeline]:
     from carney.sources.congress.house import ingest as house
+    from carney.sources.congress.senate import ingest as senate
     from carney.sources.sec.form13f import ingest as form13f
     from carney.sources.sec.ownership import ingest as insider
 
@@ -212,6 +215,10 @@ def _pipelines(source: Source) -> list[_Pipeline]:
         source == Source.all and settings.congress.enabled and settings.congress.house
     ):
         chosen.append(_Pipeline(house, "carney.congress.house_", "House PTRs", congress=True))
+    if source == Source.senate or (
+        source == Source.all and settings.congress.enabled and settings.congress.senate
+    ):
+        chosen.append(_Pipeline(senate, "carney.congress.senate_", "Senate PTRs", congress=True))
     return chosen
 
 
@@ -318,7 +325,7 @@ def ingest_bootstrap(
     source: Annotated[
         Source,
         typer.Option(
-            help="insider (the last N days), 13f (the last N months) or house (this year)"
+            help="insider (the last N days), 13f (the last N months), house or senate (this year)"
         ),
     ] = Source.insider,
     days: Annotated[int, typer.Option(help="Forms 3/4/5: days back from today")] = 30,
@@ -329,8 +336,8 @@ def ingest_bootstrap(
 ) -> None:
     """Load recent filings, newest first (done automatically on first start)."""
     if source == Source.all:
-        raise typer.BadParameter("choose insider, 13f or house", param_hint="--source")
-    if source == Source.house:
+        raise typer.BadParameter("choose insider, 13f, house or senate", param_hint="--source")
+    if source in (Source.house, Source.senate):
         _run_each(
             source,
             kind="bootstrap",

@@ -47,6 +47,11 @@
 		'carney.congress.house_bootstrap': 'House: this year',
 		'carney.congress.house_reparse': 'House: parse again',
 		'carney.congress.house_retry': 'House: retry failures',
+		'carney.congress.senate_daily': 'Senate: latest reports',
+		'carney.congress.senate_backfill': 'Senate: backfill',
+		'carney.congress.senate_bootstrap': 'Senate: this year',
+		'carney.congress.senate_reparse': 'Senate: parse again',
+		'carney.congress.senate_retry': 'Senate: retry failures',
 		'carney.prices.update': 'Prices: update',
 		'carney.retry_stalled_jobs': 'Requeue stalled jobs',
 		'carney.prune_jobs': 'Prune old jobs'
@@ -80,7 +85,8 @@
 	const SOURCE_FLAG_LABELS: Record<string, Record<string, string>> = {
 		'sec-insider': FLAG_LABELS,
 		'sec-13f': FORM13F_FLAG_LABELS,
-		'congress-house': CONGRESS_FLAG_LABELS
+		'congress-house': CONGRESS_FLAG_LABELS,
+		'congress-senate': CONGRESS_FLAG_LABELS
 	};
 	const PRICE_COUNTS: Record<string, { label: string; title: string }> = {
 		securities: {
@@ -104,6 +110,7 @@
 		'sec-insider': 'Insider',
 		'sec-13f': '13F',
 		'congress-house': 'House',
+		'congress-senate': 'Senate',
 		'congress-members': 'Members',
 		cusips: 'CUSIPs',
 		prices: 'Prices'
@@ -112,7 +119,8 @@
 	const JOB_SOURCES = {
 		insider: 'insider filings (Forms 3, 4, 5)',
 		form13f: '13F holdings',
-		house: 'House trade reports (PTRs)'
+		house: 'House trade reports (PTRs)',
+		senate: 'Senate trade reports (PTRs)'
 	} as const;
 	type JobSource = keyof typeof JOB_SOURCES;
 	const WORKER_STALE_MS = 60_000;
@@ -136,6 +144,7 @@
 	let details = $state<Record<number, FailureDetail>>({});
 	let backfill = $state({ since: '', until: '', force: false });
 	let jobSource = $state<JobSource>('insider');
+	const congressJobs = $derived(jobSource === 'house' || jobSource === 'senate');
 	let now = $state(Date.now());
 
 	async function refresh() {
@@ -308,6 +317,9 @@
 				{/if}
 			</p>
 		</div>
+		{#if s.notice}
+			<p class="rounded-md border border-estimate/40 p-2 text-sm" role="status">{s.notice}</p>
+		{/if}
 		<p class="text-xs text-muted-foreground">{coverageText(s.coverage)}</p>
 		<dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
 			{#each Object.entries(s.counts) as [key, value] (key)}
@@ -530,11 +542,13 @@
 					onclick={() => queue(sourceJob('latest'), 'Latest filings')}
 					title={jobSource === 'house'
 						? "Read this year's House index and load new reports (the daily job)"
-						: "Read EDGAR's latest-filings feed and load new filings (the hourly job)"}
+						: jobSource === 'senate'
+							? 'Search the Senate eFD since the last search and load new reports (the daily job)'
+							: "Read EDGAR's latest-filings feed and load new filings (the hourly job)"}
 				>
-					{jobSource === 'house' ? 'Fetch latest reports' : 'Fetch latest filings'}
+					{congressJobs ? 'Fetch latest reports' : 'Fetch latest filings'}
 				</button>
-				{#if jobSource === 'house'}
+				{#if congressJobs}
 					<button
 						type="button"
 						class={button}
