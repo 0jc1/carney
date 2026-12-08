@@ -72,3 +72,21 @@ export type HoldersPage = Schemas['HoldersPage'];
 export type HoldersQuery = NonNullable<
 	operations['issuer_holders_api_issuers__cik__holders_get']['parameters']['query']
 >;
+export type ClusterPage = Schemas['ClusterPage'];
+export type ClusterRow = Schemas['ClusterRow'];
+export type ClusterQuery = NonNullable<
+	operations['insider_clusters_api_screeners_insider_clusters_get']['parameters']['query']
+>;
+export type EventReturns = Schemas['EventReturns'];
+export type EventSummary = Schemas['EventSummary'];
+export type StrategyInfo = Schemas['StrategyInfo'];
+export type RunSummary = Schemas['RunSummary'];
+export type RunDetail = Schemas['RunDetail'];
+export type BacktestPage = Schemas['BacktestPage'];
+export type BacktestReport = Schemas['Report'];
+export type PeriodReport = Schemas['PeriodReport'];
+export type CurveStats = Schemas['CurveStats'];
+export type BiasReport = Schemas['BiasReport'];
+export type EquityCurves = Schemas['EquityCurves'];
+export type TradeRow = Schemas['TradeRow'];
+export type TradePage = Schemas['TradePage'];

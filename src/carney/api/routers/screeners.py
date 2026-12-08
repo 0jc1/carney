@@ -1,19 +1,25 @@
 """Screeners (UI-7). The 13F consensus screener (AN-3): which securities managers held, bought,
-sold and newly opened most in a quarter, read from the rebuilt ``security_quarter_13f``."""
+sold and newly opened most in a quarter, read from the rebuilt ``security_quarter_13f``. Insider
+clusters (AN-1): several insiders, or the CEO or CFO, buying in the open market within a window."""
 
 from __future__ import annotations
 
 import csv
 import io
 from collections.abc import Iterator
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from sqlalchemy import select
 
-from carney.api.deps import DbSession
+from carney.analytics.clusters import Rule, clusters
+from carney.api.deps import DbSession, SettingsDep
+from carney.api.routers.insider import _text
+from carney.api.schemas import IssuerRef
+from carney.db.models import Filer, Issuer
 from carney.queries import consensus
 from carney.queries.consensus import View
 from carney.sources.sec.edgar import EASTERN
@@ -228,6 +234,262 @@ def consensus_screener_csv(
             buffer.truncate()
 
     name = f"carney-13f-{view.value}-{kind}-{chosen.isoformat()}.csv"
+    return StreamingResponse(
+        lines(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+# --- insider clusters (AN-1) -----------------------------------------------------------------
+
+
+class ClusterBuyer(BaseModel):
+    filer_cik: str
+    name: str
+    officer_title: str | None
+    #: ceo and/or cfo, read from the officer title.
+    chief: list[str]
+
+
+class ClusterFiling(BaseModel):
+    """A filing of open-market purchases in the cluster's window."""
+
+    accession: str
+    url: str | None
+    public_date: date
+    accepted_at: datetime | None
+    #: Dollars bought (shares, open market; planned trades only when included).
+    value: float
+    buyers: list[ClusterBuyer]
+
+
+class ClusterRow(BaseModel):
+    issuer: IssuerRef
+    #: When the filing that completed the cluster became public: a reader could act from the
+    #: next open (BT-1).
+    public_date: date
+    accepted_at: datetime | None
+    #: The window's first public date.
+    first_date: date
+    #: insiders (enough insiders and dollars) | ceo_cfo (a CEO or CFO bought enough) | both
+    trigger: str
+    #: Distinct insiders and dollars bought in the window up to the completing filing.
+    insiders: int
+    value: float
+    #: The CEOs and CFOs among the buyers.
+    chiefs: list[str]
+    #: The window's filings, the completing one last.
+    filings: list[ClusterFiling]
+
+
+class ClusterRule(BaseModel):
+    min_insiders: int
+    min_value: float
+    window_days: int
+    ceo_cfo_value: float
+    include_planned: bool
+    include_ten_percent: bool
+
+
+class ClusterPage(BaseModel):
+    since: date
+    until: date
+    rule: ClusterRule
+    total: int
+    items: list[ClusterRow]
+
+
+def _cluster_query(
+    db: DbSession,
+    settings: SettingsDep,
+    since: date | None,
+    until: date | None,
+    min_insiders: int | None,
+    min_value: float | None,
+    window_days: int | None,
+    ceo_cfo_value: float | None,
+    include_planned: bool | None,
+    include_ten_percent: bool | None,
+) -> tuple[date, date, Rule, list[ClusterRow]]:
+    defaults = settings.analytics.clusters
+    rule = Rule(
+        min_insiders=defaults.min_insiders if min_insiders is None else min_insiders,
+        min_value=defaults.min_value if min_value is None else min_value,
+        window_days=defaults.window_days if window_days is None else window_days,
+        ceo_cfo_value=defaults.ceo_cfo_value if ceo_cfo_value is None else ceo_cfo_value,
+        include_planned=defaults.include_planned if include_planned is None else include_planned,
+        include_ten_percent=(
+            defaults.include_ten_percent if include_ten_percent is None else include_ten_percent
+        ),
+    )
+    end = until or _today()
+    start = since or end - timedelta(days=90)
+    if start > end:
+        raise HTTPException(status_code=422, detail="since is after until")
+    if (end - start).days > 366 * 7:
+        raise HTTPException(status_code=422, detail="choose at most seven years")
+    found = clusters(db, start, end, rule)
+    issuers = {
+        i.id: i
+        for i in db.scalars(select(Issuer).where(Issuer.id.in_({c.issuer_id for c in found})))
+    }
+    filer_ids = {b.filer_id for c in found for e in c.events for b in e.buyers}
+    ciks = dict(db.execute(select(Filer.id, Filer.cik).where(Filer.id.in_(filer_ids))).all())
+    rows = [
+        ClusterRow(
+            issuer=IssuerRef.of(issuers[c.issuer_id]),
+            public_date=c.public_date,
+            accepted_at=c.accepted_at,
+            first_date=c.first_date,
+            trigger=c.trigger,
+            insiders=c.insiders,
+            value=c.value,
+            chiefs=c.chiefs,
+            filings=[
+                ClusterFiling(
+                    accession=e.accession,
+                    url=e.url,
+                    public_date=e.public_date,
+                    accepted_at=e.accepted_at,
+                    value=e.value,
+                    buyers=[
+                        ClusterBuyer(
+                            filer_cik=ciks[b.filer_id],
+                            name=b.name,
+                            officer_title=b.title,
+                            chief=sorted(b.chief),
+                        )
+                        for b in e.buyers
+                    ],
+                )
+                for e in c.events
+            ],
+        )
+        for c in found
+    ]
+    rows.sort(key=lambda r: (r.public_date, r.value), reverse=True)
+    return start, end, rule, rows
+
+
+ClusterSince = Annotated[
+    date | None, Query(description="First public date of completion (default: 90 days ago)")
+]
+ClusterUntil = Annotated[date | None, Query(description="Last public date (default: today)")]
+MinInsiders = Annotated[int | None, Query(ge=1, le=50, description="Default from config")]
+MinValue = Annotated[float | None, Query(ge=0, description="Default from config")]
+WindowDays = Annotated[int | None, Query(ge=1, le=365, description="Default from config")]
+ChiefValue = Annotated[
+    float | None, Query(ge=0, description="CEO/CFO rule's dollars; 0 turns it off")
+]
+
+
+@router.get("/screeners/insider-clusters", response_model=ClusterPage)
+def insider_clusters(
+    db: DbSession,
+    settings: SettingsDep,
+    since: ClusterSince = None,
+    until: ClusterUntil = None,
+    min_insiders: MinInsiders = None,
+    min_value: MinValue = None,
+    window_days: WindowDays = None,
+    ceo_cfo_value: ChiefValue = None,
+    include_planned: bool | None = None,
+    include_ten_percent: bool | None = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+) -> ClusterPage:
+    """Insider clusters (AN-1, UI-7) completed between two public dates, latest first."""
+    start, end, rule, rows = _cluster_query(
+        db,
+        settings,
+        since,
+        until,
+        min_insiders,
+        min_value,
+        window_days,
+        ceo_cfo_value,
+        include_planned,
+        include_ten_percent,
+    )
+    return ClusterPage(
+        since=start,
+        until=end,
+        rule=ClusterRule(**rule.__dict__),
+        total=len(rows),
+        items=rows[offset : offset + limit],
+    )
+
+
+_CLUSTER_COLUMNS = [
+    "public_date",
+    "ticker",
+    "company",
+    "cik",
+    "trigger",
+    "insiders",
+    "value",
+    "first_date",
+    "chiefs",
+    "filings",
+]
+
+
+@router.get(
+    "/screeners/insider-clusters.csv",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"text/csv": {}}, "description": "CSV file"}},
+)
+def insider_clusters_csv(
+    db: DbSession,
+    settings: SettingsDep,
+    since: ClusterSince = None,
+    until: ClusterUntil = None,
+    min_insiders: MinInsiders = None,
+    min_value: MinValue = None,
+    window_days: WindowDays = None,
+    ceo_cfo_value: ChiefValue = None,
+    include_planned: bool | None = None,
+    include_ten_percent: bool | None = None,
+) -> StreamingResponse:
+    """Every matching cluster as CSV."""
+    start, end, _, rows = _cluster_query(
+        db,
+        settings,
+        since,
+        until,
+        min_insiders,
+        min_value,
+        window_days,
+        ceo_cfo_value,
+        include_planned,
+        include_ten_percent,
+    )
+
+    def lines() -> Iterator[str]:
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(_CLUSTER_COLUMNS)
+        for r in rows:
+            writer.writerow(
+                [
+                    r.public_date.isoformat(),
+                    _text(r.issuer.ticker),
+                    _text(r.issuer.name),
+                    r.issuer.cik,
+                    r.trigger,
+                    r.insiders,
+                    round(r.value, 2),
+                    r.first_date.isoformat(),
+                    _text("; ".join(r.chiefs)),
+                    " ".join(f.accession for f in r.filings),
+                ]
+            )
+            yield buffer.getvalue()
+            buffer.seek(0)
+            buffer.truncate()
+
+    name = f"carney-insider-clusters-{start.isoformat()}-{end.isoformat()}.csv"
     return StreamingResponse(
         lines(),
         media_type="text/csv; charset=utf-8",

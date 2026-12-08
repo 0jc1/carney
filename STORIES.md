@@ -49,10 +49,46 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 - Pages respond within NF-P1's 1 s: fund page, screener, company holders and search (see S-18
   to S-20). They were clicked through in the browser and render at 390 px wide.
 
+## Phase 3: backtest engine, insider and 13F templates, attempt log, bias report
+
+| # | Story | SRS | Status |
+|---|---|---|---|
+| S-21 | As a user, a backtest engine fills each decision no earlier than the first open after its disclosure was public, with costs, slippage, position sizing and limits, total-return prices, and delisted securities sold or written off; tests prove it can't look ahead. | BT-1, BT-3, BT-4, BT-11, NF-M3 | ✅ |
+| S-22 | As a user, every backtest is stored for good with its parameters and the data it saw, runs in the background with progress and can be cancelled, and the log shows how many variants I have tried. | BT-7, BT-13, AD-2 | ✅ |
+| S-23 | As a user, a backtest reports its equity curve against benchmarks and its returns, risk and trading statistics, year by year, with the holdout period shown apart as the only out-of-sample evidence. | BT-5, BT-6 | ✅ |
+| S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ✅ |
+| S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ✅ |
+| S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ✅ |
+| S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ✅ |
+| S-28 | As a user, I start, follow, read and compare backtests in the UI, with the notice that backtests don't predict future results. | BT-5 to BT-7, BT-12, BT-13, NF-C3, NF-U2 | ✅ |
+
+Phase 3 checked by hand on the dev database, December 2026:
+
+- Prices: the dev database priced few securities, so prices were fetched from Yahoo for 272
+  tickers (the benchmarks, the clustered issuers and the larger 13F holdings), giving 260 usable
+  series. The SEC ticker list wasn't refreshed: without an SEC User-Agent in `carney.toml`,
+  `carney ingest prices` and the worker won't start.
+- Every template ran end to end through `runner.execute`, the job's own code path, and
+  produced the full report, bias report and attempt count. Times are well within NF-P5's 60 s:
+  `insider_cluster` (October 2024 to June 2025, holdout from December 2024) 0.3 s, `event_filter`
+  0.2 s, `fund_copy` on Berkshire Hathaway 0.1 s (as-weighted and scaled), `multi_fund_copy`
+  0.1 s, and `consensus_top_n` from January 2020 5.7 s.
+- Variants: the two Berkshire `fund_copy` runs show 2 variants tried, and so do the two
+  `multi_fund_copy` runs.
+- No look-ahead: all 75 13F trades entered after their filing's filed date (a SQL check of
+  `run_trade` against `filing_13f`).
+- Weights: Berkshire's Q2 2026 rebalance (AAPL 22.04%, AXP 17.14%, KO 10.86%, GOOGL 9.41%, BAC
+  9.20%, CVX 4.67%, …) matches a separate SQL recomputation from `holding_13f`. It was not
+  compared with EDGAR's information table again, which would need the SEC User-Agent; phase 2
+  already checked that table against what carney stored.
+- The `consensus_top_n` run from 2020 trails SPY by 141 points: the dev database's 13F filings
+  start in 2026, so the run holds cash until then. That is the data, not the engine.
+- Pages: the attempt log, the new-run form, run pages and compare were clicked through at
+  1280 px; the attempt log, form and run page also at a real 390 px viewport, with no horizontal
+  overflow (see S-28).
+
 ## Later phases (SRS Appendix A)
 
-- **Phase 3:** backtest engine with no-look-ahead tests, insider and 13F templates, attempt log, bias
-  report (BT-1 to BT-13, AN-5, NF-M3).
 - **Phase 4:** Congress PTRs (House, then Senate), member pages and templates (CG-1 to CG-8, UI-5).
 - **Phase 5:** Schedules 13D/G, Form 144, watchlists and alerts, parameter sweeps, polish (13D-1 to
   13D-3, 144-1, 144-2, AL-1 to AL-5, BT-10).
@@ -703,3 +739,300 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
   isn't a seller; a company under two CUSIPs is one security; calls), holders' order, changes,
   filters, sorting, paging past the end and CSV, another company's CUSIP refused, and funds in
   search by name and CIK, larger first.
+
+### S-21 Backtest engine
+
+`carney/backtest/` simulates strategies that copy disclosures, day by day.
+
+- Strategies (BT-11, `interface.py`): a class with a name, a Pydantic parameter model (whose
+  JSON Schema the UI will render) and a `decisions` method, registered with `@register`. A
+  decision says when its information became public (`public_date`, and `accepted_at` when EDGAR
+  gave one) and what to do:
+  - `open`: open a position in each item and hold it (event strategies);
+  - `target`: rebalance to the items' weights, the rest in cash (copy strategies). `normalize`
+    spreads unpriced items' weight over the priced ones (scaled to 100%).
+  - Items carry the disclosed dollars (for value sizing and the bias report) and, when they
+    can't be traded, why (unresolved, no prices, price mismatch).
+- Entry (BT-1): the first open on or after `earliest_entry` (shared with the insider returns of
+  S-10): that day's open if EDGAR accepted the filing before 9:30 ET, else the next trading day's;
+  without an acceptance time (data set rows, 13F), the first open after the public date. A missing
+  bar waits up to 6 calendar days. A `target` public before the period starts applies on its first
+  day.
+- Prices (`prices.py`): total return (`adj_close`, the open scaled by `adj_close / close`), so a
+  split or dividend during a hold needs no bookkeeping. Loaded with one query per 500 securities
+  into NumPy arrays; the calendar is the first benchmark's trading days. The engine reads them only
+  through `PriceView`, pinned to the simulated day: asking for a later day raises
+  `LookAheadError` (NF-M3).
+- Each day (`engine.py`): sell held securities whose prices stopped for more than 6 days, at their
+  last close or at zero (BT-4, `on_missing_prices`); rebalance at the open (sells first, trades
+  under 0.1% of equity skipped); open new positions at the open; exit holds at the close of their
+  `hold_days`-th day; mark at the close and accrue interest on cash.
+- Parameters (BT-3): period, capital, costs and slippage in basis points per side (10 and 0), cash
+  rate, and for event strategies sizing (`equal`: one slot of equity / `max_positions`; `value`:
+  the day's new positions share their slots by dollars disclosed), `max_positions`, `max_weight`
+  and `hold_days`. Purchases never overdraw the cash; the largest disclosures fill first. A
+  security already held isn't bought again: its hold is extended.
+- Output: the daily equity, cash and exposure; round trips (first purchase to sale, costs in,
+  with the decisions' references); what became of every decision item (entered, pending, or why
+  it was skipped); exits by reason; amounts bought and sold; costs. `as_held_decisions` moves
+  decisions to their holdings' as-of date for BT-9, and `benchmark_curve` buys and holds a
+  benchmark.
+- Tests:
+  - `tests/unit/test_backtest_engine.py`: fills, costs and slippage, sizing, caps, capacity, cash
+    limits, extended holds, entry waits, pending decisions, open trades, both missing-price
+    treatments, a dividend and a split during a hold, cash interest, rebalancing, scaling to
+    100%, drift.
+  - `tests/unit/test_no_lookahead.py` (NF-M3, acceptance #4): a stock that doubles during a day
+    is captured only by a filing accepted before that day's open, not at or after it or without
+    a time. A 13F copy enters after the filing date, not the period end (as-held does). Random
+    decisions never fill before they are public. Rewriting every price after a day leaves the
+    equity before it unchanged. The price view refuses later days.
+
+### S-22 Runs, jobs and the attempt log
+
+- Every backtest is a `strategy_run` row (migration `0009`), never deleted (BT-7). It keeps:
+  - the strategy and its validated parameters, defaults filled in;
+  - its *variant*: a hash of the parameters without the period, capital and benchmarks;
+  - status (queued, running, cancelling, succeeded, failed, cancelled), progress, stage and error;
+  - a snapshot of the data it saw: the latest public date of insider and 13F filings and the
+    latest price;
+  - its report, year-by-year table and bias report.
+  - Its positions go to `run_trade` and its daily values (strategy, as-held, each benchmark) to
+    `run_equity_point`.
+- Runs execute as `carney.backtest.run` jobs on the `analysis` queue (BT-13; `backtest/runner.py`,
+  `jobs/backtest.py`):
+  - progress and stage are saved at most every 2 s (finding signals, loading prices, simulating,
+    saving), and each report checks for a cancel;
+  - cancelling a queued run cancels its job; a running one stops at its next report;
+  - results are saved in one transaction at the end, so a failed or cancelled run has none;
+  - a run with no benchmark prices fails with "run `carney ingest prices`";
+  - the worker marks runs without progress for 15 minutes as failed when it starts.
+- The run's period ends at the latest benchmark price unless an earlier end is given. Items whose
+  security has no usable price history (`price_series` not `ok`) or whose prices probably belong
+  to another security (`mismatch`) are skipped, with the reason.
+- Attempts (BT-7): the number of variants of a strategy, and the runs behind them, on
+  overlapping periods (failed and cancelled runs don't count; a queued run without an end runs
+  to today).
+- Your own strategies (BT-11): any module listed in `[backtest] strategy_modules` is imported
+  and registers its strategies; `interface.py` documents how.
+- API: `GET /api/backtests/strategies` (with each one's parameter JSON Schema), `POST
+  /api/backtests`, `GET /api/backtests` (`strategy`, `status`, `offset`, `limit`), `GET
+  /api/backtests/{id}`, `/equity`, `/trades` (`exit_reason`, `q`, `sort`, `order`, `offset`,
+  `limit`), `/trades.csv`, and `POST /api/backtests/{id}/cancel`.
+- CLI (AD-2): `carney backtest strategies`, `carney backtest run <strategy> -p name=value ...
+  [--queue]` (values are JSON when they parse; lists may be comma-separated), `carney backtest
+  list` and `carney backtest show <id>`, which warns when several variants were tried.
+- Tests (`tests/integration/test_backtests_api.py`, `tests/unit/test_backtest_interface.py`), with
+  a test strategy of fixed signals: queueing writes the job; a run's trades, skips, equity curves
+  and CSV; bad strategies and parameters; no benchmark prices; cancelling queued and running runs
+  and aborting from the queue; attempt counts; stale runs; the CLI; loading a user's strategy
+  module; variants; parameter checks.
+
+### S-23 Report and holdout
+
+`carney/backtest/metrics.py` measures a finished run (BT-5), saved in `strategy_run.metrics` and
+`yearly` and typed in the API (`Report`).
+
+- Per period: total return, CAGR (per calendar year), volatility, Sharpe and Sortino (over the
+  cash rate), maximum drawdown with its peak and trough dates, beta and alpha (annualized) against
+  the first benchmark, excess return, turnover (bought plus sold, halved, over average equity,
+  per year), exposure, trades closed in the period with their hit rate (costs in) and average
+  return, and trades opened. Each benchmark's return, CAGR, volatility, Sharpe and drawdown over
+  the same days.
+- Periods (BT-6): the whole run, and with `holdout_from`, the training period and the holdout. The
+  holdout is measured from the last training day's value, so the two chain into the whole; trades
+  belong to the period they close in. The UI (S-28) will mark the holdout as the only
+  out-of-sample evidence.
+- Year by year: each calendar year's return of the strategy, as-held (S-26) and each benchmark,
+  from the last value of the year before (a benchmark's first year from its first price).
+- Totals: costs paid, bought, sold, final value. The engine records the dollars traded each day for
+  turnover.
+- Benchmarks are bought at the first open of the period and held (total return); days before a
+  benchmark's first price are left out of its statistics and of beta.
+- Tests (`tests/unit/test_backtest_metrics.py`): a flat curve, a drawdown and its dates, CAGR over
+  two years, volatility, Sharpe and Sortino by hand, the cash rate, beta 1 against itself and 2
+  for doubled returns, a constant daily alpha, a benchmark starting late, the split, train and
+  holdout chaining to the whole, excess return and exposure, turnover, trades by period, as-held,
+  years; and the API's report with a holdout (`test_backtests_api.py`).
+
+### S-24 Bias report
+
+`carney/backtest/bias.py` builds each run's bias report (BT-8), saved in `strategy_run.bias` and
+typed in the API (`BiasReport`).
+
+- Every decision item (a security a decision wanted to buy) has one outcome, counted by item and
+  by the dollars disclosed:
+  - entered;
+  - skipped for data reasons: `unresolved` (no security for what was disclosed), `no_prices`
+    (no price history, PX-4), `price_mismatch` (prices that probably belong to another security),
+    `no_bar` (no price within 6 days of entry);
+  - skipped by the strategy's rules: `capacity` (every slot taken, or no cash), `already_held`
+    (its hold extended);
+  - `pending`: public too late for the period.
+- The data skips together, with their share of all signals by count and by value.
+- Exits by reason, and how positions whose prices stopped were closed (last price or zero).
+- Unparsed documents: unresolved fetch and parse failures of the strategy's sources (a strategy
+  names them in `sources`) whose accession numbers date from the run's years. Their disclosures
+  are missing from the run.
+- Standing notes: free price data lacks most delisted securities, so results lean optimistic
+  (survivorship, SRS Q-1); prices are total return. Strategies add their own (S-26: CUSIP
+  mappings use today's knowledge).
+- Tests (`tests/unit/test_backtest_bias.py`, `test_backtests_api.py`): every outcome counted by
+  item and value, shares, an empty run; unparsed documents of the run's years only, unresolved
+  only.
+
+### S-25 Insider clusters
+
+- Roles (`carney/analytics/roles.py`): officer titles are free text, so the CEO and CFO are read
+  from them: "Chief Executive Officer", "President & CEO", "EVP, Chief Financial Officer",
+  "Interim CFO", "Principal Financial Officer"; not "Deputy CFO", "Former CEO", "Assistant to
+  the CEO" or "See Remarks".
+- Clusters (AN-1, `carney/analytics/clusters.py`): a company clusters when, within a window of
+  public dates, at least N distinct insiders bought at least $X together, or one CEO or CFO bought
+  at least $Y.
+  - Only open-market purchases of shares with a dollar value count, from current filing versions.
+    Trades under 10b5-1 plans and owners who are only 10% holders are left out unless included.
+  - A filing's value counts once however many owners it has (F4-5); a joint filing by two chiefs
+    splits its value between them.
+  - A cluster is dated by the filing that completed it (with its acceptance time), so a backtest
+    acts on it when it became public. A company can't cluster again until the window has passed.
+    Purchases before the period count towards clusters in it, as they would have at the time.
+  - Defaults in `[analytics.clusters]`: 3 insiders, $250,000, 30 days, CEO or CFO $100,000.
+- Screener (UI-7): `/screeners` has two tabs, 13F consensus and insider clusters (`?screener=
+  clusters`). Clusters show the completing date, company, trigger, insiders, dollars, the
+  window's start, the CEOs and CFOs, and the window's filings (EDGAR links, buyers linked to their
+  pages). Filters: completion dates (default the last 90 days), the rule's four numbers, and
+  including planned trades or 10% holders. Paged; CSV; "Backtest this rule" opens the new-backtest
+  form with the rule. The screeners page carries the NF-C3 notice (`Disclaimer.svelte`).
+- API: `GET /api/screeners/insider-clusters` and `.csv` (`since`, `until`, `min_insiders`,
+  `min_value`, `window_days`, `ceo_cfo_value`, `include_planned`, `include_ten_percent`,
+  `offset`, `limit`).
+- Template (BT-2a, `backtest/strategies/insider.py`): `insider_cluster` opens a position in the
+  company's main share class (as on the company page) at the first open after each cluster, with
+  the run's sizing (by dollars bought, or equal) and hold. Companies without a security are
+  skipped as unresolved.
+- Live, on the dev database (insider filings of October to December 2024): 221 clusters (137 CEO or
+  CFO, 75 several insiders, 9 both) in 0.16 s.
+- Tests (`tests/unit/test_clusters.py`, `tests/integration/test_clusters.py`): titles; window
+  edges; one insider twice; too few dollars; a CEO alone; the rule turned off; both triggers; a
+  joint filing of two chiefs; no new cluster within the window; companies apart; same-day order by
+  acceptance; from loaded filings, 10b5-1 and 10%-only exclusions and their inclusion, an amended
+  filing counted once from the amendment, a joint filing counted once; the screener's filters,
+  paging and CSV; a backtest entering the day after the cluster, or the same day when accepted
+  before the open.
+
+### S-26 13F templates and "as-held"
+
+- Holdings as known on a day (BT-1, `carney/backtest/data13f.py`): a manager's report for a
+  quarter is its filings with `effective_from <= day < effective_to` (filed dates, set when
+  amendments are resolved). A restatement counts from its filing date, a new-holdings amendment
+  adds its rows from its own, and a late filer is missing until it filed. Long positions only
+  (shares and principal amounts; options left out, 13F-4), in dollars after units and unit fixes,
+  keyed by security like the derived tables. 13F rows carry no acceptance time, so entry is at the
+  first open after the filed date, never the period end.
+- Templates (`backtest/strategies/form13f.py`), each rebalancing to target weights:
+  - `fund_copy` (BT-2b): one manager's latest report, at the first open after each new report or
+    amendment of the latest quarter (a late amendment of an older quarter changes nothing).
+    `as_weighted` keeps the weight of holdings that can't be priced in cash; `scaled` spreads it
+    over the rest. `max_holdings` copies only the largest. A report already public when the run
+    starts is bought on its first day.
+  - `multi_fund_copy` (BT-2c): several managers' latest reports combined whenever one files: each
+    fund's portfolio equally, by fund size, or each security by how many of the funds hold it.
+  - `consensus_top_n` (BT-2d): once a quarter, `days_after_quarter` (default 45, the deadline)
+    after its end, the top N securities by managers holding their shares among the reports public
+    that day, equal or by dollars, optionally only managers reporting at least `min_aum`.
+  - CIKs may be given with or without leading zeros; an unknown one fails the run with its CIK.
+- Counting a whole quarter's holders as of a day takes about 8 s on a full EDGAR quarter, so the
+  consensus counts candidates only, exactly as of the day: today's most widely held (three times
+  N, at least N + 50), and any security whose holders today plus its holders in since-superseded
+  filings reach the last candidate's count (only those filings can have held something that has
+  fewer holders now). The answer stands when its last place had more holders than that, and
+  otherwise the whole quarter is counted. On the dev database the two always agreed (two quarters,
+  three days, top 10, 20 and 50).
+- As-held (BT-9): each quarter's holdings, in the last version the copier saw, entered at the first
+  open after the quarter end with no costs: the `as_held` series, which no copier could get.
+- Bias report: unmapped CUSIPs count as unresolved, by number and value; the run's notes say that
+  CUSIP mappings and unit fixes are today's.
+- Fund page: "Backtest copying this fund" opens the new-backtest form for `fund_copy` with the
+  manager.
+- Live, on the dev database (13F quarters 2026-03-31 and 2026-06-30, prices for few securities):
+  `fund_copy` of Berkshire Hathaway in 0.1 s (bought AAPL on 2026-05-18, the Monday after its
+  report was filed on Friday 2026-05-15; 51 holdings without prices, 5 unmapped);
+  `multi_fund_copy` in 0.1 s; `consensus_top_n` (top 20) in 3.8 s, about 1.2 s a quarter with
+  the candidates, so about 35 s for 2020 to now (NF-P5).
+- Tests (`tests/integration/test_backtest_13f.py`): a restatement invisible before its filing
+  date; a new-holdings amendment adding from its own; a report public before the start; the
+  largest holdings only; as-held from each quarter's last version; the three multi-fund
+  weightings; a late filer missing from the consensus until it filed, with and without the
+  candidates and when they don't settle it; once-a-quarter consensus decisions; a full run
+  entering the day after each filing, with as-held entering at the quarter end and catching a
+  jump the copier missed; as-weighted at 90% invested with an unmapped holding, scaled at 100%;
+  an unknown manager.
+
+### S-27 Event returns
+
+- Events (AN-5, `carney/analytics/events.py`): the feed's filters (`queries/feed.FeedFilter`) pick
+  transactions from current filing versions; one filing's matching trades of one type in one
+  company are one event, entered at the first open after the filing was public (that day's open
+  when EDGAR accepted it before 9:30). Companies are priced by their main security with prices.
+- Returns: to the close 5, 20, 60 and 120 trading days later by default (any horizons up to 2,520),
+  raw and minus the benchmark's over the same days, with dividends. They are computed as
+  `analytics.returns.forward_returns` computes them for the insider page, on the backtest's bulk
+  price arrays. Summaries by trade type and horizon: count, mean, median, share above zero (hit
+  rate) and standard error. Events whose prices don't match their filings are left out of them;
+  events not old enough yet, and those whose prices stop first, are counted apart.
+- At most 50,000 events are measured, the latest; the answer says when there were more. Each
+  event's outcome is counted: measured, pending, no prices, no security, mismatched prices.
+- API: `GET /api/analytics/event-returns` takes the feed's filters plus `benchmark` (one of the
+  configured ones) and `horizon` (repeat for several). The feed's filter model is shared
+  (`FeedFilterQuery`).
+- Feed page: "Returns of these events" measures the current filters on request, with the
+  benchmark choice, returns or excess, the outcome counts, the NF-C3 notice and "Backtest these
+  events".
+- Template (BT-2g, `backtest/strategies/events.py`): `event_filter` opens a position after each
+  event matching its filters (named as in the feed's address: `trade_type`, `role`, `form`,
+  `min_value`, `exclude_planned`, `derivative`), with the run's sizing and fixed hold. By default,
+  open-market purchases of shares, leaving out 10b5-1 plan trades.
+- Live, on the dev database: the 3,077 open-market purchase events in 0.3 s; all 43,811 events in
+  0.74 s (prices exist for few of them there).
+- Tests (`tests/unit/test_event_returns.py`, `tests/integration/test_event_returns.py`): the bulk
+  computation equals `forward_returns` entry by entry (plain, a stock whose prices stop, a
+  benchmark with a hole, a long gap); hand-computed averages and excess; one event per filing;
+  the same events as the feed's rows; trade types apart; the cap keeping the latest; bad
+  benchmarks, horizons and dates; a backtest entering the day after each event.
+
+### S-28 Backtests UI
+
+- `/backtests`, the attempt log (BT-7): every run, newest first, with its strategy, status (and
+  progress while running), period, variants tried (highlighted above one), return, excess, Sharpe,
+  drawdown and holdout return. Filter by strategy; sortable; CSV. Tick up to five finished runs
+  to compare.
+- `/backtests/new` (BT-3, BT-11): a strategy picker and a form made from the strategy's parameter
+  JSON Schema (`web/src/lib/backtests.ts`): numbers, dates, choices, multiple choices, lists and
+  switches, each with the parameter's description. The strategy's own parameters come first,
+  then the period, money and costs every run takes. The address fills it in
+  (`?strategy=…&name=value`), which the cluster screener, the fund page and the feed use.
+  Validation errors are shown at their fields.
+- `/backtests/[id]` (BT-5, BT-6, BT-8, BT-9, BT-13):
+  - While queued or running, the stage, a progress bar and Cancel, refreshed every 2 s; a failed
+    run shows its error.
+  - When done: the equity curve against the benchmarks and as-held (ECharts' first use in carney,
+    `EquityChart.svelte`, zoomable), with the holdout shaded and labelled "the only out-of-sample
+    evidence".
+  - Metrics in training, holdout and whole-period columns, each with a tooltip saying what it is
+    and which days it uses (NF-U2); as-held and the benchmarks side by side; year by year.
+  - The trade log (`RunTrades.svelte`), paged and sorted on the server, filtered by exit reason
+    or ticker, with CSV and each trade's filings linked to EDGAR (UI-9: the API now returns
+    `filings` with their URLs).
+  - The bias report; the parameters and the data the run saw.
+  - A warning when several variants were tried: "the best of many tries is likely luck".
+- `/backtests/compare?ids=` (BT-12): up to five runs' equity rebased to 1 on one chart, and
+  their metrics side by side, for the whole period or the holdout.
+- The NF-C3 notice (`Disclaimer.svelte`) is on every backtest page, the screeners, the event
+  returns panel and the insider page's returns.
+- The API's backtest list model is now `BacktestPage` (it clashed with the status page's
+  `RunPage` in the generated types).
+- Checked by hand in headless Chrome against the dev database: the pages at 1280 px, and at a
+  real 390 px mobile viewport (device emulation; Chrome won't open a window that narrow). There
+  the run page, the attempt log, the form and the status page scroll only down: page width 390,
+  nothing past the edge but table scrollers.

@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { FeedQuery, FeedSort, Role, SortOrder } from '#lib/api/types.js';
+	import EventReturns from '#lib/components/EventReturns.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
 	import { paramsFromQuery, queryFromParams, toggle } from '#lib/feed.js';
@@ -177,6 +178,8 @@
 			{/if}
 		</div>
 	</section>
+
+	<EventReturns {query} />
 
 	<TransactionsTable
 		{query}

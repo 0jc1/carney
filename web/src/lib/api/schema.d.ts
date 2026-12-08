@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+	'/api/analytics/event-returns': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Event Returns
+		 * @description Forward returns after the feed's events matching the filters, from the first open after
+		 *     each filing was public, raw and against a benchmark (AN-5).
+		 */
+		get: operations['event_returns_api_analytics_event_returns_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/auth/login': {
 		parameters: {
 			query?: never;
@@ -47,6 +68,144 @@ export interface paths {
 		};
 		/** Session */
 		get: operations['session_api_auth_session_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Runs
+		 * @description The attempt log (BT-7): every run, newest first.
+		 */
+		get: operations['list_runs_api_backtests_get'];
+		put?: never;
+		/**
+		 * Queue Run
+		 * @description Queue a backtest. A worker must be running to execute it.
+		 */
+		post: operations['queue_run_api_backtests_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/strategies': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Strategies
+		 * @description The strategies a run can use: the built-in templates (BT-2) and your own (BT-11).
+		 */
+		get: operations['list_strategies_api_backtests_strategies_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Run Detail */
+		get: operations['run_detail_api_backtests__run_id__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel Run
+		 * @description Cancel a queued run, or stop a running one at its next progress report.
+		 */
+		post: operations['cancel_run_api_backtests__run_id__cancel_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}/equity': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Run Equity */
+		get: operations['run_equity_api_backtests__run_id__equity_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}/trades': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Run Trades
+		 * @description The trade log (BT-5).
+		 */
+		get: operations['run_trades_api_backtests__run_id__trades_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/backtests/{run_id}/trades.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Run Trades Csv
+		 * @description Every trade of the run as CSV.
+		 */
+		get: operations['run_trades_csv_api_backtests__run_id__trades_csv_get'];
 		put?: never;
 		post?: never;
 		delete?: never;
@@ -617,6 +776,46 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/screeners/insider-clusters': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Insider Clusters
+		 * @description Insider clusters (AN-1, UI-7) completed between two public dates, latest first.
+		 */
+		get: operations['insider_clusters_api_screeners_insider_clusters_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/screeners/insider-clusters.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Insider Clusters Csv
+		 * @description Every matching cluster as CSV.
+		 */
+		get: operations['insider_clusters_csv_api_screeners_insider_clusters_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/search': {
 		parameters: {
 			query?: never;
@@ -674,6 +873,61 @@ export interface components {
 			sells: components['schemas']['TradeTotals'];
 		};
 		/**
+		 * Attempts
+		 * @description Variants of this strategy tried on overlapping periods, this one included, and the runs
+		 *     behind them (BT-7). The best of many variants is likely luck.
+		 */
+		Attempts: {
+			/** Runs */
+			runs: number;
+			/** Variants */
+			variants: number;
+		};
+		/** BacktestPage */
+		BacktestPage: {
+			/** Items */
+			items: components['schemas']['RunSummary'][];
+			/** Total */
+			total: number;
+		};
+		/** BenchmarkStats */
+		BenchmarkStats: {
+			/** Cagr */
+			cagr: number | null;
+			/** Max Drawdown */
+			max_drawdown: number | null;
+			/** Sharpe */
+			sharpe: number | null;
+			/** Total Return */
+			total_return: number | null;
+			/** Volatility */
+			volatility: number | null;
+		};
+		/**
+		 * BiasReport
+		 * @description What the run couldn't trade, and why (BT-8).
+		 */
+		BiasReport: {
+			data_skipped: components['schemas']['DataSkipped'];
+			/** Exits */
+			exits: {
+				[key: string]: number;
+			};
+			/** Notes */
+			notes: string[];
+			/** On Missing Prices */
+			on_missing_prices: string;
+			/** Outcomes */
+			outcomes: {
+				[key: string]: components['schemas']['Tally'];
+			};
+			signals: components['schemas']['Tally'];
+			/** Unparsed */
+			unparsed: {
+				[key: string]: number;
+			};
+		};
+		/**
 		 * ChartBar
 		 * @description One day, adjusted for later splits.
 		 */
@@ -703,6 +957,97 @@ export interface components {
 			date: string;
 			/** Ratio */
 			ratio: number;
+		};
+		/** ClusterBuyer */
+		ClusterBuyer: {
+			/** Chief */
+			chief: string[];
+			/** Filer Cik */
+			filer_cik: string;
+			/** Name */
+			name: string;
+			/** Officer Title */
+			officer_title: string | null;
+		};
+		/**
+		 * ClusterFiling
+		 * @description A filing of open-market purchases in the cluster's window.
+		 */
+		ClusterFiling: {
+			/** Accepted At */
+			accepted_at: string | null;
+			/** Accession */
+			accession: string;
+			/** Buyers */
+			buyers: components['schemas']['ClusterBuyer'][];
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Url */
+			url: string | null;
+			/** Value */
+			value: number;
+		};
+		/** ClusterPage */
+		ClusterPage: {
+			/** Items */
+			items: components['schemas']['ClusterRow'][];
+			rule: components['schemas']['ClusterRule'];
+			/**
+			 * Since
+			 * Format: date
+			 */
+			since: string;
+			/** Total */
+			total: number;
+			/**
+			 * Until
+			 * Format: date
+			 */
+			until: string;
+		};
+		/** ClusterRow */
+		ClusterRow: {
+			/** Accepted At */
+			accepted_at: string | null;
+			/** Chiefs */
+			chiefs: string[];
+			/** Filings */
+			filings: components['schemas']['ClusterFiling'][];
+			/**
+			 * First Date
+			 * Format: date
+			 */
+			first_date: string;
+			/** Insiders */
+			insiders: number;
+			issuer: components['schemas']['IssuerRef'];
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Trigger */
+			trigger: string;
+			/** Value */
+			value: number;
+		};
+		/** ClusterRule */
+		ClusterRule: {
+			/** Ceo Cfo Value */
+			ceo_cfo_value: number;
+			/** Include Planned */
+			include_planned: boolean;
+			/** Include Ten Percent */
+			include_ten_percent: boolean;
+			/** Min Insiders */
+			min_insiders: number;
+			/** Min Value */
+			min_value: number;
+			/** Window Days */
+			window_days: number;
 		};
 		/**
 		 * Completeness
@@ -814,6 +1159,32 @@ export interface components {
 			 * Format: date
 			 */
 			start_date: string;
+		};
+		/**
+		 * CurveStats
+		 * @description Return and risk of one curve over a period (see ``carney.backtest.metrics``).
+		 */
+		CurveStats: {
+			/** Cagr */
+			cagr: number | null;
+			/** Drawdown Peak */
+			drawdown_peak?: string | null;
+			/** Drawdown Trough */
+			drawdown_trough?: string | null;
+			/** End */
+			end: string | null;
+			/** Max Drawdown */
+			max_drawdown: number | null;
+			/** Sharpe */
+			sharpe: number | null;
+			/** Sortino */
+			sortino?: number | null;
+			/** Start */
+			start: string | null;
+			/** Total Return */
+			total_return: number | null;
+			/** Volatility */
+			volatility: number | null;
 		};
 		/** CusipCoverage */
 		CusipCoverage: {
@@ -928,6 +1299,89 @@ export interface components {
 			 * @default false
 			 */
 			retry_not_found: boolean;
+		};
+		/** DataSkipped */
+		DataSkipped: {
+			/** Count */
+			count: number;
+			/** Share */
+			share: number | null;
+			/** Value */
+			value: number;
+			/** Value Share */
+			value_share: number | null;
+		};
+		/**
+		 * EquityCurves
+		 * @description Daily values of the strategy, "as-held" (BT-9: entered at the holdings' as-of date, not
+		 *     achievable by a copier) and the benchmarks, from the same capital.
+		 */
+		EquityCurves: {
+			/** Cash */
+			cash: (number | null)[];
+			/** Dates */
+			dates: string[];
+			/** Exposure */
+			exposure: (number | null)[];
+			/** Series */
+			series: components['schemas']['EquitySeries'][];
+		};
+		/** EquitySeries */
+		EquitySeries: {
+			/** Name */
+			name: string;
+			/** Values */
+			values: (number | null)[];
+		};
+		/**
+		 * EventOutcomes
+		 * @description What became of the events: measured, or why not.
+		 */
+		EventOutcomes: {
+			/** Mismatch */
+			mismatch: number;
+			/** No Prices */
+			no_prices: number;
+			/** Ok */
+			ok: number;
+			/** Pending */
+			pending: number;
+			/** Unresolved */
+			unresolved: number;
+		};
+		/** EventReturns */
+		EventReturns: {
+			/** Benchmark */
+			benchmark: string | null;
+			/** Benchmarks */
+			benchmarks: string[];
+			/** Capped */
+			capped: boolean;
+			/** Events */
+			events: number;
+			/** Horizons */
+			horizons: number[];
+			/** Max Events */
+			max_events: number;
+			outcomes: components['schemas']['EventOutcomes'];
+			/** Summary */
+			summary: components['schemas']['EventSummary'][];
+		};
+		/**
+		 * EventSummary
+		 * @description Returns after one trade type's events at one horizon.
+		 */
+		EventSummary: {
+			/** Days */
+			days: number;
+			/** Ended */
+			ended: number;
+			excess: components['schemas']['ReturnStats'];
+			/** Pending */
+			pending: number;
+			ret: components['schemas']['ReturnStats'];
+			/** Trade Type */
+			trade_type: string | null;
 		};
 		/**
 		 * Failure
@@ -1357,6 +1811,12 @@ export interface components {
 			status: 'ok' | 'degraded';
 			/** Version */
 			version: string;
+		};
+		/** HeldPeriods */
+		HeldPeriods: {
+			full: components['schemas']['CurveStats'];
+			holdout: components['schemas']['CurveStats'] | null;
+			train: components['schemas']['CurveStats'] | null;
 		};
 		/**
 		 * Holder
@@ -1831,6 +2291,62 @@ export interface components {
 			value: number;
 		};
 		/**
+		 * PeriodReport
+		 * @description The strategy over one period (BT-5), against the benchmarks over the same days.
+		 */
+		PeriodReport: {
+			/** Alpha */
+			alpha: number | null;
+			/** Average Trade */
+			average_trade: number | null;
+			/** Benchmark */
+			benchmark: string | null;
+			/** Benchmarks */
+			benchmarks: {
+				[key: string]: components['schemas']['BenchmarkStats'];
+			};
+			/** Beta */
+			beta: number | null;
+			/** Cagr */
+			cagr: number | null;
+			/** Drawdown Peak */
+			drawdown_peak?: string | null;
+			/** Drawdown Trough */
+			drawdown_trough?: string | null;
+			/** End */
+			end: string | null;
+			/** Excess Return */
+			excess_return: number | null;
+			/** Exposure */
+			exposure: number | null;
+			/** Hit Rate */
+			hit_rate: number | null;
+			/** Max Drawdown */
+			max_drawdown: number | null;
+			/** Sharpe */
+			sharpe: number | null;
+			/** Sortino */
+			sortino?: number | null;
+			/** Start */
+			start: string | null;
+			/** Total Return */
+			total_return: number | null;
+			/** Trades */
+			trades: number;
+			/** Trades Opened */
+			trades_opened: number;
+			/** Turnover */
+			turnover: number | null;
+			/** Volatility */
+			volatility: number | null;
+		};
+		/** Periods */
+		Periods: {
+			full: components['schemas']['PeriodReport'];
+			holdout: components['schemas']['PeriodReport'] | null;
+			train: components['schemas']['PeriodReport'] | null;
+		};
+		/**
 		 * PositionPoint
 		 * @description A position in one quarter, as reported (shares not adjusted for later splits).
 		 */
@@ -1915,6 +2431,23 @@ export interface components {
 			last_public_date: string;
 			roles: components['schemas']['Roles'];
 			sells: components['schemas']['TradeTotals'];
+		};
+		/** Report */
+		Report: {
+			as_held: components['schemas']['HeldPeriods'] | null;
+			/** Benchmark */
+			benchmark: string | null;
+			/** Bought */
+			bought: number;
+			/** Costs */
+			costs: number;
+			/** Final Equity */
+			final_equity: number;
+			/** Holdout From */
+			holdout_from: string | null;
+			periods: components['schemas']['Periods'];
+			/** Sold */
+			sold: number;
 		};
 		/**
 		 * Retry
@@ -2006,12 +2539,122 @@ export interface components {
 			/** Triggered By */
 			triggered_by: string;
 		};
+		/** RunDetail */
+		RunDetail: {
+			attempts: components['schemas']['Attempts'];
+			bias: components['schemas']['BiasReport'] | null;
+			/**
+			 * Created At
+			 * Format: date-time
+			 */
+			created_at: string;
+			/** End */
+			end: string | null;
+			/** Error */
+			error: string | null;
+			/** Finished At */
+			finished_at: string | null;
+			/** Holdout From */
+			holdout_from: string | null;
+			/** Id */
+			id: number;
+			metrics: components['schemas']['Report'] | null;
+			/** Params */
+			params: {
+				[key: string]: unknown;
+			};
+			/** Progress */
+			progress: number;
+			/** Snapshot */
+			snapshot: {
+				[key: string]: unknown;
+			};
+			/** Stage */
+			stage: string | null;
+			/**
+			 * Start
+			 * Format: date
+			 */
+			start: string;
+			/** Started At */
+			started_at: string | null;
+			/** Status */
+			status: string;
+			/** Strategy */
+			strategy: string;
+			/** Title */
+			title: string;
+			/** Variant */
+			variant: string;
+			/** Yearly */
+			yearly: {
+				[key: string]: number | null;
+			}[];
+		};
 		/** RunPage */
 		RunPage: {
 			/** Items */
 			items: components['schemas']['Run'][];
 			/** Next Before Id */
 			next_before_id: number | null;
+		};
+		/** RunQueued */
+		RunQueued: {
+			/** Id */
+			id: number;
+			/** Job Id */
+			job_id: number;
+		};
+		/** RunRequest */
+		RunRequest: {
+			/**
+			 * Params
+			 * @default {}
+			 */
+			params: {
+				[key: string]: unknown;
+			};
+			/** Strategy */
+			strategy: string;
+		};
+		/** RunSummary */
+		RunSummary: {
+			attempts: components['schemas']['Attempts'];
+			/**
+			 * Created At
+			 * Format: date-time
+			 */
+			created_at: string;
+			/** End */
+			end: string | null;
+			/** Error */
+			error: string | null;
+			/** Finished At */
+			finished_at: string | null;
+			/** Holdout From */
+			holdout_from: string | null;
+			/** Id */
+			id: number;
+			metrics: components['schemas']['Report'] | null;
+			/** Progress */
+			progress: number;
+			/** Stage */
+			stage: string | null;
+			/**
+			 * Start
+			 * Format: date
+			 */
+			start: string;
+			/** Started At */
+			started_at: string | null;
+			/** Status */
+			status: string;
+			/** Strategy */
+			strategy: string;
+			/** Title */
+			title: string;
+			/** Variant */
+			variant: string;
 		};
 		/** SearchResults */
 		SearchResults: {
@@ -2135,6 +2778,26 @@ export interface components {
 			/** Workers */
 			workers: components['schemas']['Worker'][];
 		};
+		/** StrategyInfo */
+		StrategyInfo: {
+			/** Description */
+			description: string;
+			/** Name */
+			name: string;
+			/** Parameters */
+			parameters: {
+				[key: string]: unknown;
+			};
+			/** Title */
+			title: string;
+		};
+		/** Tally */
+		Tally: {
+			/** Count */
+			count: number;
+			/** Value */
+			value: number;
+		};
 		/** TickerSpan */
 		TickerSpan: {
 			/**
@@ -2182,6 +2845,20 @@ export interface components {
 			txn_date: string;
 			/** Value */
 			value: number;
+		};
+		/** TradeFiling */
+		TradeFiling: {
+			/** Accession */
+			accession: string;
+			/** Url */
+			url: string | null;
+		};
+		/** TradePage */
+		TradePage: {
+			/** Items */
+			items: components['schemas']['TradeRow'][];
+			/** Total */
+			total: number;
 		};
 		/**
 		 * TradeReturns
@@ -2231,6 +2908,44 @@ export interface components {
 			url: string | null;
 			/** Value */
 			value: number;
+		};
+		/**
+		 * TradeRow
+		 * @description A position from its first purchase until sold out, or still held at the end.
+		 */
+		TradeRow: {
+			/** Days */
+			days: number;
+			/**
+			 * Entry Date
+			 * Format: date
+			 */
+			entry_date: string;
+			/** Exit Date */
+			exit_date: string | null;
+			/** Exit Reason */
+			exit_reason: string;
+			/**
+			 * Filings
+			 * @default []
+			 */
+			filings: components['schemas']['TradeFiling'][];
+			/** Invested */
+			invested: number;
+			/** Label */
+			label: string | null;
+			/** Proceeds */
+			proceeds: number;
+			/** Ref */
+			ref: string | null;
+			/** Ret */
+			ret: number | null;
+			/** Security Id */
+			security_id: number;
+			/** Seq */
+			seq: number;
+			/** Ticker */
+			ticker: string | null;
 		};
 		/** TradeTotals */
 		TradeTotals: {
@@ -2357,6 +3072,68 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+	event_returns_api_analytics_event_returns_get: {
+		parameters: {
+			query?: {
+				/** @description Base form types; amendments are included */
+				form?: ('3' | '4' | '5')[];
+				trade_type?: (
+					| 'open_market_buy'
+					| 'open_market_sell'
+					| 'grant_award'
+					| 'option_exercise'
+					| 'tax_withholding'
+					| 'gift'
+					| 'conversion'
+					| 'other'
+				)[];
+				/** @description Any reporting owner has one of these roles */
+				role?: ('director' | 'officer' | 'ten_percent_owner' | 'other')[];
+				/** @description Minimum dollar value */
+				min_value?: number | null;
+				issuer_id?: number | null;
+				filer_id?: number | null;
+				/** @description First public date */
+				since?: string | null;
+				/** @description Last public date */
+				until?: string | null;
+				/** @description Leave out Rule 10b5-1 plan trades */
+				exclude_planned?: boolean;
+				/** @description Include holdings (no transaction) */
+				holdings?: boolean;
+				/** @description true: derivative rows only; false: non-derivative only */
+				derivative?: boolean | null;
+				/** @description One of the configured benchmarks */
+				benchmark?: string | null;
+				/** @description Trading days after the entry, counting the entry day (default 5, 20, 60, 120); repeat for several */
+				horizon?: number[];
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['EventReturns'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	login_api_auth_login_post: {
 		parameters: {
 			query?: never;
@@ -2422,6 +3199,262 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['SessionInfo'];
+				};
+			};
+		};
+	};
+	list_runs_api_backtests_get: {
+		parameters: {
+			query?: {
+				strategy?: string | null;
+				status?: string | null;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['BacktestPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	queue_run_api_backtests_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RunRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RunQueued'];
+				};
+			};
+			/** @description No such strategy */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Bad parameters */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	list_strategies_api_backtests_strategies_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StrategyInfo'][];
+				};
+			};
+		};
+	};
+	run_detail_api_backtests__run_id__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RunDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	cancel_run_api_backtests__run_id__cancel_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	run_equity_api_backtests__run_id__equity_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['EquityCurves'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	run_trades_api_backtests__run_id__trades_get: {
+		parameters: {
+			query?: {
+				exit_reason?: string | null;
+				/** @description Ticker or name */
+				q?: string | null;
+				sort?: 'entry_date' | 'exit_date' | 'ret' | 'invested' | 'days' | 'ticker';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TradePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	run_trades_csv_api_backtests__run_id__trades_csv_get: {
+		parameters: {
+			query?: {
+				exit_reason?: string | null;
+				q?: string | null;
+			};
+			header?: never;
+			path: {
+				run_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
 				};
 			};
 		};
@@ -3487,6 +4520,96 @@ export interface operations {
 				kind?: string;
 				/** @description Fewest holders (for the new view: new holders) */
 				min_holders?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	insider_clusters_api_screeners_insider_clusters_get: {
+		parameters: {
+			query?: {
+				/** @description First public date of completion (default: 90 days ago) */
+				since?: string | null;
+				/** @description Last public date (default: today) */
+				until?: string | null;
+				/** @description Default from config */
+				min_insiders?: number | null;
+				/** @description Default from config */
+				min_value?: number | null;
+				/** @description Default from config */
+				window_days?: number | null;
+				/** @description CEO/CFO rule's dollars; 0 turns it off */
+				ceo_cfo_value?: number | null;
+				include_planned?: boolean | null;
+				include_ten_percent?: boolean | null;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ClusterPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	insider_clusters_csv_api_screeners_insider_clusters_csv_get: {
+		parameters: {
+			query?: {
+				/** @description First public date of completion (default: 90 days ago) */
+				since?: string | null;
+				/** @description Last public date (default: today) */
+				until?: string | null;
+				/** @description Default from config */
+				min_insiders?: number | null;
+				/** @description Default from config */
+				min_value?: number | null;
+				/** @description Default from config */
+				window_days?: number | null;
+				/** @description CEO/CFO rule's dollars; 0 turns it off */
+				ceo_cfo_value?: number | null;
+				include_planned?: boolean | null;
+				include_ten_percent?: boolean | null;
 			};
 			header?: never;
 			path?: never;
