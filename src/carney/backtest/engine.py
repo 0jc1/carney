@@ -105,6 +105,8 @@ class EquityPoint:
     equity: float
     cash: float
     exposure: float
+    #: Dollars bought plus sold that day (for turnover).
+    traded: float = 0.0
 
 
 @dataclass
@@ -186,6 +188,7 @@ class _Book:
     exits: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     #: Held positions a rebalance left out but that couldn't trade that day.
     liquidate: set[int] = field(default_factory=set)
+    traded_today: float = 0.0
     bought: float = 0.0
     sold: float = 0.0
     costs: float = 0.0
@@ -265,6 +268,7 @@ def simulate(
         state.cash += value * (1 - rate)
         state.costs += value * rate
         state.sold += value
+        state.traded_today += value
         p.proceeds += value * (1 - rate)
         p.units -= units
         if p.units * price < 0.01:  # sold out (allowing for rounding)
@@ -283,6 +287,7 @@ def simulate(
         state.cash -= value * (1 + rate)
         state.costs += value * rate
         state.bought += value
+        state.traded_today += value
         p = state.positions.get(security_id)
         if p is None:
             state.positions[security_id] = _Position(
@@ -474,8 +479,15 @@ def simulate(
             invested += p.units * p.last_close
         equity = state.cash + invested
         equity_curve.append(
-            EquityPoint(today, equity, state.cash, invested / equity if equity > 0 else 0.0)
+            EquityPoint(
+                today,
+                equity,
+                state.cash,
+                invested / equity if equity > 0 else 0.0,
+                state.traded_today,
+            )
         )
+        state.traded_today = 0.0
         if progress is not None and t % step == 0:
             progress(t / days)
 

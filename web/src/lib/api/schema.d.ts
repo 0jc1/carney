@@ -822,6 +822,19 @@ export interface components {
 			/** Variants */
 			variants: number;
 		};
+		/** BenchmarkStats */
+		BenchmarkStats: {
+			/** Cagr */
+			cagr: number | null;
+			/** Max Drawdown */
+			max_drawdown: number | null;
+			/** Sharpe */
+			sharpe: number | null;
+			/** Total Return */
+			total_return: number | null;
+			/** Volatility */
+			volatility: number | null;
+		};
 		/**
 		 * ChartBar
 		 * @description One day, adjusted for later splits.
@@ -963,6 +976,32 @@ export interface components {
 			 * Format: date
 			 */
 			start_date: string;
+		};
+		/**
+		 * CurveStats
+		 * @description Return and risk of one curve over a period (see ``carney.backtest.metrics``).
+		 */
+		CurveStats: {
+			/** Cagr */
+			cagr: number | null;
+			/** Drawdown Peak */
+			drawdown_peak?: string | null;
+			/** Drawdown Trough */
+			drawdown_trough?: string | null;
+			/** End */
+			end: string | null;
+			/** Max Drawdown */
+			max_drawdown: number | null;
+			/** Sharpe */
+			sharpe: number | null;
+			/** Sortino */
+			sortino?: number | null;
+			/** Start */
+			start: string | null;
+			/** Total Return */
+			total_return: number | null;
+			/** Volatility */
+			volatility: number | null;
 		};
 		/** CusipCoverage */
 		CusipCoverage: {
@@ -1529,6 +1568,12 @@ export interface components {
 			/** Version */
 			version: string;
 		};
+		/** HeldPeriods */
+		HeldPeriods: {
+			full: components['schemas']['CurveStats'];
+			holdout: components['schemas']['CurveStats'] | null;
+			train: components['schemas']['CurveStats'] | null;
+		};
 		/**
 		 * Holder
 		 * @description A manager's position in the security that quarter, with its change from the quarter
@@ -2002,6 +2047,62 @@ export interface components {
 			value: number;
 		};
 		/**
+		 * PeriodReport
+		 * @description The strategy over one period (BT-5), against the benchmarks over the same days.
+		 */
+		PeriodReport: {
+			/** Alpha */
+			alpha: number | null;
+			/** Average Trade */
+			average_trade: number | null;
+			/** Benchmark */
+			benchmark: string | null;
+			/** Benchmarks */
+			benchmarks: {
+				[key: string]: components['schemas']['BenchmarkStats'];
+			};
+			/** Beta */
+			beta: number | null;
+			/** Cagr */
+			cagr: number | null;
+			/** Drawdown Peak */
+			drawdown_peak?: string | null;
+			/** Drawdown Trough */
+			drawdown_trough?: string | null;
+			/** End */
+			end: string | null;
+			/** Excess Return */
+			excess_return: number | null;
+			/** Exposure */
+			exposure: number | null;
+			/** Hit Rate */
+			hit_rate: number | null;
+			/** Max Drawdown */
+			max_drawdown: number | null;
+			/** Sharpe */
+			sharpe: number | null;
+			/** Sortino */
+			sortino?: number | null;
+			/** Start */
+			start: string | null;
+			/** Total Return */
+			total_return: number | null;
+			/** Trades */
+			trades: number;
+			/** Trades Opened */
+			trades_opened: number;
+			/** Turnover */
+			turnover: number | null;
+			/** Volatility */
+			volatility: number | null;
+		};
+		/** Periods */
+		Periods: {
+			full: components['schemas']['PeriodReport'];
+			holdout: components['schemas']['PeriodReport'] | null;
+			train: components['schemas']['PeriodReport'] | null;
+		};
+		/**
 		 * PositionPoint
 		 * @description A position in one quarter, as reported (shares not adjusted for later splits).
 		 */
@@ -2086,6 +2187,23 @@ export interface components {
 			last_public_date: string;
 			roles: components['schemas']['Roles'];
 			sells: components['schemas']['TradeTotals'];
+		};
+		/** Report */
+		Report: {
+			as_held: components['schemas']['HeldPeriods'] | null;
+			/** Benchmark */
+			benchmark: string | null;
+			/** Bought */
+			bought: number;
+			/** Costs */
+			costs: number;
+			/** Final Equity */
+			final_equity: number;
+			/** Holdout From */
+			holdout_from: string | null;
+			periods: components['schemas']['Periods'];
+			/** Sold */
+			sold: number;
 		};
 		/**
 		 * Retry
@@ -2199,10 +2317,7 @@ export interface components {
 			holdout_from: string | null;
 			/** Id */
 			id: number;
-			/** Metrics */
-			metrics: {
-				[key: string]: unknown;
-			};
+			metrics: components['schemas']['Report'] | null;
 			/** Params */
 			params: {
 				[key: string]: unknown;
@@ -2232,7 +2347,7 @@ export interface components {
 			variant: string;
 			/** Yearly */
 			yearly: {
-				[key: string]: unknown;
+				[key: string]: number | null;
 			}[];
 		};
 		/** RunQueued */
@@ -2272,10 +2387,7 @@ export interface components {
 			holdout_from: string | null;
 			/** Id */
 			id: number;
-			/** Metrics */
-			metrics: {
-				[key: string]: unknown;
-			};
+			metrics: components['schemas']['Report'] | null;
 			/** Progress */
 			progress: number;
 			/** Stage */

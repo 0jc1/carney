@@ -36,6 +36,7 @@ from carney.backtest.interface import (
     Strategy,
     registered,
 )
+from carney.backtest.metrics import report
 from carney.backtest.prices import PriceBook, load_bars
 from carney.config import Settings
 from carney.db.models import (
@@ -539,18 +540,27 @@ def _save(session: Session, run_id: int, outcome: Outcome) -> None:
     if points:
         session.execute(insert(RunEquityPoint), points)
     r = outcome.result
-    final = r.equity[-1].equity if r.equity else outcome.params.capital
+    metrics, by_year = report(
+        outcome.calendar,
+        r.equity,
+        outcome.benchmarks,
+        r.trades,
+        holdout_from=outcome.params.holdout_from,
+        cash_rate=outcome.params.cash_rate,
+        as_held=outcome.as_held.equity if outcome.as_held else None,
+    )
+    metrics["costs"] = r.costs
+    metrics["bought"] = r.bought
+    metrics["sold"] = r.sold
+    metrics["final_equity"] = r.equity[-1].equity if r.equity else outcome.params.capital
     session.execute(
         update(StrategyRun)
         .where(StrategyRun.id == run_id)
         .values(
             end=outcome.end,
             snapshot=outcome.snapshot,
-            metrics={
-                "final_equity": final,
-                "total_return": final / outcome.params.capital - 1,
-                "trades": len(r.trades),
-            },
+            metrics=metrics,
+            yearly=by_year,
             bias={
                 "outcomes": {
                     k: {"count": v.count, "value": v.value} for k, v in r.outcomes.items()

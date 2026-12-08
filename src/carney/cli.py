@@ -658,7 +658,7 @@ def backtest_list(
         runs = list(session.scalars(stmt))
         tried = runner.attempts(session, [r.id for r in runs]) if runs else {}
         for r in runs:
-            total = r.metrics.get("total_return")
+            total = ((r.metrics.get("periods") or {}).get("full") or {}).get("total_return")
             result = f"{total:+.1%}" if isinstance(total, int | float) else ""
             variants = tried[r.id].variants if r.id in tried else 0
             typer.echo(

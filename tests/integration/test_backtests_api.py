@@ -333,3 +333,31 @@ def test_cli_runs_lists_and_shows(market: Engine, settings: Settings, monkeypatc
     assert jobs == 1
     assert queued_run.job_id is not None
     assert cli_runner.invoke(cli.app, ["backtest", "show", "999"]).exit_code == 1
+
+
+def test_the_report_has_train_holdout_and_yearly_returns(
+    client: TestClient, market: Engine, settings: Settings
+) -> None:
+    run_id = queue(client, holdout_from=DAYS[30].isoformat())
+    runner.execute(market, settings, run_id)
+    run = client.get(f"/api/backtests/{run_id}").json()
+    report = run["metrics"]
+    assert report["benchmark"] == "SPY"
+    assert report["holdout_from"] == DAYS[30].isoformat()
+    periods = report["periods"]
+    assert periods["train"]["end"] == DAYS[29].isoformat()
+    assert periods["holdout"]["start"] == DAYS[29].isoformat()
+    assert periods["full"]["benchmarks"]["SPY"]["total_return"] == pytest.approx(59 / 100)
+    assert periods["full"]["trades"] == 2  # closed; the last UP position is still open
+    assert periods["full"]["trades_opened"] == 3
+    assert report["as_held"] is None
+    assert report["costs"] > 0
+    assert run["yearly"] == [
+        {
+            "year": 2025,
+            "strategy": pytest.approx(periods["full"]["total_return"]),
+            "SPY": pytest.approx(0.59),
+        }
+    ]
+    listed = client.get("/api/backtests").json()["items"][0]
+    assert listed["metrics"]["periods"]["full"]["total_return"] == periods["full"]["total_return"]

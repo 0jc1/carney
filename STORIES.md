@@ -55,7 +55,7 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 |---|---|---|---|
 | S-21 | As a user, a backtest engine fills each decision no earlier than the first open after its disclosure was public, with costs, slippage, position sizing and limits, total-return prices, and delisted securities sold or written off; tests prove it can't look ahead. | BT-1, BT-3, BT-4, BT-11, NF-M3 | ✅ |
 | S-22 | As a user, every backtest is stored for good with its parameters and the data it saw, runs in the background with progress and can be cancelled, and the log shows how many variants I have tried. | BT-7, BT-13, AD-2 | ✅ |
-| S-23 | As a user, a backtest reports its equity curve against benchmarks and its returns, risk and trading statistics, year by year, with the holdout period shown apart as the only out-of-sample evidence. | BT-5, BT-6 | ⬜ |
+| S-23 | As a user, a backtest reports its equity curve against benchmarks and its returns, risk and trading statistics, year by year, with the holdout period shown apart as the only out-of-sample evidence. | BT-5, BT-6 | ✅ |
 | S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ⬜ |
 | S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ⬜ |
 | S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ⬜ |
@@ -802,3 +802,30 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
   and CSV; bad strategies and parameters; no benchmark prices; cancelling queued and running runs
   and aborting from the queue; attempt counts; stale runs; the CLI; loading a user's strategy
   module; variants; parameter checks.
+
+### S-23 Report and holdout
+
+`carney/backtest/metrics.py` measures a finished run (BT-5), saved in `strategy_run.metrics` and
+`yearly` and typed in the API (`Report`).
+
+- Per period: total return, CAGR (per calendar year), volatility, Sharpe and Sortino (over the
+  cash rate), maximum drawdown with its peak and trough dates, beta and alpha (annualized) against
+  the first benchmark, excess return, turnover (bought plus sold, halved, over average equity,
+  per year), exposure, trades closed in the period with their hit rate (costs in) and average
+  return, and trades opened. Each benchmark's return, CAGR, volatility, Sharpe and drawdown over
+  the same days.
+- Periods (BT-6): the whole run, and with `holdout_from`, the training period and the holdout. The
+  holdout is measured from the last training day's value, so the two chain into the whole; trades
+  belong to the period they close in. The UI (S-28) will mark the holdout as the only
+  out-of-sample evidence.
+- Year by year: each calendar year's return of the strategy, as-held (S-26) and each benchmark,
+  from the last value of the year before (a benchmark's first year from its first price).
+- Totals: costs paid, bought, sold, final value. The engine records the dollars traded each day for
+  turnover.
+- Benchmarks are bought at the first open of the period and held (total return); days before a
+  benchmark's first price are left out of its statistics and of beta.
+- Tests (`tests/unit/test_backtest_metrics.py`): a flat curve, a drawdown and its dates, CAGR over
+  two years, volatility, Sharpe and Sortino by hand, the cash rate, beta 1 against itself and 2
+  for doubled returns, a constant daily alpha, a benchmark starting late, the split, train and
+  holdout chaining to the whole, excess return and exposure, turnover, trades by period, as-held,
+  years; and the API's report with a holdout (`test_backtests_api.py`).

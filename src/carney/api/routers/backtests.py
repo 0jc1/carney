@@ -61,6 +61,85 @@ class Attempts(BaseModel):
     runs: int
 
 
+class CurveStats(BaseModel):
+    """Return and risk of one curve over a period (see ``carney.backtest.metrics``)."""
+
+    start: date | None
+    end: date | None
+    total_return: float | None
+    #: Compound annual growth, per calendar year.
+    cagr: float | None
+    #: Standard deviation of daily returns, annualized.
+    volatility: float | None
+    #: Mean daily return over the cash rate, over its standard deviation, annualized.
+    sharpe: float | None
+    #: The deepest fall from a running peak (negative).
+    max_drawdown: float | None
+    #: As Sharpe, over the downside deviation.
+    sortino: float | None = None
+    drawdown_peak: date | None = None
+    drawdown_trough: date | None = None
+
+
+class BenchmarkStats(BaseModel):
+    total_return: float | None
+    cagr: float | None
+    volatility: float | None
+    sharpe: float | None
+    max_drawdown: float | None
+
+
+class PeriodReport(CurveStats):
+    """The strategy over one period (BT-5), against the benchmarks over the same days."""
+
+    #: The benchmark for beta, alpha and excess return.
+    benchmark: str | None
+    #: Daily returns regressed on the benchmark's; alpha annualized, over the cash rate.
+    beta: float | None
+    alpha: float | None
+    benchmarks: dict[str, BenchmarkStats]
+    #: Total return minus the benchmark's.
+    excess_return: float | None
+    #: Dollars bought and sold, halved, over the average equity, per year.
+    turnover: float | None
+    #: Average share of equity invested.
+    exposure: float | None
+    #: Positions closed in the period (by exit date), share closed at a gain (costs in), and
+    #: their average return; positions opened in the period.
+    trades: int
+    hit_rate: float | None
+    average_trade: float | None
+    trades_opened: int
+
+
+class Periods(BaseModel):
+    full: PeriodReport
+    #: With a holdout split: the training period, and the holdout, the only out-of-sample
+    #: evidence (BT-6). Null without a split.
+    train: PeriodReport | None
+    holdout: PeriodReport | None
+
+
+class HeldPeriods(BaseModel):
+    full: CurveStats
+    train: CurveStats | None
+    holdout: CurveStats | None
+
+
+class Report(BaseModel):
+    benchmark: str | None
+    holdout_from: date | None
+    periods: Periods
+    #: "As-held" (BT-9): the holdings entered at their as-of date (a 13F's period end), not
+    #: achievable by a copier; null for strategies it doesn't apply to.
+    as_held: HeldPeriods | None
+    #: Dollars paid in costs and slippage; bought and sold; the final value.
+    costs: float
+    bought: float
+    sold: float
+    final_equity: float
+
+
 class RunSummary(BaseModel):
     id: int
     strategy: str
@@ -76,8 +155,8 @@ class RunSummary(BaseModel):
     #: Runs with the same variant differ only in period, capital or benchmarks.
     variant: str
     attempts: Attempts
-    #: The report (empty until the run succeeds).
-    metrics: dict[str, Any]
+    #: The report (null until the run succeeds).
+    metrics: Report | None
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
@@ -88,7 +167,8 @@ class RunDetail(RunSummary):
     params: dict[str, Any]
     #: What data the run saw: the latest public date per source and the last price.
     snapshot: dict[str, Any]
-    yearly: list[dict[str, Any]]
+    #: Each calendar year's return: ``year``, ``strategy``, ``as_held`` and each benchmark.
+    yearly: list[dict[str, int | float | None]]
     #: Signals skipped and why (BT-8).
     bias: dict[str, Any]
 
@@ -128,7 +208,7 @@ def _summary(
         holdout_from=run.holdout_from,
         variant=run.variant,
         attempts=Attempts(variants=tried.variants, runs=tried.runs),
-        metrics=run.metrics,
+        metrics=Report.model_validate(run.metrics) if run.metrics.get("periods") else None,
         created_at=run.created_at,
         started_at=run.started_at,
         finished_at=run.finished_at,
