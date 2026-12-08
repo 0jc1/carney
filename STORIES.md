@@ -113,10 +113,20 @@ Phase 4 checked by hand on the dev database (this year's House reports), Decembe
   looked at in Chrome at 1280 px and at a 390 px viewport (S-34, S-35).
 - The Congress template ran end to end with its bias report (S-36, acceptance #5).
 
-## Later phases (SRS Appendix A)
+## Phase 5: Schedules 13D/G, Form 144, watchlists and alerts, sweeps, polish
 
-- **Phase 5:** Schedules 13D/G, Form 144, watchlists and alerts, parameter sweeps, polish (13D-1 to
-  13D-3, 144-1, 144-2, AL-1 to AL-5, BT-10).
+| # | Story | SRS | Status |
+|---|---|---|---|
+| S-37 | As a user, Schedules 13D and 13G are loaded hourly and nightly: each holder's stake (shares, percent, class, CUSIP, purpose) from the XML forms, and best-effort with a confidence from older text filings, chained per holder and company. | 13D-1 to 13D-3, ING-1 to ING-3 | ✅ |
+| S-38 | As a user, a company page lists its 5% holders and their stake history, a holder page lists their stakes, and the feed, search and a screener of new activist stakes show them. | UI-1, UI-2, UI-6, UI-7, NF-U3 | ⬜ |
+| S-39 | As a user, Form 144 notices of proposed sales are loaded and matched to the Form 4 sales that followed them. | 144-1, 144-2 | ⬜ |
+| S-40 | As a user, a company page, insider page, the feed and a screener show Form 144 notices and whether a sale followed. | UI-2, UI-6, UI-7 | ⬜ |
+| S-41 | As a user, I backtest following 13D activist stakes, exiting on a fixed hold or when the stake falls. | BT-2 | ⬜ |
+| S-42 | As a user, I sweep a strategy over a grid of parameters and see the variants ranked on the training period, with the holdout beside them and a warning about luck. | BT-10, BT-7 | ⬜ |
+| S-43 | As a user, I keep watchlists of companies, insiders, funds, holders and members, and filter the feed to them. | AL-1, UI-6 | ⬜ |
+| S-44 | As a user, alert rules fire once per new disclosure that matches them, and I read the alerts in the app. | AL-2, AL-5 | ⬜ |
+| S-45 | As a user, alerts are also sent by email, webhook or ntfy, at once or as a daily or weekly digest, exactly once per channel. | AL-3, AL-4, AL-5, NF-S2, NF-S3 | ⬜ |
+| S-46 | As a user, the new pages are consistent, explained and usable on a phone; phase 5 is checked by hand. | NF-U2, UI-6 | ⬜ |
 
 ## Done
 
@@ -1335,3 +1345,37 @@ typed in the API (`BiasReport`).
   entry after the filing date, the trade-date curve, members, chamber and party at the trade
   date, owners, minimum amount, the three weightings, unresolved and left-out assets, unread
   reports, the snapshot, filing links and labels.
+
+### S-37 13D and 13G filings
+
+- Source `sec-13dg` (`sources/sec/schedule13/`), forms `SC 13D`, `SC 13G` and, from December
+  2024, the structured `SCHEDULE 13D` and `SCHEDULE 13G`, each with its `/A`. No bulk data set
+  exists, so every pipeline works per filing through the shared EDGAR queue: hourly from the
+  latest-filings feed, nightly from the daily indexes, a first-start bootstrap of the last 90
+  days (`schedule13.bootstrap_days`, queued after the insider bootstrap with 13F's), reparse and
+  retry. The backfill from `start_date` is opt-in (about 25,000 filings a year, hours of
+  fetching): `carney ingest backfill --source 13dg` or the status page; a backfill of `all`
+  leaves it out and says so.
+- XML: subject company (CIK, name, CUSIP, class), each reporting person (CIK when given, name,
+  sole and shared voting and dispositive power, aggregate shares, percent, type), event date,
+  amendment number and the filing it amends, a 13G's rule, and a 13D's Item 4 (purpose). These
+  are `high` confidence.
+- Legacy HTML and text, read best-effort: the header gives the companies, form and dates; each
+  cover page's aggregate amount and percent of class, the CUSIP, amendment number and Item 4 come
+  from the text. `high` when every cover page yields both numbers, `low` when some do, `none` when
+  none do (13D-2, NF-U3). Numbers that can't be stakes (over 100%, absurd share counts) are left
+  out rather than stored.
+- `stake_13dg` (one row per filing: the group's stake is the largest a reporting person reports,
+  not a sum) and `stake_13dg_person` (each cover page). Chains (13D-3): a holder's filings about a
+  company share `chain_key` (FILED BY CIK and subject CIK, across old and new form names) and are
+  numbered by public date; an amendment points at the filing it names, else the one before it.
+  Amendments are history, not corrections, so nothing is superseded; a switch from 13G to 13D
+  shows in the chain. Form 4 amendment linking and the insider pages now look at Forms 3, 4 and 5
+  only, so schedules filed about the same companies don't disturb them.
+- Status: the card counts 13D and 13G, filings read from XML and from text, and the confidence
+  mix (acceptance #1), with a note on the opt-in backfill.
+- Checked live: `carney ingest latest --source 13dg` loaded 146 filings in a minute with no
+  failures; 145 high and 1 low confidence (a person whose shares were left blank).
+- Tests: 19 real filings (10 XML, 9 legacy text from 2023) parse to hand-checked numbers
+  (`tests/unit/test_schedule13_parsing.py`); chains, reparse and the pipelines in
+  `tests/integration/test_schedule13.py`.

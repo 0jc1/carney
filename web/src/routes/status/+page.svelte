@@ -41,6 +41,12 @@
 		'carney.sec.form13f_retry': '13F: retry failures',
 		'carney.sec.form13f_rebuild': '13F: rebuild changes',
 		'carney.cusips.map': '13F: map CUSIPs',
+		'carney.sec.schedule13_hourly': '13D/G: latest filings',
+		'carney.sec.schedule13_nightly': '13D/G: catch up',
+		'carney.sec.schedule13_backfill': '13D/G: backfill',
+		'carney.sec.schedule13_bootstrap': '13D/G: last 90 days',
+		'carney.sec.schedule13_reparse': '13D/G: parse again',
+		'carney.sec.schedule13_retry': '13D/G: retry failures',
 		'carney.congress.members': 'Congress: members',
 		'carney.congress.house_daily': 'House: latest reports',
 		'carney.congress.house_backfill': 'House: backfill',
@@ -74,7 +80,17 @@
 		unmatched_filers: 'Unmatched filers',
 		assets_to_review: 'Assets to review',
 		documents_to_enter: 'Scans without rows',
-		electronic_parsed_permille: 'Electronic reports read'
+		electronic_parsed_permille: 'Electronic reports read',
+		schedule_13d: '13D (active)',
+		schedule_13g: '13G (passive)',
+		read_from_xml: 'Read from XML',
+		read_from_text: 'Read from text (legacy)',
+		high_confidence: 'Numbers sure',
+		low_confidence: 'Numbers partly read',
+		no_numbers: 'Numbers not read',
+		holders: 'Holders',
+		companies: 'Companies',
+		chains: 'Holder–company histories'
 	};
 	/** Counts given in thousandths, shown as a percentage. */
 	const PERMILLE = new Set(['electronic_parsed_permille']);
@@ -109,6 +125,7 @@
 	const RUN_SOURCES: Record<string, string> = {
 		'sec-insider': 'Insider',
 		'sec-13f': '13F',
+		'sec-13dg': '13D/G',
 		'congress-house': 'House',
 		'congress-senate': 'Senate',
 		'congress-members': 'Members',
@@ -119,6 +136,7 @@
 	const JOB_SOURCES = {
 		insider: 'insider filings (Forms 3, 4, 5)',
 		form13f: '13F holdings',
+		schedule13: '5% holders (13D and 13G)',
 		house: 'House trade reports (PTRs)',
 		senate: 'Senate trade reports (PTRs)'
 	} as const;
@@ -631,10 +649,18 @@
 				<label class="flex items-center gap-1">
 					to <input type="date" class={control} bind:value={backfill.until} />
 				</label>
-				<label class="flex items-center gap-1.5" title="Reload data sets already loaded">
-					<input type="checkbox" bind:checked={backfill.force} /> reload loaded data sets
-				</label>
+				{#if jobSource === 'insider' || jobSource === 'form13f'}
+					<label class="flex items-center gap-1.5" title="Reload data sets already loaded">
+						<input type="checkbox" bind:checked={backfill.force} /> reload loaded data sets
+					</label>
+				{/if}
 				<button type="submit" class={button}>Queue backfill</button>
+				{#if jobSource === 'schedule13'}
+					<span class="basis-full text-xs text-muted-foreground">
+						No bulk data set exists for 13D and 13G: the backfill fetches each filing, about 25,000
+						a year, so years of history take hours.
+					</span>
+				{/if}
 			</form>
 			{#if message}<p class="text-sm" role="status">{message}</p>{/if}
 		</section>

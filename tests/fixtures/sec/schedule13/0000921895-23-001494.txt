@@ -1,0 +1,1092 @@
+<SEC-DOCUMENT>0000921895-23-001494.txt : 20230614
+<SEC-HEADER>0000921895-23-001494.hdr.sgml : 20230614
+<ACCEPTANCE-DATETIME>20230614171328
+ACCESSION NUMBER:		0000921895-23-001494
+CONFORMED SUBMISSION TYPE:	SC 13D/A
+PUBLIC DOCUMENT COUNT:		1
+FILED AS OF DATE:		20230614
+DATE AS OF CHANGE:		20230614
+
+SUBJECT COMPANY:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			DIVERSIFIED HEALTHCARE TRUST
+		CENTRAL INDEX KEY:			0001075415
+		STANDARD INDUSTRIAL CLASSIFICATION:	REAL ESTATE INVESTMENT TRUSTS [6798]
+		IRS NUMBER:				043445278
+		STATE OF INCORPORATION:			MD
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		SC 13D/A
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	005-56905
+		FILM NUMBER:		231014990
+
+	BUSINESS ADDRESS:	
+		STREET 1:		C/O THE RMR GROUP
+		STREET 2:		TWO NEWTON PL., 255 WASH. ST., STE. 300
+		CITY:			NEWTON
+		STATE:			MA
+		ZIP:			02458
+		BUSINESS PHONE:		(617) 796-8350
+
+	MAIL ADDRESS:	
+		STREET 1:		C/O THE RMR GROUP
+		STREET 2:		TWO NEWTON PL., 255 WASH. ST., STE. 300
+		CITY:			NEWTON
+		STATE:			MA
+		ZIP:			02458
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	SENIOR HOUSING PROPERTIES TRUST
+		DATE OF NAME CHANGE:	19981217
+
+FILED BY:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Flat Footed LLC
+		CENTRAL INDEX KEY:			0001799456
+		IRS NUMBER:				813307959
+		STATE OF INCORPORATION:			DE
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		SC 13D/A
+
+	BUSINESS ADDRESS:	
+		STREET 1:		3465 N PINES WAY
+		STREET 2:		SUITE 104 BOX 206
+		CITY:			WILSON
+		STATE:			WY
+		ZIP:			83014
+		BUSINESS PHONE:		9174397926
+
+	MAIL ADDRESS:	
+		STREET 1:		3465 N PINES WAY
+		STREET 2:		SUITE 104 BOX 206
+		CITY:			WILSON
+		STATE:			WY
+		ZIP:			83014
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>SC 13D/A
+<SEQUENCE>1
+<FILENAME>sc13da213837002_06142023.htm
+<DESCRIPTION>AMENDMENT NO. 2 TO THE SCHEDULE 13D
+<TEXT>
+<html>
+<head>
+     <title></title>
+</head>
+<body style="font: 10pt Times New Roman, Times, Serif">
+
+<p style="margin: 0"></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><b>UNITED STATES</b></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><b>SECURITIES AND EXCHANGE
+COMMISSION</b></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><b>Washington, D.C. 20549</b></p>
+
+<p></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><b>SCHEDULE 13D</b></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">(Rule 13d-101)</p>
+
+<p></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">INFORMATION TO BE INCLUDED
+IN STATEMENTS FILED PURSUANT</p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">TO &#167;&#160;240.13d-1(a)
+AND AMENDMENTS THERETO FILED PURSUANT TO</p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">&#167;&#160;240.13d-2(a)</p>
+
+<p></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">(Amendment No. 2)<FONT STYLE="font-size: 8pt"><SUP>1</SUP></FONT></p>
+
+<p></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><font style="font-weight: normal"><u></U></FONT></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>Diversified Healthcare Trust</U></P>
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><FONT STYLE="font-weight: normal"><U></u></font></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">(Name
+of Issuer)</p>
+
+<p></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><font style="font-weight: normal"><u></U></FONT></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>Common Shares of Beneficial Interest, $0.01 par
+value per share</U></P>
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><FONT STYLE="font-weight: normal"><U></u></font></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">(Title of Class of Securities)</p>
+
+<p></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><u></U></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>25525P107</U></P>
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><U></u></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">(CUSIP Number)</p>
+
+<p style="text-indent: 0pt; margin-right: 0; margin-left: 0"></p>
+
+
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">LAURA ARNOLD</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">FLAT FOOTED LLC</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">3415 North Pines Way</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">Suite 205</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">Wilson, Wyoming 83014</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>(917) 439-7926</U></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">&nbsp;</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">SEAN E. O&rsquo;DONNELL</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">CHRISTOPHER CARTY</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">HERRICK, FEINSTEIN LLP</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">Two Park Avenue</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">New York, New York 10016</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>(212) 592-1400</U></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">&nbsp;</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">ANDREW M. FREEDMAN</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">OLSHAN FROME WOLOSKY LLP</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">1325 Avenue of the Americas</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">New York, New York 10019</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>(212) 451-2300</U></P>
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><FONT STYLE="font-weight: normal"><U></u></font></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">(Name, Address and Telephone Number of Person</p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">Authorized to Receive Notices
+and Communications)</p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">&nbsp;</P>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><FONT STYLE="font-weight: normal"><U></U></FONT></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>June 14, 2023</U></P>
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0"><FONT STYLE="font-weight: normal"><U></U></FONT></p>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">(Date of Event Which Requires
+Filing of This Statement)</P>
+
+<P STYLE="text-align: center; display: block; margin-top: 0; margin-bottom: 0">&nbsp;</p>
+
+<P STYLE="text-indent: 36pt; margin: 0; font: 10pt Times New Roman, Times, Serif"><FONT STYLE="font-family: Times New Roman, Times, Serif">If
+the filing person has previously filed a statement on Schedule 13G to report the acquisition that is the subject of this Schedule
+13D, and is filing this schedule because of &#167;&#167;&#160;240.13d-1(e), 240.13d-1(f) or 240.13d-1(g), check the following
+box </FONT><FONT STYLE="font-family: Wingdings">&#168;</FONT><FONT STYLE="font-family: Times New Roman, Times, Serif">.</FONT></p>
+
+<P STYLE="text-indent: 36pt; margin-right: 0; margin-left: 0; font: 10pt Times New Roman, Times, Serif"><i>Note:</i>&#160;&#160;Schedules
+filed in paper format shall include a signed original and five copies of the schedule, including all exhibits.&#160;&#160;<i>See
+</i>&#167;&#160;240.13d-7 for other parties to whom copies are to be sent.</P>
+
+<P STYLE="text-align: left; display: block; margin-top: 0; margin-bottom: 0">&nbsp;</p>
+<P STYLE="text-align: left; display: block; margin-top: 0; margin-bottom: 0">&nbsp;</p>
+
+<!-- Field: Rule-Page --><DIV ALIGN="LEFT" STYLE="margin-top: 3pt; margin-bottom: 3pt"><DIV STYLE="font-size: 1pt; border-top: Black 1pt solid; width: 25%">&nbsp;</DIV></DIV><!-- Field: /Rule-Page -->
+
+<P STYLE="margin-top: 0; margin-bottom: 6pt"><FONT STYLE="font-size: 7pt">1</FONT>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;
+The remainder of this cover page shall be filled out for a reporting person&#8217;s initial filing on this form with respect to
+the subject class of securities, and for any subsequent amendment containing information which would alter disclosures provided
+in a prior cover page.</p>
+
+<p style="text-indent: 36pt; margin-right: 0; margin-left: 0; font: 10pt Times New Roman, Times, Serif">The information required
+on the remainder of this cover page shall not be deemed to be &#8220;filed&#8221; for the purpose of Section 18 of the Securities
+Exchange Act of 1934 (&#8220;Act&#8221;) or otherwise subject to the liabilities of that section of the Act but shall be subject
+to all other provisions of the Act (however, <I>see</I> the <I>Notes</I>).</p>
+
+
+<!-- Field: Page; Sequence: 1 -->
+    <DIV STYLE="margin-top: 6pt; margin-bottom: 6pt; border-bottom: Black 1pt solid"><TABLE CELLPADDING="0" CELLSPACING="0" STYLE="border-collapse: collapse; width: 100%; font-size: 10pt"><TR STYLE="vertical-align: top; text-align: center"><TD STYLE="width: 100%"><!-- Field: Sequence; Type: Arabic; Name: PageNo; Options: Hidden -->&nbsp;<!-- Field: /Sequence --></TD></TR></TABLE></DIV>
+    <DIV STYLE="break-before: page; margin-top: 6pt; margin-bottom: 6pt"><P STYLE="margin: 0pt">CUSIP No. 25525P107</P></DIV>
+    <!-- Field: /Page -->
+
+<p style="text-align: center; font: 10pt Times New Roman, Times, Serif"></P>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" STYLE="width: 100%; font-size: 10pt">
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="width: 5%; text-align: center; vertical-align: top"></TD>
+    <TD STYLE="width: 5%; text-align: center; vertical-align: top"></TD>
+    <TD STYLE="width: 5%; text-align: center; vertical-align: top"></TD>
+    <TD STYLE="width: 5%; border-left: Black 1pt solid; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; text-align: center; vertical-align: middle"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%"></TD>
+    <TD STYLE="width: 5%"></TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-top: black 2.25pt double; border-left: black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 2.25pt double; text-align: center; vertical-align: top">1</TD>
+    <TD STYLE="border-top: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 2.25pt double; border-left: Black 1pt solid; padding-left: 6pt">NAME OF REPORTING PERSON</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">FLAT FOOTED LLC</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">2</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">CHECK THE APPROPRIATE BOX IF A MEMBER OF A GROUP</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">(a) &#9744;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">(b) &#9744;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="14" STYLE="text-align: left; vertical-align: middle">&nbsp;</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">3</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">SEC USE ONLY</TD>
+    <TD STYLE="border-top: Black 1pt solid">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD>&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="14" STYLE="text-align: left; vertical-align: middle"></TD>
+    <TD>&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">4</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">SOURCE OF FUNDS</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">AF</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">5</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">CHECK BOX IF DISCLOSURE OF LEGAL PROCEEDINGS IS REQUIRED PURSUANT TO ITEM 2(d) OR 2(e)</TD>
+    <TD COLSPAN="2" STYLE="border-top: Black 1pt solid; border-right: Black 2.25pt double">&nbsp;&nbsp;&nbsp;&nbsp;&#9744;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-left: Black 1pt solid; padding-left: 6pt"></TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="14" STYLE="text-align: left; vertical-align: middle">&nbsp;</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">6</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">CITIZENSHIP OR PLACE OF ORGANIZATION</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">DELAWARE</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">NUMBER OF</TD>
+    <TD STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: middle">7</TD>
+    <TD STYLE="border-right: Black 1pt solid; border-top: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="border-top: Black 1pt solid; padding-left: 6pt">SOLE VOTING POWER</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">SHARES</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">BENEFICIALLY</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="12" STYLE="text-align: left; vertical-align: middle">- 0 -</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">OWNED BY</TD>
+    <TD STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: middle">8</TD>
+    <TD STYLE="border-right: Black 1pt solid; border-top: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="border-top: Black 1pt solid; padding-left: 6pt">SHARED VOTING POWER</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">EACH</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">REPORTING</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="12" STYLE="text-align: left; vertical-align: middle">23,389,900</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">PERSON WITH</TD>
+    <TD STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: middle">9</TD>
+    <TD STYLE="border-right: Black 1pt solid; border-top: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="border-top: Black 1pt solid; padding-left: 6pt">SOLE DISPOSITIVE POWER</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top"> </TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="12" STYLE="text-align: left; vertical-align: middle">- 0 -</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: middle">10</TD>
+    <TD STYLE="border-right: Black 1pt solid; border-top: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="border-top: Black 1pt solid; padding-left: 6pt">SHARED DISPOSITIVE POWER</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="12" STYLE="text-align: left; vertical-align: middle">23,389,900</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">11</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">AGGREGATE AMOUNT BENEFICIALLY OWNED BY EACH REPORTING PERSON</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">23,389,900</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">12</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">CHECK BOX IF THE AGGREGATE AMOUNT IN ROW (11) EXCLUDES CERTAIN SHARES</TD>
+    <TD COLSPAN="2" STYLE="border-top: Black 1pt solid; border-right: Black 2.25pt double">&nbsp;&nbsp;&nbsp;&nbsp;&#9744;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-left: Black 1pt solid"></TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="14" STYLE="text-align: left; vertical-align: middle">&nbsp;</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">13</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">PERCENT OF CLASS REPRESENTED BY AMOUNT IN ROW (11)</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">9.8%</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">14</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">TYPE OF REPORTING PERSON</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-bottom: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-bottom: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-bottom: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-bottom: Black 2.25pt double; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-bottom: Black 2.25pt double; text-align: left; vertical-align: middle">IA, OO, HC</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-bottom: Black 2.25pt double">&nbsp;</TD></TR>
+</TABLE>
+<P STYLE="margin-top: 0; margin-bottom: 0">&nbsp;&nbsp;</p>
+
+
+<!-- Field: Page; Sequence: 2 -->
+    <DIV STYLE="margin-top: 6pt; margin-bottom: 6pt; border-bottom: Black 1pt solid"><TABLE CELLPADDING="0" CELLSPACING="0" STYLE="border-collapse: collapse; width: 100%; font-size: 10pt"><TR STYLE="vertical-align: top; text-align: center"><TD STYLE="width: 100%"><!-- Field: Sequence; Type: Arabic; Name: PageNo -->2<!-- Field: /Sequence --></TD></TR></TABLE></DIV>
+    <DIV STYLE="break-before: page; margin-top: 6pt; margin-bottom: 6pt"><P STYLE="margin: 0pt">CUSIP No. 25525P107</P></DIV>
+    <!-- Field: /Page -->
+
+<p style="text-align: center"></p>
+
+<P STYLE="margin-top: 0; margin-bottom: 0"></p>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" STYLE="width: 100%; font-size: 10pt">
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="width: 5%; text-align: center; vertical-align: top"></TD>
+    <TD STYLE="width: 5%; text-align: center; vertical-align: top"></TD>
+    <TD STYLE="width: 5%; text-align: center; vertical-align: top"></TD>
+    <TD STYLE="width: 5%; border-left: Black 1pt solid; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; text-align: center; vertical-align: middle"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%; padding-left: 6pt"></TD>
+    <TD STYLE="width: 5%"></TD>
+    <TD STYLE="width: 5%"></TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-top: black 2.25pt double; border-left: black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 2.25pt double; text-align: center; vertical-align: top">1</TD>
+    <TD STYLE="border-top: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 2.25pt double; border-left: Black 1pt solid; padding-left: 6pt">NAME OF REPORTING PERSON</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">MARC ANDERSEN</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">2</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">CHECK THE APPROPRIATE BOX IF A MEMBER OF A GROUP</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">(a) &#9744;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">(b) &#9744;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="14" STYLE="text-align: left; vertical-align: middle">&nbsp;</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">3</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">SEC USE ONLY</TD>
+    <TD STYLE="border-top: Black 1pt solid">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD>&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="14" STYLE="text-align: left; vertical-align: middle"></TD>
+    <TD>&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">4</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">SOURCE OF FUNDS</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">AF</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">5</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">CHECK BOX IF DISCLOSURE OF LEGAL PROCEEDINGS IS REQUIRED PURSUANT TO ITEM 2(d) OR 2(e)</TD>
+    <TD COLSPAN="2" STYLE="border-top: Black 1pt solid; border-right: Black 2.25pt double">&nbsp;&nbsp;&nbsp;&nbsp;&#9744;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-left: Black 1pt solid; padding-left: 6pt"></TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="14" STYLE="text-align: left; vertical-align: middle">&nbsp;</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">6</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">CITIZENSHIP OR PLACE OF ORGANIZATION</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">USA</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">NUMBER OF</TD>
+    <TD STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: middle">7</TD>
+    <TD STYLE="border-right: Black 1pt solid; border-top: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="border-top: Black 1pt solid; padding-left: 6pt">SOLE VOTING POWER</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">SHARES</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">BENEFICIALLY</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="12" STYLE="text-align: left; vertical-align: middle">- 0 -</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">OWNED BY</TD>
+    <TD STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: middle">8</TD>
+    <TD STYLE="border-right: Black 1pt solid; border-top: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="border-top: Black 1pt solid; padding-left: 6pt">SHARED VOTING POWER</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">EACH</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">REPORTING</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="12" STYLE="text-align: left; vertical-align: middle">23,389,900</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">PERSON WITH</TD>
+    <TD STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: middle">9</TD>
+    <TD STYLE="border-right: Black 1pt solid; border-top: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="border-top: Black 1pt solid; padding-left: 6pt">SOLE DISPOSITIVE POWER</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top"> </TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="12" STYLE="text-align: left; vertical-align: middle">- 0 -</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: middle">10</TD>
+    <TD STYLE="border-right: Black 1pt solid; border-top: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="border-top: Black 1pt solid; padding-left: 6pt">SHARED DISPOSITIVE POWER</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="13" STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD COLSPAN="3" STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: middle">&nbsp;</TD>
+    <TD STYLE="border-right: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="12" STYLE="text-align: left; vertical-align: middle">23,389,900</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">11</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">AGGREGATE AMOUNT BENEFICIALLY OWNED BY EACH REPORTING PERSON</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">23,389,900</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">12</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">CHECK BOX IF THE AGGREGATE AMOUNT IN ROW (11) EXCLUDES CERTAIN SHARES</TD>
+    <TD COLSPAN="2" STYLE="border-top: Black 1pt solid; border-right: Black 2.25pt double">&nbsp;&nbsp;&nbsp;&nbsp;&#9744;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-left: Black 1pt solid"></TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="14" STYLE="text-align: left; vertical-align: middle">&nbsp;</TD>
+    <TD COLSPAN="2" STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">13</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">PERCENT OF CLASS REPRESENTED BY AMOUNT IN ROW (11)</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="text-align: left; vertical-align: middle">9.8%</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">14</TD>
+    <TD STYLE="border-top: Black 1pt solid; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-top: Black 1pt solid; border-left: Black 1pt solid; padding-left: 6pt">TYPE OF REPORTING PERSON</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-top: Black 1pt solid">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD COLSPAN="16" STYLE="border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD STYLE="border-right: Black 2.25pt double">&nbsp;</TD></TR>
+<TR STYLE="vertical-align: top; text-align: left">
+    <TD STYLE="border-left: Black 2.25pt double; border-bottom: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-bottom: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-bottom: Black 2.25pt double; text-align: center; vertical-align: top">&nbsp;</TD>
+    <TD STYLE="border-bottom: Black 2.25pt double; border-left: Black 1pt solid; padding-left: 6pt">&nbsp;</TD>
+    <TD COLSPAN="15" STYLE="border-bottom: Black 2.25pt double; text-align: left; vertical-align: middle">IN, HC</TD>
+    <TD STYLE="border-right: Black 2.25pt double; border-bottom: Black 2.25pt double">&nbsp;</TD></TR>
+</TABLE>
+<P STYLE="margin-top: 0; margin-bottom: 0">&nbsp;&nbsp;</p>
+
+<!-- Field: Page; Sequence: 3 -->
+    <DIV STYLE="margin-top: 6pt; margin-bottom: 6pt; border-bottom: Black 1pt solid"><TABLE CELLPADDING="0" CELLSPACING="0" STYLE="border-collapse: collapse; width: 100%; font-size: 10pt"><TR STYLE="vertical-align: top; text-align: center"><TD STYLE="width: 100%"><!-- Field: Sequence; Type: Arabic; Name: PageNo -->3<!-- Field: /Sequence --></TD></TR></TABLE></DIV>
+    <DIV STYLE="break-before: page; margin-top: 6pt; margin-bottom: 6pt"><P STYLE="margin: 0pt">CUSIP No. 25525P107</P></DIV>
+    <!-- Field: /Page -->
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">The following constitutes
+Amendment No. 2 to the Schedule 13D filed by the undersigned (&ldquo;Amendment No. 2&rdquo;). This Amendment No. 2 amends the Schedule
+13D as specifically set forth herein. Capitalized terms used but not otherwise defined herein have the meanings ascribed to such terms
+in the Schedule 13D.</P>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0"></TD><TD STYLE="width: 1in">Item 2.</TD><TD><U>Identity and Background</U>.</TD></TR></TABLE>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">Item 2(a) is hereby amended and restated to
+read as follows:</P>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 1in"></TD><TD STYLE="width: 0.5in">(a)</TD><TD STYLE="text-align: justify">This statement is filed by:</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 1.5in"></TD><TD STYLE="width: 0.5in">(i)</TD><TD STYLE="text-align: justify">Flat Footed LLC, a Delaware limited liability corporation (&ldquo;Flat Footed&rdquo;), as the investment
+manager to FF Hybrid LP, GP Recovery Fund LLC, Flat Footed Series LLC &ndash; Fund 1 and Flat Footed Series LLC &ndash; Fund 2 (collectively,
+the &ldquo;Funds&rdquo;) with respect to the securities directly owned by the Funds; and</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 1.5in"></TD><TD STYLE="width: 0.5in">(ii)</TD><TD STYLE="text-align: justify">Marc Andersen, as the Managing Member of Flat Footed.</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0"></TD><TD STYLE="width: 1in">Item 3.</TD><TD><U>Source and Amount of Funds or Other Consideration</U>.</TD></TR></TABLE>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">Item 3 is hereby amended to read as follows:</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">The Shares beneficially owned
+by the Funds were purchased with working capital (which may, at any given time, include margin loans made by brokerage firms in the ordinary
+course of business). The aggregate purchase price of the 23,389,900 Shares beneficially owned by the Funds is approximately $32,014,597,
+including brokerage commissions.</P>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0"></TD><TD STYLE="width: 1in">Item 4.</TD><TD><U>Purpose of Transaction</U>.</TD></TR></TABLE>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: justify; text-indent: 1in"><FONT STYLE="background-color: white">Item
+4 is hereby amended to add the following: </FONT></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: justify; text-indent: 1in">&nbsp;</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: justify; text-indent: 1in"><FONT STYLE="background-color: white">Flat
+Footed has filed a preliminary proxy statement and accompanying GOLD proxy card with the Securities and Exchange Commission to be used
+to solicit votes against the Issuer&rsquo;s proposal to approve the proposed merger (the &ldquo;Proposed Merger&rdquo;) between the Issuer
+and Office Properties Income Trust (&ldquo;OPI&rdquo;) at the Issuer&rsquo;s upcoming special meeting of shareholders. Flat Footed has
+communicated and will continue to communicate to its fellow shareholders its views on the Proposed Merger, which Flat Footed believes
+dramatically undervalues the Issuer and would enrich The RMR Group LLC, the conflicted external manager of the Issuer and OPI, at the
+expense of the Issuer&rsquo;s shareholders. </FONT></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: justify; text-indent: 1in">&nbsp;</P>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0"></TD><TD STYLE="width: 1in">Item 5.</TD><TD><U>Interest in Securities of the Issuer</U>.</TD></TR></TABLE>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">The aggregate percentage
+of Shares reported owned by each person named herein is based upon 239,682,467 Shares outstanding as of May 3, 2023, which is the total
+number of Shares outstanding as reported in the Issuer&rsquo;s Quarterly Report on Form 10-Q, filed with the Securities and Exchange Commission
+on May 8, 2023.</P>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0"></TD><TD STYLE="width: 0.5in">A.</TD><TD STYLE="text-align: justify">Flat Footed</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0.5in"></TD><TD STYLE="width: 0.5in">(a)</TD><TD STYLE="text-align: justify">As the investment manager of the Funds, Flat Footed may be deemed to beneficially own the 23,389,900 Shares
+held by the Funds.</TD></TR></TABLE>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in"></P>
+
+<!-- Field: Page; Sequence: 4 -->
+    <DIV STYLE="margin-top: 6pt; margin-bottom: 6pt; border-bottom: Black 1pt solid"><TABLE CELLPADDING="0" CELLSPACING="0" STYLE="border-collapse: collapse; width: 100%; font-size: 10pt"><TR STYLE="vertical-align: top; text-align: center"><TD STYLE="width: 100%"><!-- Field: Sequence; Type: Arabic; Name: PageNo -->4<!-- Field: /Sequence --></TD></TR></TABLE></DIV>
+    <DIV STYLE="break-before: page; margin-top: 6pt; margin-bottom: 6pt"><P STYLE="margin: 0pt">CUSIP No. 25525P107</P></DIV>
+    <!-- Field: /Page -->
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">Percentage: Approximately
+9.8%</P>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0.5in"></TD><TD STYLE="width: 0.5in">(b)</TD><TD>1. Sole power to vote or direct vote: 0<BR>
+2. Shared power to vote or direct vote: 23,389,900<BR>
+3. Sole power to dispose or direct the disposition: 0<BR>
+4. Shared power to dispose or direct the disposition: 23,389,900</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0.5in"></TD><TD STYLE="width: 0.5in">(c)</TD><TD STYLE="text-align: justify">The transactions in the Shares by Flat Footed through the Funds since the filing of Amendment No. 1 to
+the Schedule 13D are set forth in Schedule A and are incorporated herein by reference.</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0"></TD><TD STYLE="width: 0.5in">B.</TD><TD STYLE="text-align: justify">Mr. Andersen</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0.5in"></TD><TD STYLE="width: 0.5in">(a)</TD><TD STYLE="text-align: justify">As the Managing Member of Flat Footed, Mr. Andersen may be deemed to beneficially own the 23,389,900 Shares
+held by the Funds.</TD></TR></TABLE>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">Percentage: Approximately
+9.8%</P>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0.5in"></TD><TD STYLE="width: 0.5in">(b)</TD><TD>1. Sole power to vote or direct vote: 0<BR>
+2. Shared power to vote or direct vote: 23,389,900<BR>
+3. Sole power to dispose or direct the disposition: 0<BR>
+4. Shared power to dispose or direct the disposition: 23,389,900</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0.5in"></TD><TD STYLE="width: 0.5in">(c)</TD><TD STYLE="text-align: justify">Mr. Andersen has not entered into any transactions in the Shares since
+the filing of Amendment No. 1 to the Schedule 13D. The transactions in the Shares by Flat Footed through the Funds since the filing of
+Amendment No. 1 to the Schedule 13D are set forth in Schedule A and are incorporated herein by reference.</TD></TR></TABLE>
+
+<TABLE CELLPADDING="0" CELLSPACING="0" WIDTH="100%" STYLE="font: 10pt Times New Roman, Times, Serif; margin-top: 0; margin-bottom: 12pt"><TR STYLE="vertical-align: top">
+<TD STYLE="width: 0"></TD><TD STYLE="width: 1in">Item 6.</TD><TD STYLE="text-align: justify"><U>Contracts, Arrangements, Understandings or Relationships With Respect to Securities of the Issuer</U>.</TD></TR></TABLE>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">Item 6 is hereby amended
+to add the following:</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 1in">As previously disclosed
+in Exhibit 99.1 to the Schedule 13D, the Funds hold the Issuer&rsquo;s unsecured notes. The current aggregate principal amount is $163,001,775.<BR STYLE="clear: both"></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"></P>
+
+<!-- Field: Page; Sequence: 5 -->
+    <DIV STYLE="margin-top: 6pt; margin-bottom: 6pt; border-bottom: Black 1pt solid"><TABLE CELLPADDING="0" CELLSPACING="0" STYLE="border-collapse: collapse; width: 100%; font-size: 10pt"><TR STYLE="vertical-align: top; text-align: center"><TD STYLE="width: 100%"><!-- Field: Sequence; Type: Arabic; Name: PageNo -->5<!-- Field: /Sequence --></TD></TR></TABLE></DIV>
+    <DIV STYLE="break-before: page; margin-top: 6pt; margin-bottom: 6pt"><P STYLE="margin: 0pt">CUSIP No. 25525P107</P></DIV>
+    <!-- Field: /Page -->
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>SIGNATURES</U></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">&nbsp;</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: justify; text-indent: 0.5in">After reasonable inquiry
+and to the best of his knowledge and belief, each of the undersigned certifies that the information set forth in this statement is true,
+complete and correct.</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt">Dated: June 14, 2023</P>
+
+<TABLE CELLSPACING="0" CELLPADDING="0" STYLE="width: 100%; font: 10pt Times New Roman, Times, Serif; border-collapse: collapse">
+  <TR STYLE="vertical-align: top">
+    <TD STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD COLSPAN="3" STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">Flat Footed LLC</TD></TR>
+  <TR STYLE="vertical-align: top">
+    <TD STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD COLSPAN="3" STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">&nbsp;</TD></TR>
+  <TR STYLE="vertical-align: top">
+    <TD STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">By:</TD>
+    <TD COLSPAN="2" STYLE="padding-right: 5.75pt; padding-left: 5.75pt">
+    <P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; border-bottom: Black 0.5pt solid">/s/ Marc Andersen</P></TD></TR>
+  <TR STYLE="vertical-align: top">
+    <TD STYLE="width: 50%; padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD STYLE="width: 6%; padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD STYLE="width: 9%; padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">Name:</TD>
+    <TD STYLE="width: 35%; padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">Marc Andersen</TD></TR>
+  <TR STYLE="vertical-align: top">
+    <TD STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">Title:</TD>
+    <TD STYLE="padding-right: 5.75pt; padding-left: 5.75pt; layout-grid-mode: char">Managing Member</TD></TR>
+  </TABLE>
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0">&nbsp;</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0">&nbsp;</P>
+
+<TABLE CELLSPACING="0" CELLPADDING="0" STYLE="font: 10pt Times New Roman, Times, Serif; width: 100%; border-collapse: collapse">
+  <TR STYLE="vertical-align: top">
+    <TD STYLE="width: 50%; padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD STYLE="width: 50%; padding-right: 5.4pt; padding-left: 5.4pt">
+    <P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; border-bottom: Black 0.5pt solid">/s/ Marc Andersen</P></TD></TR>
+  <TR STYLE="vertical-align: top">
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char">&nbsp;</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char">Marc Andersen</TD></TR>
+  </TABLE>
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0">&nbsp;</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: center"></P>
+
+<!-- Field: Page; Sequence: 6 -->
+    <DIV STYLE="margin-top: 6pt; margin-bottom: 6pt; border-bottom: Black 1pt solid"><TABLE CELLPADDING="0" CELLSPACING="0" STYLE="border-collapse: collapse; width: 100%; font-size: 10pt"><TR STYLE="vertical-align: top; text-align: center"><TD STYLE="width: 100%"><!-- Field: Sequence; Type: Arabic; Name: PageNo -->6<!-- Field: /Sequence --></TD></TR></TABLE></DIV>
+    <DIV STYLE="break-before: page; margin-top: 6pt; margin-bottom: 6pt"><P STYLE="margin: 0pt">CUSIP No. 25525P107</P></DIV>
+    <!-- Field: /Page -->
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: center"><B><U>SCHEDULE A</U></B></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0 0 12pt; text-align: center"><B><U>Transactions in the Securities of the
+Issuer Since the Filing of Amendment No. 1 to the Schedule 13D</U></B></P>
+
+<TABLE CELLSPACING="0" CELLPADDING="0" STYLE="font: 10pt Times New Roman, Times, Serif; width: 100%; border-collapse: collapse">
+  <TR STYLE="vertical-align: bottom">
+    <TD STYLE="width: 25%; padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center"><U>Nature of the Transaction</U></TD>
+    <TD STYLE="width: 25%; padding-right: 5.4pt; padding-left: 5.4pt">
+    <P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">Amount of Securities</P>
+    <P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>Purchased/(Sold)</U></P></TD>
+    <TD STYLE="white-space: nowrap; width: 25%; padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center"><U>Price ($)</U></TD>
+    <TD STYLE="width: 25%; padding-right: 5.4pt; padding-left: 5.4pt">
+    <P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center">Date of</P>
+    <P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><U>Purchase/Sale</U></P></TD></TR>
+  </TABLE>
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0">&nbsp;</P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><B><U>FLAT FOOTED LLC</U></B></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><B><U>(through the Funds)</U></B></P>
+
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0; text-align: center"><B>&nbsp;</B></P>
+
+<TABLE CELLSPACING="0" CELLPADDING="0" STYLE="font: 10pt Times New Roman, Times, Serif; width: 100%; border-collapse: collapse">
+  <TR STYLE="vertical-align: top; background-color: rgb(204,238,255)">
+    <TD STYLE="width: 25%; padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char">Purchase of Common Shares</TD>
+    <TD STYLE="width: 25%; padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">200,000</TD>
+    <TD STYLE="width: 25%; padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">2.4060</TD>
+    <TD STYLE="width: 25%; padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">06/08/2023</TD></TR>
+  <TR STYLE="vertical-align: top; background-color: White">
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char">Purchase of Common Shares</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">250,000</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">2.5680</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">06/09/2023</TD></TR>
+  <TR STYLE="vertical-align: top; background-color: rgb(204,238,255)">
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char">Purchase of Common Shares</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">250,000</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">2.8771</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">06/12/2023</TD></TR>
+  <TR STYLE="vertical-align: top; background-color: White">
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char">Purchase of Common Shares</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">250,000</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">3.0453</TD>
+    <TD STYLE="padding-right: 5.4pt; padding-left: 5.4pt; layout-grid-mode: char; text-align: center">06/13/2023</TD></TR>
+  </TABLE>
+<P STYLE="font: 10pt Times New Roman, Times, Serif; margin: 0">&nbsp;</P>
+
+<p style="text-indent: 0pt">&nbsp;</p>
+
+</body>
+</html>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

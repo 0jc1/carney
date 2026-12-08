@@ -183,6 +183,17 @@ class Form13FSettings(BaseModel):
     bootstrap_months: int = Field(default=6, ge=1, le=60)
 
 
+class Schedule13Settings(BaseModel):
+    """5% holders from Schedules 13D and 13G (13D-1 to 13D-3)."""
+
+    #: Ingest 13D and 13G filings on the schedule and on first start. Explicit commands work
+    #: either way. The full history from ``general.start_date`` is a separate backfill (about
+    #: 25,000 filings a year, so hours of fetching): run it from the status page or the CLI.
+    enabled: bool = True
+    #: First start loads the filings of this many days before today.
+    bootstrap_days: int = Field(default=90, ge=1, le=730)
+
+
 #: Ceiling on requests per second to each Congress site (House Clerk, Senate eFD).
 CONGRESS_HARD_CAP_RPS = 2.0
 
@@ -276,6 +287,7 @@ class Settings(BaseSettings):
     schedules: ScheduleSettings = Field(default_factory=ScheduleSettings)
     prices: PriceSettings = Field(default_factory=PriceSettings)
     form13f: Form13FSettings = Field(default_factory=Form13FSettings)
+    schedule13: Schedule13Settings = Field(default_factory=Schedule13Settings)
     congress: CongressSettings = Field(default_factory=CongressSettings)
     openfigi: OpenFigiSettings = Field(default_factory=OpenFigiSettings)
     backtest: BacktestSettings = Field(default_factory=BacktestSettings)

@@ -8,6 +8,7 @@ from carney.config import Settings
 from carney.ingest.bookkeeping import put_state
 from carney.jobs import congress as congress_jobs
 from carney.jobs import form13f as form13f_jobs
+from carney.jobs import sec_forms
 from carney.jobs.app import app, configure
 from carney.jobs.sec import on_worker_start
 from carney.sources.congress.house import ingest as house
@@ -40,11 +41,20 @@ def test_sec_tasks_are_scheduled_from_settings(settings: Settings) -> None:
         "carney.sec.form13f_nightly",
         settings.schedules.sec_nightly,
     )
+    assert periodic["sec-schedule13-hourly"][:2] == (
+        "carney.sec.schedule13_hourly",
+        settings.schedules.sec_hourly,
+    )
+    assert periodic["sec-schedule13-nightly"][:2] == (
+        "carney.sec.schedule13_nightly",
+        settings.schedules.sec_nightly,
+    )
     assert "carney.cusips.map" in app.tasks
     assert "carney.sec.form13f_rebuild" in app.tasks
     for kind in ("backfill", "bootstrap", "reparse", "retry"):
         assert f"carney.sec.insider_{kind}" in app.tasks
         assert f"carney.sec.form13f_{kind}" in app.tasks
+        assert f"carney.sec.schedule13_{kind}" in app.tasks
     assert periodic["congress-house-daily"] == (
         "carney.congress.house_daily",
         settings.schedules.congress_daily,
@@ -95,28 +105,36 @@ def test_first_start_queues_the_bootstrap_once(settings: Settings, clean_db: Eng
     with Session(clean_db) as session:
         put_state(session, insider.SOURCE, "coverage", {"from": "2024-11-01"})
         session.commit()
-    # Insider filings are in: the 13F bootstrap comes next.
+    # Insider filings are in: the 13F and 13D/G bootstraps come next.
     on_worker_start(clean_db)
     on_worker_start(clean_db)
-    assert queued(clean_db) == [("carney.sec.form13f_bootstrap", "todo")]
+    assert sorted(queued(clean_db)) == [
+        ("carney.sec.form13f_bootstrap", "todo"),
+        ("carney.sec.schedule13_bootstrap", "todo"),
+    ]
 
     with clean_db.begin() as conn:
         conn.execute(text("DELETE FROM procrastinate_jobs"))
     with Session(clean_db) as session:
         put_state(session, form13f.SOURCE, "coverage", {"from": "2024-06-01"})
+        put_state(session, "sec-13dg", "coverage", {"from": "2024-06-01"})
         session.commit()
     on_worker_start(clean_db)
     assert queued(clean_db) == []
 
 
-def test_13f_bootstrap_is_not_queued_when_disabled(
+def test_13f_and_13dg_bootstraps_are_not_queued_when_disabled(
     settings: Settings, clean_db: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     configure(settings)
     disabled = settings.model_copy(
-        update={"form13f": settings.form13f.model_copy(update={"enabled": False})}
+        update={
+            "form13f": settings.form13f.model_copy(update={"enabled": False}),
+            "schedule13": settings.schedule13.model_copy(update={"enabled": False}),
+        }
     )
     monkeypatch.setattr(form13f_jobs, "get_settings", lambda: disabled)
+    monkeypatch.setattr(sec_forms, "get_settings", lambda: disabled)
     with Session(clean_db) as session:
         put_state(session, insider.SOURCE, "coverage", {"from": "2024-11-01"})
         put_state(session, house.SOURCE, "coverage", {"from": "2026-01-01"})

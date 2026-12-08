@@ -1,0 +1,709 @@
+<SEC-DOCUMENT>0001437749-26-037427.txt : 20261117
+<SEC-HEADER>0001437749-26-037427.hdr.sgml : 20261117
+<ACCEPTANCE-DATETIME>20261117172830
+ACCESSION NUMBER:		0001437749-26-037427
+CONFORMED SUBMISSION TYPE:	SCHEDULE 13D/A
+PUBLIC DOCUMENT COUNT:		3
+FILED AS OF DATE:		20261117
+DATE AS OF CHANGE:		20261117
+
+SUBJECT COMPANY:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Global Self Storage, Inc.
+		CENTRAL INDEX KEY:			0001031235
+		STANDARD INDUSTRIAL CLASSIFICATION:	REAL ESTATE INVESTMENT TRUSTS [6798]
+		ORGANIZATION NAME:           	05 Real Estate & Construction
+		EIN:				133926714
+		STATE OF INCORPORATION:			MD
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		SCHEDULE 13D/A
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	005-80321
+		FILM NUMBER:		261567400
+
+	BUSINESS ADDRESS:	
+		STREET 1:		3814 ROUTE 44
+		CITY:			MILLBROOK
+		STATE:			NY
+		ZIP:			12545
+		BUSINESS PHONE:		2127850900
+
+	MAIL ADDRESS:	
+		STREET 1:		3814 ROUTE 44
+		CITY:			MILLBROOK
+		STATE:			NY
+		ZIP:			12545
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	Self Storage Group, Inc.
+		DATE OF NAME CHANGE:	20131118
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	GLOBAL INCOME FUND, INC.
+		DATE OF NAME CHANGE:	20060215
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	GLOBAL INCOME FUND INC
+		DATE OF NAME CHANGE:	19990830
+
+FILED BY:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			WINMILL MARK CAMPBELL
+		CENTRAL INDEX KEY:			0001019264
+		ORGANIZATION NAME:           	
+
+	FILING VALUES:
+		FORM TYPE:		SCHEDULE 13D/A
+
+	MAIL ADDRESS:	
+		STREET 1:		3814 ROUTE 44
+		CITY:			MILLBROOK
+		STATE:			NY
+		ZIP:			12545
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>SCHEDULE 13D/A
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="http://www.sec.gov/edgar/schedule13D" xmlns:com="http://www.sec.gov/edgar/common">
+  <schemaVersion>X0202</schemaVersion>
+<headerData>
+    <submissionType>SCHEDULE 13D/A</submissionType>
+    <previousAccessionNumber>0000770200-17-000007</previousAccessionNumber>
+    <filerInfo>
+      <filer>
+        <filerCredentials>
+          <cik>0001019264</cik>
+          <ccc>XXXXXXXX</ccc>
+        </filerCredentials>
+      </filer>
+      <liveTestFlag>LIVE</liveTestFlag>
+
+
+
+    </filerInfo>
+  </headerData>
+  <formData>
+    <coverPageHeader>
+      <amendmentNo>4</amendmentNo>
+      <securitiesClassTitle>Common Stock, $0.01 par value per share</securitiesClassTitle>
+      <dateOfEvent>11/13/2026</dateOfEvent>
+      <previouslyFiledFlag>false</previouslyFiledFlag>
+      <issuerInfo>
+        <issuerCIK>0001031235</issuerCIK>
+        <issuerCusips>
+          <issuerCusipNumber>37955N106</issuerCusipNumber>
+        </issuerCusips>
+        <issuerName>Global Self Storage, Inc.</issuerName>
+        <address>
+          <com:street1>3814 ROUTE 44</com:street1>
+          <com:street2>3814 ROUTE 44</com:street2>
+          <com:city>MILLBROOK</com:city>
+          <com:stateOrCountry>NY</com:stateOrCountry>
+          <com:zipCode>12545</com:zipCode>
+        </address>
+      </issuerInfo>
+      <authorizedPersons>
+        <notificationInfo>
+          <personName>Donald Klimoski II, Esq.</personName>
+          <personPhoneNum>212-785-0900</personPhoneNum>
+          <personAddress>
+            <com:street1>3814 Route 44</com:street1>
+            <com:city>Millbrook</com:city>
+            <com:stateOrCountry>NY</com:stateOrCountry>
+            <com:zipCode>12545</com:zipCode>
+          </personAddress>
+        </notificationInfo>
+      </authorizedPersons>
+    </coverPageHeader>
+    <reportingPersons>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001019264</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>WINMILL MARK CAMPBELL</reportingPersonName>
+        <fundType>PF</fundType>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+        <soleVotingPower>379082.29</soleVotingPower>
+        <sharedVotingPower>689368.00</sharedVotingPower>
+        <soleDispositivePower>379082.29</soleDispositivePower>
+        <sharedDispositivePower>689368.00</sharedDispositivePower>
+        <aggregateAmountOwned>1068450.29</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>9.4</percentOfClass>
+        <typeOfReportingPerson>IN</typeOfReportingPerson>
+        <commentContent>*Based on 11,421,750 shares of common stock, $0.01 par value per share outstanding as of November 5, 2026, as reported by Global Self Storage, Inc. (the "Issuer") on its Quarterly Report on Form 10-Q filed with the Securities and Exchange Commission on November 6, 2026.</commentContent>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001018500</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>WINMILL THOMAS BASSETT</reportingPersonName>
+        <fundType>AF</fundType>
+        <fundType>PF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+        <soleVotingPower>1100.00</soleVotingPower>
+        <sharedVotingPower>667371.00</sharedVotingPower>
+        <soleDispositivePower>1100.00</soleDispositivePower>
+        <sharedDispositivePower>667371.00</sharedDispositivePower>
+        <aggregateAmountOwned>668471.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>5.9</percentOfClass>
+        <typeOfReportingPerson>IN</typeOfReportingPerson>
+        <commentContent>*Based on 11,421,750 shares of common stock, $0.01 par value per share outstanding as of November 5, 2026, as reported by the Issuer on its Quarterly Report on Form 10-Q filed with the Securities and Exchange Commission on November 6, 2026.</commentContent>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonNoCIK>Y</reportingPersonNoCIK>
+        <reportingPersonName>Winmill Family Trust</reportingPersonName>
+        <fundType>AF</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>667371.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>667371.00</sharedDispositivePower>
+        <aggregateAmountOwned>667371.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>5.8</percentOfClass>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+        <commentContent>*Based on 11,421,750 shares of common stock, $0.01 par value per share outstanding as of November 5, 2026, as reported by the Issuer on its Quarterly Report on Form 10-Q filed with the Securities and Exchange Commission on November 6, 2026.</commentContent>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0000052234</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>WINMILL &amp; CO. INC</reportingPersonName>
+        <fundType>AF</fundType>
+        <fundType>WC</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+        <soleVotingPower>228512.00</soleVotingPower>
+        <sharedVotingPower>438859.00</sharedVotingPower>
+        <soleDispositivePower>228512.00</soleDispositivePower>
+        <sharedDispositivePower>438859.00</sharedDispositivePower>
+        <aggregateAmountOwned>667371.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>5.8</percentOfClass>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+        <commentContent>*Based on 11,421,750 shares of common stock, $0.01 par value per share outstanding as of November 5, 2026, as reported by the Issuer on its Quarterly Report on Form 10-Q filed with the Securities and Exchange Commission on November 6, 2026.</commentContent>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0000719997</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>MIDAS SECURITIES GROUP, INC.</reportingPersonName>
+        <fundType>AF</fundType>
+        <fundType>WC</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+        <soleVotingPower>135101.00</soleVotingPower>
+        <sharedVotingPower>303758.00</sharedVotingPower>
+        <soleDispositivePower>135101.00</soleDispositivePower>
+        <sharedDispositivePower>303758.00</sharedDispositivePower>
+        <aggregateAmountOwned>438859.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>3.8</percentOfClass>
+        <typeOfReportingPerson>BD</typeOfReportingPerson>
+        <commentContent>*Based on 11,421,750 shares of common stock, $0.01 par value per share outstanding as of November 5, 2026, as reported by the Issuer on its Quarterly Report on Form 10-Q filed with the Securities and Exchange Commission on November 6, 2026.</commentContent>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0000736952</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>TUXIS CORP</reportingPersonName>
+        <fundType>WC</fundType>
+        <fundType>SC</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+        <soleVotingPower>303758.00</soleVotingPower>
+        <sharedVotingPower>0.00</sharedVotingPower>
+        <soleDispositivePower>303758.00</soleDispositivePower>
+        <sharedDispositivePower>0.00</sharedDispositivePower>
+        <aggregateAmountOwned>303758.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>2.7</percentOfClass>
+        <typeOfReportingPerson>CO</typeOfReportingPerson>
+        <commentContent>*Based on 11,421,750 shares of common stock, $0.01 par value per share outstanding as of November 5, 2026, as reported by the Issuer on its Quarterly Report on Form 10-Q filed with the Securities and Exchange Commission on November 6, 2026.</commentContent>
+      </reportingPersonInfo>
+    </reportingPersons>
+    <items1To7>
+      <item1>
+        <securityTitle>Common Stock, $0.01 par value per share</securityTitle>
+        <issuerName>Global Self Storage, Inc.</issuerName>
+        <issuerPrincipalAddress>
+          <com:street1>3814 ROUTE 44</com:street1>
+          <com:street2>3814 ROUTE 44</com:street2>
+          <com:city>MILLBROOK</com:city>
+          <com:stateOrCountry>NY</com:stateOrCountry>
+          <com:zipCode>12545</com:zipCode>
+        </issuerPrincipalAddress>
+        <commentText>This Amendment Number 4 ("Amendment 4") to the Schedule 13D relates to the shares of common stock, $0.01 par value per share ("Shares") of Global Self Storage, Inc., a Maryland corporation (the "Issuer"). The principal executive offices of the Issuer are located at 3814 Route 44, Millbrook, NY 12545. The Schedule 13D was initially filed with the Securities and Exchange Commission ("SEC") on March 17, 2017, was amended by Amendment Number 1 filed with the SEC on June 1, 2018, was amended by Amendment Number 2 filed with the SEC on May 21, 2025, and was amended by Amendment Number 3 filed with the SEC on December 5, 2025 (together with the initial Schedule 13D, collectively, ("Schedule 13D").  Except to the extent amended and supplemented by this Amendment 4, the Schedule 13D is not modified. </commentText>
+      </item1>
+      <item2>
+        <filingPersonName>(a)- (c)	This Schedule 13D is being filed by the following (collectively, the "Reporting Persons"):
+
+Mark C. Winmill
+3814 Route 44, Millbrook, NY 12545
+
+Thomas B. Winmill
+PO Box 4, Walpole, NH 03608
+
+Winmill Family Trust (the "Trust")
+a New Hampshire trust
+PO Box 1198, Walpole, NH 03608
+
+Winmill &amp; Co. Incorporated ("Winco")
+a Delaware corporation
+Holding company
+PO Box 4, Walpole, NH 03608
+
+Midas Securities Group, Inc. ("MSG")
+a Delaware corporation
+Broker/dealer
+PO Box 4, Walpole, NH 03608
+
+Tuxis Corporation ("TUXS")
+a Maryland corporation
+Holding company
+PO Box 4, Walpole, NH 03608
+
+Mark C. Winmill has been Chief Executive Officer, President and Chairman of the Board of the Issuer and its subsidiaries since 2012. He is also Chief Executive Officer, President, and a director of TUXS (a holding company) and its subsidiaries. He is Executive Vice President and a director of Winco. He is a principal of MSG, a registered broker-dealer (the "Broker-Dealer"). Messrs. Mark and Thomas Winmill are brothers.
+
+Thomas B. Winmill served as a director of the Issuer from 1997 to 2025.  He is also President, Chief Executive Officer, Chief Legal Officer, and a director or trustee of Bexil Investment Trust, Foxby Corp., and Midas Series Trust (collectively, the "Funds"). He is President, Chief Executive Officer, Chief Legal Officer, and a director of Bexil Advisers LLC and Midas Management Corporation (registered investment advisers and, collectively, the "Advisers"), the Broker-Dealer, and Bexil Corporation (a holding company) ("Bexil"). He is President, Chief Executive Officer, and Chief Legal Officer of Winco. He is a director of Bexil American Mortgage Inc. ("Bexil American"). Messrs. Mark and Thomas Winmill are brothers.
+
+The Funds, the Advisers, Winco, the Broker-Dealer, Bexil, and Bexil American may be deemed to be affiliates of Mark C. Winmill and Thomas B. Winmill. Messrs. Mark and Thomas Winmill are trustees of the Trust.
+
+Information required by Instruction C of Schedule 13D with respect to other directors and executive officers of and trustees is attached hereto as Exhibit A, Item 2 and is incorporated herein by reference.</filingPersonName>
+        <principalBusinessAddress>See Item 2(a).</principalBusinessAddress>
+        <principalJob>See Item 2(a).</principalJob>
+        <hasBeenConvicted>None.</hasBeenConvicted>
+        <convictionDescription>None.</convictionDescription>
+        <citizenship>Mark C. Winmill and Thomas B. Winmill are citizens of the United States of America.</citizenship>
+      </item2>
+      <item3>
+        <fundsSource>Mr. Mark C. Winmill used personal funds to acquire 159,376 directly owned Shares. His Shares also include 207,707 restricted Shares that are subject to restrictions on transfers and forfeiture provisions and were pursuant to restricted stock awards. The forfeiture and transfer restrictions lapse over a four-year period beginning on the date of grant. Mr. Mark Winmill is Chairman of the Board, President, and Chief Executive Officer of TUXS and may be deemed to have indirect beneficial ownership of 303,758 Shares directly owned by TUXS. Mr. Mark Winmill is a trustee of the Winmill Family Trust, which owns all of the voting stock of Winco, and may be deemed to have indirect beneficial ownership of 228,512 Shares directly owned by Winco. Additionally, MSG, a wholly owned subsidiary of Winco, directly owns 135,101 Shares and approximately 19% of TUXS' outstanding shares of common stock and may be deemed to have indirect beneficial ownership of the Shares directly owned by TUXS. Mr. Mark Winmill also is a trustee of the Michael M. George Trust and may be deemed to have indirect beneficial ownership of 21,997 Shares directly owned by the Michael M. George Trust. Mr. Mark Winmill disclaims beneficial ownership of the Shares owned, or which may be deemed to be owned, by TUXS, the Trust, Winco, MSG, and the Michael M. George Trust.
+
+Mr. Thomas B. Winmill used personal funds to acquire 1,100 directly owned Shares. Mr. Thomas Winmill is a trustee of the Trust and may be deemed to have indirect beneficial ownership of the 667,371 Shares directly and indirectly owned by Winco as a result of his status as a controlling person of the Trust. Mr. Thomas Winmill disclaims beneficial ownership of the Shares owned, or which may be deemed to be owned, by TUXS, the Trust, Winco, and MSG.
+
+Winco has direct beneficial ownership of 228,512 Shares and may be deemed to have indirect beneficial ownership of 303,758 Shares held by TUXS. MSG directly owns 135,101 Shares and approximately 19% of TUXS' outstanding shares of common stock and may be deemed to have indirect beneficial ownership of the Shares directly owned by TUXS. Winco disclaims beneficial ownership of the 303,758 Shares held by TUXS. Winco used working capital to acquire Shares.
+
+The Trust owns all of the voting stock of Winco.
+
+TUXS directly owns 303,758 Shares. TUXS used working capital to acquire Shares.</fundsSource>
+      </item3>
+      <item4>
+        <transactionPurpose>The Reporting Persons acquired the Shares for investment purposes.
+
+Notwithstanding any of the foregoing, the Reporting Persons may at any time modify, change, abandon, or replace, some or all of the foregoing purposes and plans and discussions relating thereto or discontinue or re-continue such modifications, changes, abandonments, or replacements at any time.</transactionPurpose>
+      </item4>
+      <item5>
+        <percentageOfClassSecurities>As of November 5, 2026 there were 11,421,750 Shares outstanding, as reported by the Issuer on its Quarterly Report on Form 10-Q filed with the SEC on November 6, 2026.  Based on the Shares outstanding as of November 5, 2026:
+
+Mark C. Winmill may be deemed to be the beneficial owner of 1,068,450.2890 Shares which constitute approximately 9.4% of the outstanding Shares, as follows: (i) 379,082.2890 Shares in which he possesses sole voting power and dispositive power and (ii) 689,368 Shares in which he shares voting power and dispositive power with one or more Reporting Persons. Mr. Mark Winmill disclaims beneficial ownership of the Shares owned, or which may be deemed to be owned, by TUXS, the Trust, Winco, MSG, and the Michael M. George Trust.
+
+Thomas B. Winmill may be deemed to be the beneficial owner of 668,471 Shares which constitute approximately 5.9% of the outstanding Shares, as follows: (i) 1,100 Shares in which he possesses sole voting power and dispositive power and (ii) 667,371 Shares in which he shares voting power and dispositive power with one or more Reporting Persons. Mr. Thomas Winmill disclaims beneficial ownership of the Shares owned, or which may be deemed to be owned, by TUXS, the Trust, Winco, and MSG.
+
+Winco may be deemed to be the beneficial owner of 667,371 Shares which constitute approximately 5.8% of the outstanding Shares, as follows: (i) 228,512 Shares in which it possesses sole voting power and dispositive power and (ii) 438,859 Shares in which it shares voting power and dispositive power with one or more Reporting Persons. Winco disclaims beneficial ownership of the Shares held by TUXS.
+
+The Trust may be deemed to be the beneficial owner of 667,371 Shares which constitute approximately 5.8% of the outstanding Shares, over which such Shares it may be deemed to share voting power and dispositive power with one or more Reporting Persons. The Trust disclaims beneficial ownership of all the Shares.
+
+TUXS may be deemed to be the direct beneficial owner of 303,758 Shares which constitute approximately 2.7% of the outstanding Shares.
+
+Information required by Instruction C of Schedule 13D with respect to other directors and executive officers of and trustees is attached hereto as Exhibit A, Item 5 and is incorporated herein by reference.</percentageOfClassSecurities>
+        <numberOfShares>Mark C. Winmill, Thomas B. Winmill, TUXS, Winco, MSG, and the Michael M. George Trust have the power to vote and to dispose of their respective directly owned Shares.</numberOfShares>
+        <transactionDesc>During the past 60 days, the following transactions were effected in the Shares by the Reporting Persons:
+
+Reporting Person: Mark C. Winmill
+Date: 11/13/2026
+Transaction: Buy
+Number of Shares: 2,547
+Price per Share: $4.90
+Where and How Transaction Effected: Open Market Purchase
+
+Reporting Person: Mark C. Winmill
+Date: 11/13/2026
+Transaction: Buy
+Number of Shares: 3
+Price per Share: $4.89
+Where and How Transaction Effected: Open Market Purchase
+
+Reporting Person: Mark C. Winmill
+Date: 11/13/2026
+Transaction: Buy
+Number of Shares: 550
+Price per Share: $4.90
+Where and How Transaction Effected: Open Market Purchase
+
+Reporting Person: Mark C. Winmill
+Date: 11/13/2026
+Transaction: Buy
+Number of Shares: 3,400
+Price per Share: $4.90
+Where and How Transaction Effected: Open Market Purchase </transactionDesc>
+        <listOfShareholders>Mark C. Winmill, Thomas B. Winmill, TUXS, Winco, MSG, and the Michael M. George Trust have the right to receive and the power to direct the receipt of dividends from, or the proceeds from the sale of, their respective directly owned Shares.</listOfShareholders>
+        <date5PercentOwnership>Not applicable.</date5PercentOwnership>
+      </item5>
+      <item6>
+        <contractDescription>On November 23, 2016, the Issuer entered into a purchase agreement (the "Purchase Agreement") with TUXS, an Issuer affiliate, to acquire all of the membership interests of each of Tuxis Self Storage I LLC, Tuxis Self Storage II LLC, and Tuxis Real Estate II LLC, each a wholly owned subsidiary of TUXS (collectively, the "TUXS Subsidiaries"), for the aggregate purchase price of $7,800,000, comprised of $5,925,000 payable in cash, $975,000 in Shares, and, contingent upon the satisfaction of certain conditions described in the Purchase Agreement, an additional $900,000 cash payment (the "Acquisition").
+
+On December 30, 2016, the Issuer completed the Acquisition for $5,925,000 in cash and 202,703 unregistered and restricted Shares and entered into a registration rights agreement which permits TUXS to request the registration of such Shares. Such shares were subsequently registered by the Issuer pursuant to a registration statement on Form S-3 on November 22, 2024.
+
+Certain officers and/or directors of the Issuer are officers, directors, and/or trustees of the Reporting Persons.
+
+The information provided under Items 2 and 3 of this Schedule 13D are incorporated herein by reference.</contractDescription>
+      </item6>
+      <item7>
+        <filedExhibits>Exhibit A:	Certain Information Required by Instruction C of Schedule 13D.
+
+Exhibit B:	Agreement to file Schedule 13D jointly.
+ </filedExhibits>
+      </item7>
+    </items1To7>
+    <signatureInfo>
+      <signaturePerson>
+        <signatureReportingPerson>WINMILL MARK CAMPBELL</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Mark C. Winmill</signature>
+          <title>Mark C. Winmill</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>WINMILL THOMAS BASSETT</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Thomas B. Winmill</signature>
+          <title>Thomas B. Winmill</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Winmill Family Trust</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Thomas B. Winmill</signature>
+          <title>Thomas B. Winmill/Trustee</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+        <signatureDetails>
+          <signature>/s/ Mark C. Winmill</signature>
+          <title>Mark C. Winmill/Trustee</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>WINMILL &amp; CO. INC</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Donald Klimoski II</signature>
+          <title>Donald Klimoski II/Co-General Counsel</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>MIDAS SECURITIES GROUP, INC.</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Russell Kamerman</signature>
+          <title>Russell Kamerman/General Counsel</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>TUXIS CORP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Donald Klimoski II</signature>
+          <title>Donald Klimoski II/General Counsel</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+    </signatureInfo>
+  </formData>
+
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+<DOCUMENT>
+<TYPE>EX-99
+<SEQUENCE>2
+<FILENAME>ex_1047296.htm
+<DESCRIPTION>EXHIBIT A
+<TEXT>
+<html>
+  <head>
+    <title>ex_1047296.htm</title>
+    <!-- Generated by ThunderDome Portal - 11/17/2026 4:24:43 PM -->
+    <meta charset="utf-8">
+  </head>
+  <body>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:center;"><b>EXHIBIT A</b>
+    </p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:center;"><b>Information Required by Instruction C to Schedule 13D</b>
+    </p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;"><u>Item 2 (a)-(c)</u>
+    </p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;text-indent:36pt;">In addition to Mark C. Winmill and Thomas B. Winmill, the trustees of the Winmill Family Trust (the &#8220;Trust&#8221;) are William Winmill and Woodworth Winmill, sons of Thomas B. Winmill.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;text-indent:36pt;">In addition to Mark C. Winmill and Thomas B. Winmill, the directors of Winmill &amp; Co. Incorporated (&#8220;Winco&#8221;) are&nbsp;William Winmill and Woodworth Winmill, sons of Thomas B. Winmill, John Arbolino, Mark Hansen, and North Sturtevant.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;text-indent:36pt;">In addition to Thomas B. Winmill, the directors of Midas Securities Group, Inc. (&#8220;MSG&#8221; or the &#8220;Broker-Dealer&#8221;) are Thomas O&#8217;Malley.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;text-indent:36pt;">In addition to Mark C. Winmill, the directors of Tuxis Corporation (&#8220;TUXS&#8221;) are Timothy E. Taft and Susan E. Parker.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;text-indent:36pt;">The Trust does not have any executive officers.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;text-indent:36pt;">The executive officers of Winco and MSG, in addition to Thomas B. Winmill and Mark C. Winmill, are Thomas O&#8217;Malley, Donald Klimoski II, Russell Kamerman, Heidi Keating, and Louis Soulios.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;text-indent:36pt;">The executive officers of TUXS, in addition to Mark C. Winmill are Thomas O&#8217;Malley and Donald Klimoski II.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <div class="PGBK" style="margin:0;padding:0;width:100%;">
+      <div class="PGFTR" style="width:100%;"></div>
+      <hr style="PAGE-BREAK-AFTER:always;background-color:#000000;border:none;color:#000000;height:2px;width:100%;">
+      <div class="PGHDR" style="width:100%;"></div>
+    </div>
+    <p style="font-family:Times New Roman, Times, serif;font-size:10pt;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;"><b>THE TRUST, WINCO, MSG AND TUXS (OTHER THAN MARK C. WINMILL AND THOMAS B. WINMILL)</b>
+    </p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;border-top:3px solid #000000;vertical-align:bottom;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;"><b>Name</b></p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;border-top:3px solid #000000;vertical-align:bottom;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;"><b>Present principal occupation or employment and the name, principal business and address of any corporation or other organization in which such employment is conducted</b></p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">William Winmill</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Trustee of the Trust. Trustee of Bexil Investment Trust. Director of Bexil Corporation (&#8220;BXLC&#8221;) and Winco since 2021 and Investor at Chester Holdings, a family investment office in Greenwich, CT, 2021 &#8211;&nbsp;present. Previously, he served as Vice President and/or in such other capacities of BXLC, Winco, its affiliates, and the Issuer, from 2014 &#8211;&nbsp;2019. He graduated from Columbia University Graduate School of Business in 2021. William is the son of Thomas B. Winmill.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Woodworth Winmill</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Trustee of the Trust. Director of Foxby Corp. Associate at Milberg, PLLC from May 2025 - present, director of Winco 2021 &#8211;&nbsp;present, and director of BXLC 2023 &#8211;&nbsp;present. Previously, he served in various employment or other capacities of the BXLC, Winco, its affiliates, and the Issuer, from 2016 &#8211;&nbsp;2017. He graduated from Columbia Law School in 2021. Woodworth is the son of Thomas B. Winmill.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">John Arbolino</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Director of Winco. Mr. Arbolino has also served as Vice President of Corporate Development at Solomon Page Group, LLC, 2014 &#8211;&nbsp;2017 and is principal at Boothroyd &amp; Co, 2017 &#8211;&nbsp;present.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Mark Hansen</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Director of Winco. Mr. Hansen also serves as Diocesan Missioner for Latino Ministry and Ecumenical Officer, 2022 - present.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">North Sturtevant</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Director of Winco. Mr. Sturtevant also serves as Principal/CEO of JSA Inc. Architects.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Timothy E. Taft</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Director of TUXS.&nbsp;&nbsp;Mr. Taft is President and Chief Executive Officer of Taft Energy, LLC, a manager of numerous gas and oil wells located throughout the Gulf Coast of the United States including Texas and Louisiana.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Susan E. Parker</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Director of TUXS.&nbsp;&nbsp;Ms. Parker previously worked in cargo marketing and sales for KLM Royal Dutch Airlines and Deutsche Post DHL Group.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;Thomas O&#8217;Malley</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Chief Accounting Officer, Chief Financial Officer, Vice President, and Treasurer of the Issuer, the Funds, the Advisers, the Broker-Dealer, BXLC, Winco and TUXS.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;Donald Klimoski II</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Senior Vice President &#8211;&nbsp;Operations, Chief Compliance Officer, Secretary, and Chief Legal Officer of the Issuer. Assistant Secretary, Assistant General Counsel, and Assistant Chief Compliance Officer of the Funds, the Advisers, the Broker-Dealer, and BXLC. Chief Compliance Officer, Secretary, and General Counsel of TUXS. He is Chief Compliance Officer, Secretary, and Co-General Counsel of Winco.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;Heidi Keating</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Vice President of the Funds, the Advisers, the Broker-Dealer, BXLC, Winco, the Issuer, and TUXS.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;Russell L. Kamerman</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Assistant Chief Compliance Officer, Assistant General Counsel, and Assistant Secretary of the Issuer and TUXS. Chief Compliance Officer, General Counsel, and Secretary of&nbsp;the Funds,&nbsp;the Advisers, the Broker-Dealer, BXLC, and BAL. He is Co-General Counsel, Assistant Chief Compliance Officer, and Assistant Secretary of Winco.</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr><td style="border-bottom:solid 3px #000000;border-left:3px solid #000000;border-right:3px solid #000000;vertical-align:top;width:14%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;Louis Soulios</p></td><td style="border-bottom:solid 3px #000000;border-right:3px solid #000000;vertical-align:top;width:39.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 18pt;">Vice President, Finance, of the Issuer, Funds, the Advisers, the Broker-Dealer, BXLC, TUXS, and Winco. He is a certified public accountant.</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <div class="PGBK" style="margin:0;padding:0;width:100%;">
+      <div class="PGFTR" style="width:100%;"></div>
+      <hr style="PAGE-BREAK-AFTER:always;background-color:#000000;border:none;color:#000000;height:2px;width:100%;">
+      <div class="PGHDR" style="width:100%;"></div>
+    </div>
+    <p style="font-family:Times New Roman, Times, serif;font-size:10pt;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;"><u>Item 2 (d)-(f)</u>
+    </p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;text-indent:36pt;">To the best of the Reporting Persons&#8217; knowledge and information, during the past five years,&nbsp;&nbsp;none of the individuals named above have been convicted in a criminal proceeding (excluding traffic violations or similar misdemeanors) and none of the individuals named above were a party to a civil proceeding of a judicial or administrative body of competent jurisdiction and as a result of such proceeding was or is subject to a judgment, decree or final order enjoining future violations of, or prohibiting or mandating activities subject to, federal or state securities laws or finding any violation with respect to such laws.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-indent:36pt;">To the best of the Reporting Persons&#8217; knowledge and information, each individual named above is a citizen of the United States.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:justify;"><u>Item 5</u>
+    </p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-indent:36pt;">The following table presents certain information regarding the direct and/or indirect beneficial ownership of the Issuer's shares as of November 16, 2026 by each foregoing officers and directors, other than Mark C. Winmill and Thomas B. Winmill; provided, however: MSG, Winco, the Trust, disclaim beneficial ownership of the Shares held by Thomas B. Winmill; MSG, Winco, the Trust, disclaim beneficial ownership of the Shares held by Mark C. Winmill; the Trust, Thomas B. Winmill, MSG, Winco, the Trust, disclaim beneficial ownership of the Shares held by TUXS.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr style=""><td style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Name of Officer or Director</p></td><td style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">Number of Shares</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">William Winmill</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">55</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Woodworth Winmill</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">0</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">John Arbolino</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">0</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Mark Hansen</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">0</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">North Sturtevant</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">0</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Timothy E. Taft</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">0</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Susan E. Parker</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">0</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Thomas O&#8217;Malley</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">91,694</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Donald Klimoski II</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">97,554</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Russell Kamerman</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">5,925</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Louis Soulios</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">4,000</p></td>
+        </tr>
+        <tr style=""><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Heidi Keating</p></td><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:right;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1,360</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family: &quot;Times New Roman&quot;; font-size: 10pt; margin: 0pt;">&nbsp;</p>
+  </body>
+</html>
+</TEXT>
+</DOCUMENT>
+<DOCUMENT>
+<TYPE>EX-99
+<SEQUENCE>3
+<FILENAME>ex_1047297.htm
+<DESCRIPTION>EXHIBIT B
+<TEXT>
+<html>
+  <head>
+    <title>ex_1047297.htm</title>
+    <!-- Generated by ThunderDome Portal - 11/17/2026 4:29:30 PM -->
+    <meta charset="utf-8">
+  </head>
+  <body>
+    <p style="font-family: &quot;Times New Roman&quot;; font-size: 10pt; margin: 0pt;">&nbsp;</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:center;"><b>EXHIBIT B</b>
+    </p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:center;"><b>AGREEMENT</b>
+    </p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-indent:36pt;">This AGREEMENT is made and entered into November 17, 2026, among Mark C. Winmill, Thomas B. Winmill, Winmill &amp; Co. Incorporated, Midas Securities Group, Inc., the Winmill Family Trust, and Tuxis Corporation.</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-indent:36pt;">WHEREAS, pursuant to paragraph (k) of Rule 13d-1 promulgated under Subsection 13(d)(1) of the Securities Exchange Act of 1934, as amended (the &#8220;1934 Act&#8221;), the parties hereto have decided to satisfy their filing obligations under the 1934 Act by a single joint filing:</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-indent:36pt;">NOW, THEREFORE, the undersigned hereby agree as follows:</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="width:36pt;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;width:18pt;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">1.</p></td><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">The Schedule 13D and all amendments thereto with respect to Global Self Storage, Inc. to which this is attached as Exhibit B are filed on behalf of Mark C. Winmill, Thomas B. Winmill, Winmill &amp; Co. Incorporated, Midas Securities Group, Inc., the Winmill Family Trust, and Tuxis Corporation.</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="width:36pt;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;width:18pt;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">2.</p></td><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Each of Mark C. Winmill, Thomas B. Winmill, Winmill &amp; Co. Incorporated, Midas Securities Group, Inc., the Winmill Family Trust, and Tuxis Corporation is responsible for the completeness and accuracy of the information concerning such person contained therein; provided that each person is not responsible for the completeness or accuracy of the information concerning any other person making such filing, unless such person knows or has reason to believe that such information is inaccurate.</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-indent:36pt;">IN WITNESS WHEREOF, the undersigned hereunto set their hands as of the date first above written.</p>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:center;text-indent:36pt;">SIGNATURES</p>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-align:center;text-indent:36pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;"><b>Winmill &amp; Co. Incorporated</b></p><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">By: /s/Donald Klimoski II</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Name: Donald Klimoski II</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin-bottom:0;margin-left:0;margin-right:0;margin-top:0;text-indent:0pt;">Title: Co-General Counsel</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-indent:81pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;"><b>Midas Securities Group, Inc.</b></p><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">By: /s/ Russell Kamerman</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Name: Russell Kamerman</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">Title: General Counsel</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;"><b>Winmill Family Trust</b></p><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">By: /s/Thomas B. Winmill</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Name: Thomas B. Winmill</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">Title: Trustee</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 180pt;text-indent:36pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">By: /s/Mark C. Winmill</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Name: Mark C. Winmill</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">Title: Trustee</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;text-indent:81pt;">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;"><b>Tuxis Corporation</b></p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">By: /s/ Donald Klimoski II</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Name: Donald Klimoski II</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">Title: General Counsel</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt 0pt 0pt 180pt;text-indent:36pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="vertical-align:top;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;"><b>Individuals</b></p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">By: /s/Mark C. Winmill</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td class="ck-editor__editable ck-editor__nested-editable" style="border-bottom:solid 3px #000000;vertical-align:top;width:21.4%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Name: Mark C. Winmill</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+    <table style="font-family:Times New Roman;font-size:10pt;margin-left:auto;margin-right:auto;width:100%;height:auto;border-collapse:collapse;" border="0" cellspacing="0" cellpadding="0">
+
+        <tr><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">By: /s/Thomas B. Winmill</p></td>
+        </tr>
+        <tr><td style="vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;margin:0pt;">&nbsp;</p></td><td style="border-bottom:solid 3px #000000;vertical-align:top;width:26.7%;padding:0;"><p style="font-family:Times New Roman;font-size:10pt;font-variant:normal;margin:0pt;">Name: Thomas B. Winmill</p></td>
+        </tr>
+
+    </table>
+    <p style="font-family:'Times New Roman';font-size:10pt;font-variant:normal;margin:0pt;">&nbsp;</p>
+  </body>
+</html>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

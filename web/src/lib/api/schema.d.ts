@@ -3686,6 +3686,93 @@ export interface components {
 			/** Variant */
 			variant: string;
 		};
+		/**
+		 * Schedule13Backfill
+		 * @description Load 13D and 13G history from the daily indexes, filing by filing: about 25,000 filings
+		 *     a year, so hours of fetching.
+		 */
+		Schedule13Backfill: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * Schedule13Bootstrap
+		 * @description Load the 13D and 13G filings of the last few months (done automatically on first
+		 *     start).
+		 */
+		Schedule13Bootstrap: {
+			/** Days */
+			days?: number | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-bootstrap';
+		};
+		/**
+		 * Schedule13CatchUp
+		 * @description Read the daily indexes since the last pass and load missing 13D and 13G filings (the
+		 *     nightly job).
+		 */
+		Schedule13CatchUp: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-catch-up';
+		};
+		/**
+		 * Schedule13Latest
+		 * @description Read EDGAR's latest-filings feed and load new 13D and 13G filings (the hourly job).
+		 */
+		Schedule13Latest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-latest';
+		};
+		/**
+		 * Schedule13Reparse
+		 * @description Parse archived 13D and 13G filings again, without downloading them.
+		 */
+		Schedule13Reparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * Schedule13Retry
+		 * @description Retry 13D and 13G failures now: fetch again, or parse the archived copy again.
+		 */
+		Schedule13Retry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-retry';
+		};
 		/** SearchResults */
 		SearchResults: {
 			/** Filers */
@@ -5783,6 +5870,12 @@ export interface operations {
 					| components['schemas']['Form13FRetry']
 					| components['schemas']['Form13FRebuild']
 					| components['schemas']['CusipsMap']
+					| components['schemas']['Schedule13Latest']
+					| components['schemas']['Schedule13CatchUp']
+					| components['schemas']['Schedule13Bootstrap']
+					| components['schemas']['Schedule13Backfill']
+					| components['schemas']['Schedule13Reparse']
+					| components['schemas']['Schedule13Retry']
 					| components['schemas']['HouseLatest']
 					| components['schemas']['HouseBootstrap']
 					| components['schemas']['HouseBackfill']

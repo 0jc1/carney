@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from carney.db.models import Filer, Filing, FilingOwner, InsiderTxn, Issuer, IssuerTicker
 from carney.sources.sec.edgar import EASTERN, filing_index_url
-from carney.sources.sec.ownership.model import PARSER_VERSION, OwnershipFiling
+from carney.sources.sec.ownership.model import OWNERSHIP_FORMS, PARSER_VERSION, OwnershipFiling
 
 SOURCE = "sec"
 #: Higher wins when the same accession arrives through two ingestion paths.
@@ -375,6 +375,7 @@ _LINK_AMENDMENTS = text(
     )
     WHERE a.source = 'sec'
       AND a.form_type LIKE '%/A'
+      AND a.form_type = ANY(:forms)
       AND a.amends_filing_id IS NULL
       AND a.issuer_id = ANY(:ids)
     """
@@ -385,7 +386,7 @@ _SUPERSEDE = text(
     WITH latest AS (
         SELECT DISTINCT ON (amends_filing_id) amends_filing_id AS original_id, id AS latest_id
         FROM filing
-        WHERE amends_filing_id IS NOT NULL AND issuer_id = ANY(:ids)
+        WHERE amends_filing_id IS NOT NULL AND issuer_id = ANY(:ids) AND form_type = ANY(:forms)
         ORDER BY amends_filing_id, filed_date DESC, accepted_at DESC NULLS LAST, accession DESC
     )
     UPDATE filing AS f
@@ -402,10 +403,11 @@ def link_amendments(session: Session, issuer_ids: Sequence[int]) -> None:
     """Link /A filings to the filing they amend and mark older versions superseded (ING-8).
 
     The original is the same issuer's same form, filed on the amendment's "date of original
-    submission", sharing at least one reporting owner. Unmatched amendments stay current.
+    submission", sharing at least one reporting owner. Unmatched amendments stay current. Other
+    forms of the same issuers (Schedules 13D/G, Form 144) chain their own amendments.
     """
     if not issuer_ids:
         return
-    params = {"ids": list(issuer_ids)}
+    params = {"ids": list(issuer_ids), "forms": sorted(OWNERSHIP_FORMS)}
     session.execute(_LINK_AMENDMENTS, params)
     session.execute(_SUPERSEDE, params)

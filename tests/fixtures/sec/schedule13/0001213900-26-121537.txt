@@ -1,0 +1,284 @@
+<SEC-DOCUMENT>0001213900-26-121537.txt : 20261117
+<SEC-HEADER>0001213900-26-121537.hdr.sgml : 20261117
+<ACCEPTANCE-DATETIME>20261117202202
+ACCESSION NUMBER:		0001213900-26-121537
+CONFORMED SUBMISSION TYPE:	SCHEDULE 13D/A
+PUBLIC DOCUMENT COUNT:		1
+FILED AS OF DATE:		20261117
+DATE AS OF CHANGE:		20261117
+
+SUBJECT COMPANY:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Capstone Energy Plus, Inc.
+		CENTRAL INDEX KEY:			0001009759
+		STANDARD INDUSTRIAL CLASSIFICATION:	ENGINES & TURBINES [3510]
+		ORGANIZATION NAME:           	06 Technology
+		EIN:				954180883
+		STATE OF INCORPORATION:			DE
+		FISCAL YEAR END:			0331
+
+	FILING VALUES:
+		FORM TYPE:		SCHEDULE 13D/A
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	005-59265
+		FILM NUMBER:		261567794
+
+	BUSINESS ADDRESS:	
+		STREET 1:		16640 STAGG STREET
+		CITY:			VAN NUYS
+		STATE:			CA
+		ZIP:			91406
+		BUSINESS PHONE:		818-734-5300
+
+	MAIL ADDRESS:	
+		STREET 1:		16640 STAGG STREET
+		CITY:			VAN NUYS
+		STATE:			CA
+		ZIP:			91406
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	Capstone Green Energy Holdings, Inc.
+		DATE OF NAME CHANGE:	20231208
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	Capstone Green Energy Corp
+		DATE OF NAME CHANGE:	20210421
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	CAPSTONE TURBINE Corp
+		DATE OF NAME CHANGE:	20100203
+
+FILED BY:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Monarch Alternative Capital LP
+		CENTRAL INDEX KEY:			0001281084
+		ORGANIZATION NAME:           	
+		EIN:				000000000
+		STATE OF INCORPORATION:			DE
+
+	FILING VALUES:
+		FORM TYPE:		SCHEDULE 13D/A
+
+	BUSINESS ADDRESS:	
+		STREET 1:		535 MADISON AVENUE
+		CITY:			NEW YORK
+		STATE:			NY
+		ZIP:			10022
+		BUSINESS PHONE:		212-554-1700
+
+	MAIL ADDRESS:	
+		STREET 1:		535 MADISON AVENUE
+		CITY:			NEW YORK
+		STATE:			NY
+		ZIP:			10022
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	Quadrangle Debt Recovery Advisors LP
+		DATE OF NAME CHANGE:	20070125
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	Quadrangle Debt Recovery Advisors LLC
+		DATE OF NAME CHANGE:	20061013
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	QDRA LLC
+		DATE OF NAME CHANGE:	20040223
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>SCHEDULE 13D/A
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="http://www.sec.gov/edgar/schedule13D" xmlns:com="http://www.sec.gov/edgar/common">
+  <schemaVersion>X0202</schemaVersion>
+<headerData>
+    <submissionType>SCHEDULE 13D/A</submissionType>
+    <filerInfo>
+      <filer>
+        <filerCredentials>
+          <!-- Field: Pseudo-Tag; ID: Name; Data: Monarch Alternative Capital LP -->
+          <cik>0001281084</cik>
+          <ccc>XXXXXXXX</ccc>
+        </filerCredentials>
+      </filer>
+      <liveTestFlag>LIVE</liveTestFlag>
+
+
+
+    </filerInfo>
+  </headerData>
+  <formData>
+    <coverPageHeader>
+      <amendmentNo>3</amendmentNo>
+      <securitiesClassTitle>Common Stock, par value $0.001 per share</securitiesClassTitle>
+      <dateOfEvent>11/16/2026</dateOfEvent>
+      <previouslyFiledFlag>false</previouslyFiledFlag>
+      <issuerInfo>
+        <issuerCIK>0001009759</issuerCIK>
+        <issuerCusips>
+          <issuerCusipNumber>14067D607</issuerCusipNumber>
+        </issuerCusips>
+        <issuerName>Capstone Energy Plus, Inc</issuerName>
+        <address>
+          <com:street1>16640 STAGG STREET</com:street1>
+          <com:city>VAN NUYS</com:city>
+          <com:stateOrCountry>CA</com:stateOrCountry>
+          <com:zipCode>91406</com:zipCode>
+        </address>
+      </issuerInfo>
+      <authorizedPersons>
+        <notificationInfo>
+          <personName>Colin J. Daniels, Esq.</personName>
+          <personPhoneNum>(212) 554-1700</personPhoneNum>
+          <personAddress>
+            <com:street1>Monarch Alternative Capital LP</com:street1>
+            <com:street2>535 Madison Avenue</com:street2>
+            <com:city>New York</com:city>
+            <com:stateOrCountry>NY</com:stateOrCountry>
+            <com:zipCode>10022</com:zipCode>
+          </personAddress>
+        </notificationInfo>
+      </authorizedPersons>
+    </coverPageHeader>
+    <reportingPersons>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001281084</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Monarch Alternative Capital LP</reportingPersonName>
+        <memberOfGroup>b</memberOfGroup>
+        <fundType>OO</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>DE</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>19333334.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>19333334.00</sharedDispositivePower>
+        <aggregateAmountOwned>19333334.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>39.7</percentOfClass>
+        <typeOfReportingPerson>IA</typeOfReportingPerson>
+        <typeOfReportingPerson>PN</typeOfReportingPerson>
+        <commentContent>IA, PN</commentContent>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001501101</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>MDRA GP LP</reportingPersonName>
+        <memberOfGroup>b</memberOfGroup>
+        <fundType>OO</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>DE</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>19333334.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>19333334.00</sharedDispositivePower>
+        <aggregateAmountOwned>19333334.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>39.7</percentOfClass>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+        <typeOfReportingPerson>PN</typeOfReportingPerson>
+        <commentContent>PN, HC</commentContent>
+      </reportingPersonInfo>
+      <reportingPersonInfo>
+        <reportingPersonCIK>0001501100</reportingPersonCIK>
+        <reportingPersonNoCIK>N</reportingPersonNoCIK>
+        <reportingPersonName>Monarch GP LLC</reportingPersonName>
+        <memberOfGroup>b</memberOfGroup>
+        <fundType>OO</fundType>
+        <legalProceedings>N</legalProceedings>
+        <citizenshipOrOrganization>DE</citizenshipOrOrganization>
+        <soleVotingPower>0.00</soleVotingPower>
+        <sharedVotingPower>19333334.00</sharedVotingPower>
+        <soleDispositivePower>0.00</soleDispositivePower>
+        <sharedDispositivePower>19333334.00</sharedDispositivePower>
+        <aggregateAmountOwned>19333334.00</aggregateAmountOwned>
+        <isAggregateExcludeShares>N</isAggregateExcludeShares>
+        <percentOfClass>39.7</percentOfClass>
+        <typeOfReportingPerson>HC</typeOfReportingPerson>
+        <typeOfReportingPerson>OO</typeOfReportingPerson>
+        <commentContent>OO, HC</commentContent>
+      </reportingPersonInfo>
+    </reportingPersons>
+    <items1To7>
+      <item1>
+        <securityTitle>Common Stock, par value $0.001 per share</securityTitle>
+        <issuerName>Capstone Energy Plus, Inc</issuerName>
+        <issuerPrincipalAddress>
+          <com:street1>16640 STAGG STREET</com:street1>
+          <com:city>VAN NUYS</com:city>
+          <com:stateOrCountry>CA</com:stateOrCountry>
+          <com:zipCode>91406</com:zipCode>
+        </issuerPrincipalAddress>
+        <commentText>The following constitutes Amendment No. 3 to the Schedule 13D (the "Original 13D") initially filed by the undersigned on April 3, 2026, as amended by Amendment No. 1 thereto filed on June 29, 2026 and Amendment No. 2 thereto filed on October 26, 2026, as specifically set forth herein (this "Amendment").  Except as otherwise set forth herein, the Original 13D is unchanged. Capitalized terms used but not defined herein shall have the meanings set forth in the Original 13D.</commentText>
+      </item1>
+      <item4>
+        <transactionPurpose>Item 4 of the Original 13D is hereby amended to add the following:
+
+On November 16, 2026, the Monarch Funds, as purchasers, and Monarch Finance, LLC, an affiliate of Monarch Alternative Capital LP, as collateral agent, entered into a Note Purchase Agreement (the "2026 Note Purchase Agreement") with the Issuer, as issuer of the New Notes, and Capstone Energy+, LLC, Capstone Turbine Financial Services, LLC and Cal Microturbine, LLC, as guarantors (the "Guarantors"). The 2026 Note Purchase Agreement provides for the issuance of $25.0 million aggregate principal amount of notes (the "New Notes"), for a purchase price of 98% of the aggregate principal amount. The New Notes were issued on November 16, 2026 (the "Notes Closing Date").
+
+The New Notes bear interest at a rate equal to Term SOFR (as defined in the 2026 Note Purchase Agreement) plus (i) 6.00% per annum from the Notes Closing Date until the second anniversary of the Notes Closing Date and (ii) 7.50% per annum from and including the second anniversary of the Notes Closing Date until November 16, 2029 (the "Maturity Date"), subject to a Term SOFR floor of 2.00%. In connection with the payment of the outstanding principal amount of the New Notes, whether on the Maturity Date, upon acceleration, or in connection with any mandatory or voluntary prepayment (subject to certain exceptions), a premium equal to 1.00% of the outstanding principal amount of the New Notes will be due and payable.
+
+The New Notes are secured by a lien on substantially all of the present and future property and assets of the Issuer and each Guarantor, subject to customary exceptions and exclusions. The 2026 Note Purchase Agreement also includes representations and warranties, affirmative and negative covenants, events of default, and other customary provisions, including financial covenants with respect to minimum consolidated liquidity and minimum consolidated adjusted EBITDA.
+
+The proceeds of the New Notes were used by the Issuer to repay in full the previously-outstanding Notes.
+
+The foregoing description of the 2026 Note Purchase Agreement does not purport to be complete and is qualified in its entirety by reference to the full text of the 2026 Note Purchase Agreement, which is referenced as Exhibit 5 hereto.</transactionPurpose>
+      </item4>
+      <item5>
+        <percentageOfClassSecurities>The information contained on the cover pages of this Schedule 13D is incorporated into this Item 5 by reference.
+
+The number of shares of Common Stock beneficially owned by the Reporting Persons remains unchanged from the initial Schedule 13D filed by the Reporting Persons and consists of 3,333,334 shares of Common Stock and 16,000,000 shares of Common Stock issuable upon conversion of the Series A Preferred Stock at the initial Conversion Price.
+
+The percentages used in this Amendment are calculated based upon 32,755,702 shares of Common Stock outstanding as of November 7, 2026, as reported in the Quarterly Report on Form 10-Q filed by the Issuer with the SEC on November 16, 2026, plus 16,000,000 shares of Common Stock issuable upon conversion of the Series A Preferred Stock beneficially owned by the Reporting Persons at the initial Conversion Price.</percentageOfClassSecurities>
+        <numberOfShares>The information contained on the cover pages of this Schedule 13D is incorporated into this Item 5 by reference.
+
+The number of shares of Common Stock beneficially owned by the Reporting Persons remains unchanged from the initial Schedule 13D filed by the Reporting Persons and consists of 3,333,334 shares of Common Stock and 16,000,000 shares of Common Stock issuable upon conversion of the Series A Preferred Stock at the initial Conversion Price.
+
+The percentages used in this Amendment are calculated based upon 32,755,702 shares of Common Stock outstanding as of November 7, 2026, as reported in the Quarterly Report on Form 10-Q filed by the Issuer with the SEC on November 16, 2026, plus 16,000,000 shares of Common Stock issuable upon conversion of the Series A Preferred Stock beneficially owned by the Reporting Persons at the initial Conversion Price.</numberOfShares>
+      </item5>
+      <item6>
+        <contractDescription>Item 6 of the Original 13D is hereby amended to add the following:
+
+The information set forth in Item 4 of Amendment No. 3 to the Original 13D is incorporated into this Item 6 by reference.</contractDescription>
+      </item6>
+      <item7>
+        <filedExhibits>5. Note Purchase Agreement, dated November 16, 2026, by and among Capstone Energy+, Inc., the guarantors party thereto, the purchasers party thereto and Monarch Finance, LLC, as collateral agent (incorporated by reference to Exhibit 4.1 to the Issuer's Current Report on Form 8-K filed with the SEC on November 16, 2026)
+
+sec.gov/Archives/edgar/data/1009759/000110465926128533/tm2629920d1_ex4-1.htm</filedExhibits>
+      </item7>
+    </items1To7>
+    <signatureInfo>
+      <signaturePerson>
+        <signatureReportingPerson>Monarch Alternative Capital LP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Colin J. Daniels</signature>
+          <title>Colin J. Daniels/Managing Director, General Counsel</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>MDRA GP LP</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Colin J. Daniels</signature>
+          <title>Colin J. Daniels/Authorized Person</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+      <signaturePerson>
+        <signatureReportingPerson>Monarch GP LLC</signatureReportingPerson>
+        <signatureDetails>
+          <signature>/s/ Colin J. Daniels</signature>
+          <title>Colin J. Daniels/Authorized Person</title>
+          <date>11/17/2026</date>
+        </signatureDetails>
+      </signaturePerson>
+    </signatureInfo>
+  </formData>
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

@@ -24,6 +24,7 @@ from carney.db.models.identifiers import CusipMap, CusipOverride
 from carney.db.models.ingest import IngestRun, ParseError, RateLimiterSlot, RawDocument, SourceState
 from carney.db.models.insider import InsiderTxn
 from carney.db.models.prices import CorporateAction, PriceBar, PriceSeries, Security
+from carney.db.models.stakes import Stake13DG, Stake13DGPerson
 
 __all__ = [
     "CongressAssetMap",
@@ -59,5 +60,7 @@ __all__ = [
     "Security",
     "SecurityQuarter13F",
     "SourceState",
+    "Stake13DG",
+    "Stake13DGPerson",
     "StrategyRun",
 ]

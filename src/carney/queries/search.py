@@ -26,6 +26,7 @@ from carney.db.models import (
     ManagerQuarter13F,
     Politician,
 )
+from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
 
 Match = Literal["cik", "ticker", "former_ticker", "name"]
 MAX_WORDS = 8
@@ -78,7 +79,11 @@ def search_issuers(session: Session, query: str, *, limit: int = 10) -> list[Iss
     rank = case(*whens, else_=5)
     last_public = (
         select(func.max(Filing.public_date))
-        .where(Filing.issuer_id == Issuer.id, Filing.superseded_by_id.is_(None))
+        .where(
+            Filing.issuer_id == Issuer.id,
+            Filing.superseded_by_id.is_(None),
+            Filing.form_type.in_(sorted(OWNERSHIP_FORMS)),
+        )
         .scalar_subquery()
     )
     conditions = [_name_matches(Issuer.name, query), Issuer.ticker == ticker, former]

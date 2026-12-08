@@ -1,0 +1,211 @@
+<SEC-DOCUMENT>0001076809-26-000176.txt : 20261117
+<SEC-HEADER>0001076809-26-000176.hdr.sgml : 20261117
+<ACCEPTANCE-DATETIME>20261117123010
+ACCESSION NUMBER:		0001076809-26-000176
+CONFORMED SUBMISSION TYPE:	SCHEDULE 13G
+PUBLIC DOCUMENT COUNT:		1
+FILED AS OF DATE:		20261117
+DATE AS OF CHANGE:		20261117
+
+SUBJECT COMPANY:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Hennessy Capital Investment Corp. VIII
+		CENTRAL INDEX KEY:			0002099093
+		STANDARD INDUSTRIAL CLASSIFICATION:	BLANK CHECKS [6770]
+		ORGANIZATION NAME:           	05 Real Estate & Construction
+		EIN:				981872964
+		STATE OF INCORPORATION:			NV
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		SCHEDULE 13G
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	005-95674
+		FILM NUMBER:		261564876
+
+	BUSINESS ADDRESS:	
+		STREET 1:		195 US HWY 50 SUITE 207
+		CITY:			ZEPHYR COVE
+		STATE:			NV
+		ZIP:			89448
+		BUSINESS PHONE:		847-477-8504
+
+	MAIL ADDRESS:	
+		STREET 1:		195 US HWY 50 SUITE 207
+		CITY:			ZEPHYR COVE
+		STATE:			NV
+		ZIP:			89448
+
+FILED BY:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			GLAZER CAPITAL, LLC
+		CENTRAL INDEX KEY:			0001076809
+		ORGANIZATION NAME:           	
+		EIN:				134032491
+		STATE OF INCORPORATION:			DE
+
+	FILING VALUES:
+		FORM TYPE:		SCHEDULE 13G
+
+	BUSINESS ADDRESS:	
+		STREET 1:		250 WEST 55TH STREET
+		STREET 2:		SUITE 30A
+		CITY:			NEW YORK
+		STATE:			NY
+		ZIP:			10019
+		BUSINESS PHONE:		212-808-7308
+
+	MAIL ADDRESS:	
+		STREET 1:		250 WEST 55TH STREET
+		STREET 2:		SUITE 30A
+		CITY:			NEW YORK
+		STATE:			NY
+		ZIP:			10019
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	GLAZER CAPITAL MANAGEMENT LP
+		DATE OF NAME CHANGE:	19990114
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>SCHEDULE 13G
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="http://www.sec.gov/edgar/schedule13g" xmlns:com="http://www.sec.gov/edgar/common">
+    <schemaVersion>X0202</schemaVersion>
+<headerData>
+        <submissionType>SCHEDULE 13G</submissionType>
+        <filerInfo>
+            <filer>
+                <filerCredentials>
+                    <cik>0001076809</cik>
+                    <ccc>XXXXXXXX</ccc>
+                </filerCredentials>
+            </filer>
+            <liveTestFlag>LIVE</liveTestFlag>
+
+
+        </filerInfo>
+    </headerData>
+    <formData>
+        <coverPageHeader>
+            <securitiesClassTitle>Common Stock</securitiesClassTitle>
+            <eventDateRequiresFilingThisStatement>09/30/2026</eventDateRequiresFilingThisStatement>
+            <issuerInfo>
+                <issuerCik>0002099093</issuerCik>
+                <issuerName>Hennessy Capital Investment Corp VIII</issuerName>
+                <issuerCusips>
+                    <issuerCusipNumber>G44055104</issuerCusipNumber>
+                </issuerCusips>
+                <issuerPrincipalExecutiveOfficeAddress>
+                    <com:street1>195 US Hwy 50, Suite 207</com:street1>
+                    <com:city>Zephyr Cove</com:city>
+                    <com:stateOrCountry>NV</com:stateOrCountry>
+                    <com:zipCode>89448</com:zipCode>
+                </issuerPrincipalExecutiveOfficeAddress>
+            </issuerInfo>
+            <designateRulesPursuantThisScheduleFiled>
+                <designateRulePursuantThisScheduleFiled>Rule 13d-1(b)</designateRulePursuantThisScheduleFiled>
+            </designateRulesPursuantThisScheduleFiled>
+        </coverPageHeader>
+        <coverPageHeaderReportingPersonDetails>
+
+            <reportingPersonName>Glazer Capital, LLC</reportingPersonName>
+            <citizenshipOrOrganization>DE</citizenshipOrOrganization>
+            <reportingPersonBeneficiallyOwnedNumberOfShares>
+                <soleVotingPower>0</soleVotingPower>
+                <sharedVotingPower>1350005.00</sharedVotingPower>
+                <soleDispositivePower>0</soleDispositivePower>
+                <sharedDispositivePower>1350005.00</sharedDispositivePower>
+            </reportingPersonBeneficiallyOwnedNumberOfShares>
+            <reportingPersonBeneficiallyOwnedAggregateNumberOfShares>1350005.00</reportingPersonBeneficiallyOwnedAggregateNumberOfShares>
+            <classPercent>5.4</classPercent>
+            <typeOfReportingPerson>HC</typeOfReportingPerson>
+            <typeOfReportingPerson>IA</typeOfReportingPerson>
+        </coverPageHeaderReportingPersonDetails>
+        <coverPageHeaderReportingPersonDetails>
+
+            <reportingPersonName>Paul J. Glazer   </reportingPersonName>
+            <citizenshipOrOrganization>X1</citizenshipOrOrganization>
+            <reportingPersonBeneficiallyOwnedNumberOfShares>
+                <soleVotingPower>0.00</soleVotingPower>
+                <sharedVotingPower>1350005.00</sharedVotingPower>
+                <soleDispositivePower>0.00</soleDispositivePower>
+                <sharedDispositivePower>1350005.00</sharedDispositivePower>
+            </reportingPersonBeneficiallyOwnedNumberOfShares>
+            <reportingPersonBeneficiallyOwnedAggregateNumberOfShares>1350005.00</reportingPersonBeneficiallyOwnedAggregateNumberOfShares>
+            <classPercent>5.4</classPercent>
+            <typeOfReportingPerson>IN</typeOfReportingPerson>
+        </coverPageHeaderReportingPersonDetails>
+        <items>
+            <item1>
+                <issuerName>Hennessy Capital Investment Corp VIII</issuerName>
+                <issuerPrincipalExecutiveOfficeAddress>195 US Hwy 50, Suite 207 Zephyr Cove, NV 89448</issuerPrincipalExecutiveOfficeAddress>
+            </item1>
+            <item2>
+                <filingPersonName>This statement is filed by: (i) Glazer Capital, LLC, a Delaware limited liability company ("Glazer Capital"), with respect to the shares of Common Stock (as defined in Item 2(d)) held by certain funds and managed accounts to which Glazer Capital serves as investment manager (collectively, the "Glazer Funds"); and (ii) Mr. Paul J. Glazer ("Mr. Glazer"), who serves as the Managing Member of Glazer Capital, with respect to the shares of Common Stock held by the Glazer Funds. The foregoing persons are hereinafter sometimes collectively referred to as the "Reporting Persons." The filing of this statement should not be construed as an admission that any of the Reporting Persons is, for the purposes of Section 13 of the Act, the beneficial owner of the shares of Common Stock (as defined in Item 2(d)) reported herein.</filingPersonName>
+                <principalBusinessOfficeOrResidenceAddress> The address of the business office of each of the Reporting Persons is 250 West 55th Street, Suite 30A, New York, New York 10019.</principalBusinessOfficeOrResidenceAddress>
+                <citizenship>Glazer Capital is a Delaware limited liability company. Mr. Glazer is a United States citizen.</citizenship>
+            </item2>
+            <item3>
+                <notApplicableFlag>N</notApplicableFlag>
+                <typeOfPersonFiling>HC</typeOfPersonFiling>
+                <typeOfPersonFiling>IA</typeOfPersonFiling>
+            </item3>
+            <item4>
+                <amountBeneficiallyOwned>1,350,005</amountBeneficiallyOwned>
+                <classPercent>5.4</classPercent>
+                <numberOfSharesPersonHas>
+                    <solePowerOrDirectToVote>0</solePowerOrDirectToVote>
+                    <sharedPowerOrDirectToVote>1,350,005</sharedPowerOrDirectToVote>
+                    <solePowerOrDirectToDispose>0</solePowerOrDirectToDispose>
+                    <sharedPowerOrDirectToDispose>1,350,005</sharedPowerOrDirectToDispose>
+                </numberOfSharesPersonHas>
+            </item4>
+            <item5>
+                <notApplicableFlag>Y</notApplicableFlag>
+                <classOwnership5PercentOrLess>N</classOwnership5PercentOrLess>
+            </item5>
+            <item6>
+                <notApplicableFlag>N</notApplicableFlag>
+                <ownershipMoreThan5PercentOnBehalfOfAnotherPerson>See Item 2. Glazer Capital Enhanced Master Fund, Ltd., a Glazer Fund, has the right to receive or the power to direct the receipt of the proceeds from the sale of more than 5% of the shares of Common Stock outstanding.</ownershipMoreThan5PercentOnBehalfOfAnotherPerson>
+            </item6>
+            <item7>
+                <notApplicableFlag>Y</notApplicableFlag>
+            </item7>
+            <item8>
+                <notApplicableFlag>Y</notApplicableFlag>
+            </item8>
+            <item9>
+                <notApplicableFlag>Y</notApplicableFlag>
+            </item9>
+            <item10>
+                <notApplicableFlag>N</notApplicableFlag>
+                <certifications>By signing below I certify that, to the best of my knowledge and belief, the securities referred to above were acquired and are held in the ordinary course of business and were not acquired and are not held for the purpose of or with the effect of changing or influencing the control of the issuer of the securities and were not acquired and are not held in connection with or as a participant in any transaction having that purpose or effect, other than activities solely in connection with a nomination under § 240.14a-11. </certifications>
+            </item10>
+        </items>
+        <signatureInformation>
+            <reportingPersonName>Glazer Capital, LLC</reportingPersonName>
+            <signatureDetails>
+                <signature>Paul J. Glazer</signature>
+                <title>Managing Member</title>
+                <date>11/17/2026</date>
+            </signatureDetails>
+        </signatureInformation>
+        <signatureInformation>
+            <reportingPersonName>Paul J. Glazer   </reportingPersonName>
+            <signatureDetails>
+                <signature>Paul J.  Glazer</signature>
+                <title>Paul J. Glazer</title>
+                <date>11/17/2026</date>
+            </signatureDetails>
+        </signatureInformation>
+    </formData>
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

@@ -43,6 +43,13 @@ tiingo_requests_per_hour = 50  # Tiingo's free tier
 enabled = true
 bootstrap_months = 6
 
+[schedule13]
+# 5% holders (Schedules 13D and 13G). On first start the worker loads the last 90 days, after
+# the insider filings; `carney ingest backfill --source 13dg` loads history from start_date
+# (about 25,000 filings a year, so hours of fetching at the SEC's rate).
+enabled = true
+bootstrap_days = 90
+
 [congress]
 # Members of Congress and their trade reports (PTRs): the House Clerk and the Senate eFD, checked
 # daily (schedules.congress_daily). On first start the worker loads members and this year's

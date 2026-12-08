@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from carney.db.models import Filer, Filing, FilingOwner, InsiderTxn, Issuer, IssuerTicker
 from carney.sources.sec.ownership.classify import OPEN_MARKET_BUY, OPEN_MARKET_SELL
+from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
 
 ACTIVITY_WINDOWS = (90, 365)
 
@@ -85,7 +86,10 @@ def issuer_tickers(session: Session, issuer_id: int) -> list[IssuerTicker]:
 def latest_public_date(
     session: Session, *, issuer_id: int | None = None, filer_id: int | None = None
 ) -> date | None:
-    stmt = select(func.max(Filing.public_date)).where(Filing.superseded_by_id.is_(None))
+    """The latest insider filing (Forms 3, 4, 5) of the issuer, or by the filer."""
+    stmt = select(func.max(Filing.public_date)).where(
+        Filing.superseded_by_id.is_(None), Filing.form_type.in_(sorted(OWNERSHIP_FORMS))
+    )
     if issuer_id is not None:
         stmt = stmt.where(Filing.issuer_id == issuer_id)
     if filer_id is not None:

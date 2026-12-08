@@ -669,7 +669,8 @@ def test_unknown_entities(client: TestClient, path: str) -> None:
 
 
 def test_freshness(client: TestClient) -> None:
-    source, form13f, house, senate, prices = client.get("/api/freshness").json()
+    source, form13f, schedule13, house, senate, prices = client.get("/api/freshness").json()
+    assert (schedule13["source"], schedule13["latest_public_date"]) == ("sec-13dg", None)
     assert source["source"] == "sec-insider"
     assert (house["source"], house["latest_public_date"]) == ("congress-house", None)
     assert senate["source"] == "congress-senate"
@@ -680,7 +681,8 @@ def test_freshness(client: TestClient) -> None:
 
 
 def test_status(client: TestClient, engine: Engine) -> None:
-    source, form13f, house, senate = client.get("/api/status").json()["sources"]
+    source, form13f, schedule13, house, senate = client.get("/api/status").json()["sources"]
+    assert schedule13["counts"]["filings"] == 0
     assert (house["counts"]["filings"], house["notice"]) == (0, None)
     # Off unless turned on: the eFD's terms are the operator's to accept.
     assert senate["notice"].startswith("Off in settings (congress.senate)")
@@ -833,6 +835,33 @@ def test_queueing_and_cancelling_jobs(client: TestClient, engine: Engine) -> Non
     assert client.post("/api/jobs", json={"job": "insider-latest"}).status_code == 201
 
     assert client.post("/api/jobs", json={"job": "make-coffee"}).status_code == 422
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+
+def test_queueing_13dg_jobs(client: TestClient, engine: Engine) -> None:
+    calls = {
+        "schedule13-latest": ("carney.sec.schedule13_hourly", {}, {}),
+        "schedule13-catch-up": ("carney.sec.schedule13_nightly", {}, {}),
+        "schedule13-bootstrap": ("carney.sec.schedule13_bootstrap", {"days": 30}, {"days": 30}),
+        "schedule13-backfill": (
+            "carney.sec.schedule13_backfill",
+            {"since": "2024-01-01", "until": None, "force": False},
+            {"since": "2024-01-01"},
+        ),
+        "schedule13-reparse": (
+            "carney.sec.schedule13_reparse",
+            {"failed": True, "outdated": False},
+            {},
+        ),
+        "schedule13-retry": ("carney.sec.schedule13_retry", {"error_ids": None}, {}),
+    }
+    for job, (task, args, body) in calls.items():
+        response = client.post("/api/jobs", json={"job": job, **body})
+        assert response.status_code == 201, response.text
+        found = {j["id"]: j for j in client.get("/api/jobs", params={"active": True}).json()}
+        queued = found[response.json()["job_id"]]
+        assert (queued["task_name"], queued["args"]) == (task, {**args, "triggered_by": "ui"})
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM procrastinate_jobs"))
 

@@ -169,6 +169,7 @@ def worker(
 class Source(StrEnum):
     insider = "insider"
     form13f = "13f"
+    schedule13 = "13dg"
     house = "house"
     senate = "senate"
     all = "all"
@@ -177,8 +178,8 @@ class Source(StrEnum):
 SourceOption = Annotated[
     Source,
     typer.Option(
-        help="insider (Forms 3, 4, 5), 13f (Form 13F), house (House PTRs), senate (Senate PTRs), "
-        "or all (those enabled)"
+        help="insider (Forms 3, 4, 5), 13f (Form 13F), 13dg (Schedules 13D and 13G), house "
+        "(House PTRs), senate (Senate PTRs), or all (those enabled)"
     ),
 ]
 
@@ -192,6 +193,8 @@ class _Pipeline:
     label: str
     #: A Congress source: no SEC access, and one daily pass instead of hourly and nightly ones.
     congress: bool = False
+    #: Its history is hours of per-filing fetching: a backfill of "all" leaves it out.
+    long_backfill: bool = False
 
     def task(self, kind: str) -> str:
         if self.congress and kind in ("hourly", "nightly"):
@@ -204,6 +207,7 @@ def _pipelines(source: Source) -> list[_Pipeline]:
     from carney.sources.congress.senate import ingest as senate
     from carney.sources.sec.form13f import ingest as form13f
     from carney.sources.sec.ownership import ingest as insider
+    from carney.sources.sec.schedule13 import ingest as schedule13
 
     settings = _settings()
     chosen = []
@@ -211,6 +215,10 @@ def _pipelines(source: Source) -> list[_Pipeline]:
         chosen.append(_Pipeline(insider, "carney.sec.insider_", "Forms 3, 4, 5"))
     if source == Source.form13f or (source == Source.all and settings.form13f.enabled):
         chosen.append(_Pipeline(form13f, "carney.sec.form13f_", "Form 13F"))
+    if source == Source.schedule13 or (source == Source.all and settings.schedule13.enabled):
+        chosen.append(
+            _Pipeline(schedule13, "carney.sec.schedule13_", "Schedules 13D/G", long_backfill=True)
+        )
     if source == Source.house or (
         source == Source.all and settings.congress.enabled and settings.congress.house
     ):
@@ -264,6 +272,11 @@ def _run_each(
 ) -> None:
     """Run (or queue) one pipeline kind for each chosen source, in order."""
     pipelines = _pipelines(source)
+    if kind == "backfill" and source == Source.all:
+        for p in pipelines:
+            if p.long_backfill:
+                typer.echo(f"{p.label}: skipped (hours of fetching): use --source to backfill it")
+        pipelines = [p for p in pipelines if not p.long_backfill]
     for pipeline in pipelines:
         if queue:
             if len(pipelines) > 1:
@@ -325,10 +338,14 @@ def ingest_bootstrap(
     source: Annotated[
         Source,
         typer.Option(
-            help="insider (the last N days), 13f (the last N months), house or senate (this year)"
+            help="insider (the last N days), 13f (the last N months), 13dg (the last N days), "
+            "house or senate (this year)"
         ),
     ] = Source.insider,
-    days: Annotated[int, typer.Option(help="Forms 3/4/5: days back from today")] = 30,
+    days: Annotated[
+        int | None,
+        typer.Option(help="Forms 3/4/5 (default 30) or 13D/G (default: from config): days back"),
+    ] = None,
     months: Annotated[
         int | None, typer.Option(help="13F: months back from today (default: from config)")
     ] = None,
@@ -336,7 +353,9 @@ def ingest_bootstrap(
 ) -> None:
     """Load recent filings, newest first (done automatically on first start)."""
     if source == Source.all:
-        raise typer.BadParameter("choose insider, 13f, house or senate", param_hint="--source")
+        raise typer.BadParameter(
+            "choose insider, 13f, 13dg, house or senate", param_hint="--source"
+        )
     if source in (Source.house, Source.senate):
         _run_each(
             source,
@@ -348,6 +367,7 @@ def ingest_bootstrap(
         )
         return
     if source == Source.insider:
+        days = days or 30
         _run_each(
             source,
             kind="bootstrap",
@@ -355,6 +375,17 @@ def ingest_bootstrap(
             params={"days": days},
             body=lambda m: lambda ctx, run: m.bootstrap(ctx, run, days=days),
             queue=queue,
+        )
+        return
+    if source == Source.schedule13:
+        _run_each(
+            source,
+            kind="bootstrap",
+            task="bootstrap",
+            params={"days": days},
+            body=lambda m: lambda ctx, run: m.bootstrap(ctx, run, days=days),
+            queue=queue,
+            task_kwargs={"days": days},
         )
         return
     _run_each(

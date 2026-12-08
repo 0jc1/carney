@@ -22,7 +22,8 @@ def labels(source: cli.Source) -> list[str]:
 
 
 def test_sources(settings: Settings) -> None:
-    assert labels(cli.Source.all) == ["Forms 3, 4, 5", "Form 13F", "House PTRs"]
+    assert labels(cli.Source.all) == ["Forms 3, 4, 5", "Form 13F", "Schedules 13D/G", "House PTRs"]
+    assert labels(cli.Source.schedule13) == ["Schedules 13D/G"]
     assert labels(cli.Source.insider) == ["Forms 3, 4, 5"]
     assert labels(cli.Source.form13f) == ["Form 13F"]
     assert labels(cli.Source.house) == ["House PTRs"]
@@ -38,13 +39,13 @@ def test_all_includes_the_senate_when_on(settings: Settings) -> None:
 @pytest.mark.parametrize("off", ["enabled", "house"])
 def test_all_leaves_out_the_house_when_off(settings: Settings, off: str) -> None:
     setattr(settings.congress, off, False)
-    assert labels(cli.Source.all) == ["Forms 3, 4, 5", "Form 13F"]
+    assert labels(cli.Source.all) == ["Forms 3, 4, 5", "Form 13F", "Schedules 13D/G"]
     assert labels(cli.Source.house) == ["House PTRs"]
 
 
 def test_all_leaves_out_13f_when_disabled(settings: Settings) -> None:
     settings.form13f.enabled = False
-    assert labels(cli.Source.all) == ["Forms 3, 4, 5", "House PTRs"]
+    assert labels(cli.Source.all) == ["Forms 3, 4, 5", "Schedules 13D/G", "House PTRs"]
     # Asked for by name, it still runs.
     assert labels(cli.Source.form13f) == ["Form 13F"]
 
