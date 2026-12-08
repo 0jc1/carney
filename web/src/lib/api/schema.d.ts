@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+	'/api/analytics/event-returns': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Event Returns
+		 * @description Forward returns after the feed's events matching the filters, from the first open after
+		 *     each filing was public, raw and against a benchmark (AN-5).
+		 */
+		get: operations['event_returns_api_analytics_event_returns_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/auth/login': {
 		parameters: {
 			query?: never;
@@ -1304,6 +1325,56 @@ export interface components {
 			name: string;
 			/** Values */
 			values: (number | null)[];
+		};
+		/**
+		 * EventOutcomes
+		 * @description What became of the events: measured, or why not.
+		 */
+		EventOutcomes: {
+			/** Mismatch */
+			mismatch: number;
+			/** No Prices */
+			no_prices: number;
+			/** Ok */
+			ok: number;
+			/** Pending */
+			pending: number;
+			/** Unresolved */
+			unresolved: number;
+		};
+		/** EventReturns */
+		EventReturns: {
+			/** Benchmark */
+			benchmark: string | null;
+			/** Benchmarks */
+			benchmarks: string[];
+			/** Capped */
+			capped: boolean;
+			/** Events */
+			events: number;
+			/** Horizons */
+			horizons: number[];
+			/** Max Events */
+			max_events: number;
+			outcomes: components['schemas']['EventOutcomes'];
+			/** Summary */
+			summary: components['schemas']['EventSummary'][];
+		};
+		/**
+		 * EventSummary
+		 * @description Returns after one trade type's events at one horizon.
+		 */
+		EventSummary: {
+			/** Days */
+			days: number;
+			/** Ended */
+			ended: number;
+			excess: components['schemas']['ReturnStats'];
+			/** Pending */
+			pending: number;
+			ret: components['schemas']['ReturnStats'];
+			/** Trade Type */
+			trade_type: string | null;
 		};
 		/**
 		 * Failure
@@ -2989,6 +3060,68 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+	event_returns_api_analytics_event_returns_get: {
+		parameters: {
+			query?: {
+				/** @description Base form types; amendments are included */
+				form?: ('3' | '4' | '5')[];
+				trade_type?: (
+					| 'open_market_buy'
+					| 'open_market_sell'
+					| 'grant_award'
+					| 'option_exercise'
+					| 'tax_withholding'
+					| 'gift'
+					| 'conversion'
+					| 'other'
+				)[];
+				/** @description Any reporting owner has one of these roles */
+				role?: ('director' | 'officer' | 'ten_percent_owner' | 'other')[];
+				/** @description Minimum dollar value */
+				min_value?: number | null;
+				issuer_id?: number | null;
+				filer_id?: number | null;
+				/** @description First public date */
+				since?: string | null;
+				/** @description Last public date */
+				until?: string | null;
+				/** @description Leave out Rule 10b5-1 plan trades */
+				exclude_planned?: boolean;
+				/** @description Include holdings (no transaction) */
+				holdings?: boolean;
+				/** @description true: derivative rows only; false: non-derivative only */
+				derivative?: boolean | null;
+				/** @description One of the configured benchmarks */
+				benchmark?: string | null;
+				/** @description Trading days after the entry, counting the entry day (default 5, 20, 60, 120); repeat for several */
+				horizon?: number[];
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['EventReturns'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	login_api_auth_login_post: {
 		parameters: {
 			query?: never;

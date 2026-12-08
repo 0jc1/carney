@@ -59,7 +59,7 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 | S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ✅ |
 | S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ✅ |
 | S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ✅ |
-| S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ⬜ |
+| S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ✅ |
 | S-28 | As a user, I start, follow, read and compare backtests in the UI, with the notice that backtests don't predict future results. | BT-5 to BT-7, BT-12, BT-13, NF-C3, NF-U2 | ⬜ |
 
 ## Later phases (SRS Appendix A)
@@ -943,3 +943,35 @@ typed in the API (`BiasReport`).
   entering the day after each filing, with as-held entering at the quarter end and catching a
   jump the copier missed; as-weighted at 90% invested with an unmapped holding, scaled at 100%;
   an unknown manager.
+
+### S-27 Event returns
+
+- Events (AN-5, `carney/analytics/events.py`): the feed's filters (`queries/feed.FeedFilter`) pick
+  transactions from current filing versions; one filing's matching trades of one type in one
+  company are one event, entered at the first open after the filing was public (that day's open
+  when EDGAR accepted it before 9:30). Companies are priced by their main security with prices.
+- Returns: to the close 5, 20, 60 and 120 trading days later by default (any horizons up to 2,520),
+  raw and minus the benchmark's over the same days, with dividends. They are computed as
+  `analytics.returns.forward_returns` computes them for the insider page, on the backtest's bulk
+  price arrays. Summaries by trade type and horizon: count, mean, median, share above zero (hit
+  rate) and standard error. Events whose prices don't match their filings are left out of them;
+  events not old enough yet, and those whose prices stop first, are counted apart.
+- At most 50,000 events are measured, the latest; the answer says when there were more. Each
+  event's outcome is counted: measured, pending, no prices, no security, mismatched prices.
+- API: `GET /api/analytics/event-returns` takes the feed's filters plus `benchmark` (one of the
+  configured ones) and `horizon` (repeat for several). The feed's filter model is shared
+  (`FeedFilterQuery`).
+- Feed page: "Returns of these events" measures the current filters on request, with the
+  benchmark choice, returns or excess, the outcome counts, the NF-C3 notice and "Backtest these
+  events".
+- Template (BT-2g, `backtest/strategies/events.py`): `event_filter` opens a position after each
+  event matching its filters (named as in the feed's address: `trade_type`, `role`, `form`,
+  `min_value`, `exclude_planned`, `derivative`), with the run's sizing and fixed hold. By default,
+  open-market purchases of shares, leaving out 10b5-1 plan trades.
+- Live, on the dev database: the 3,077 open-market purchase events in 0.3 s; all 43,811 events in
+  0.74 s (prices exist for few of them there).
+- Tests (`tests/unit/test_event_returns.py`, `tests/integration/test_event_returns.py`): the bulk
+  computation equals `forward_returns` entry by entry (plain, a stock whose prices stop, a
+  benchmark with a hole, a long gap); hand-computed averages and excess; one event per filing;
+  the same events as the feed's rows; trade types apart; the cap keeping the latest; bad
+  benchmarks, horizons and dates; a backtest entering the day after each event.

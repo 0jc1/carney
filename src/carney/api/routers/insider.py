@@ -31,7 +31,7 @@ MAX_PAGE = 500
 MAX_CSV_ROWS = 100_000
 
 
-class FeedQuery(BaseModel):
+class FeedFilterQuery(BaseModel):
     """Feed filters. Repeat a list parameter to give several values (``form=4&form=5``)."""
 
     model_config = ConfigDict(extra="forbid")
@@ -51,12 +51,6 @@ class FeedQuery(BaseModel):
     derivative: bool | None = Field(
         default=None, description="true: derivative rows only; false: non-derivative only"
     )
-    sort: Literal["public", "txn_date", "value"] = Field(
-        default="public",
-        description="public: by disclosure time. Sorting by another column leaves out rows "
-        "without a value for it",
-    )
-    order: Literal["desc", "asc"] = "desc"
 
     def to_filter(self) -> FeedFilter:
         return FeedFilter(
@@ -72,6 +66,17 @@ class FeedQuery(BaseModel):
             holdings=self.holdings,
             derivative=self.derivative,
         )
+
+
+class FeedQuery(FeedFilterQuery):
+    """Feed filters and order."""
+
+    sort: Literal["public", "txn_date", "value"] = Field(
+        default="public",
+        description="public: by disclosure time. Sorting by another column leaves out rows "
+        "without a value for it",
+    )
+    order: Literal["desc", "asc"] = "desc"
 
     def to_order(self) -> FeedOrder:
         return FeedOrder(sort=self.sort, descending=self.order == "desc")

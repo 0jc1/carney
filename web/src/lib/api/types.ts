@@ -77,3 +77,5 @@ export type ClusterRow = Schemas['ClusterRow'];
 export type ClusterQuery = NonNullable<
 	operations['insider_clusters_api_screeners_insider_clusters_get']['parameters']['query']
 >;
+export type EventReturns = Schemas['EventReturns'];
+export type EventSummary = Schemas['EventSummary'];

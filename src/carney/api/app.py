@@ -11,6 +11,7 @@ from sqlalchemy import Engine
 from carney import __version__
 from carney.api import auth
 from carney.api.routers import (
+    analytics,
     backtests,
     cusips,
     entities,
@@ -55,6 +56,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     app.include_router(prices.router, prefix="/api")
     app.include_router(returns.router, prefix="/api")
     app.include_router(backtests.router, prefix="/api")
+    app.include_router(analytics.router, prefix="/api")
 
     @app.get("/api/{path:path}", include_in_schema=False)
     def api_not_found(path: str) -> None:
