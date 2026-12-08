@@ -216,3 +216,50 @@ def figi_listing(ticker: str, exch: str = "US", *, sector: str = "Equity", **ext
         "securityType2": extra.pop("security_type2", "Common Stock"),
         **extra,
     }
+
+
+CONGRESS_FIXTURES = FIXTURES / "congress"
+MEMBERS_FIXTURES = CONGRESS_FIXTURES / "members"
+MEMBERS_URL = "https://members.test"
+
+
+class FakeSite:
+    """A web site for ``CongressClient``: routes by URL (bytes, an HTTP status, or a callable
+    taking the request); anything else is a 404. Records every request."""
+
+    def __init__(self, routes: dict | None = None) -> None:
+        self.routes: dict = dict(routes or {})
+        self.requests: list[httpx.Request] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        url = str(request.url)
+        route = self.routes.get(url)
+        if route is None:
+            route = self.routes.get(url.split("?", 1)[0])
+        if callable(route):
+            route = route(request)
+        if isinstance(route, httpx.Response):
+            return route
+        if isinstance(route, int):
+            return httpx.Response(route)
+        if route is None:
+            return httpx.Response(404)
+        return httpx.Response(200, content=route)
+
+    def client(self):
+        from carney.net.congress import CongressClient
+
+        return CongressClient(
+            _NoLimit(), transport=httpx.MockTransport(self), max_attempts=1, sleep=lambda s: None
+        )
+
+    def urls(self) -> list[str]:
+        return [str(r.url) for r in self.requests]
+
+
+def members_site() -> FakeSite:
+    """congress-legislators' four files, from the fixture subsets (real data, trimmed)."""
+    return FakeSite(
+        {f"{MEMBERS_URL}/{p.name}": p.read_bytes() for p in MEMBERS_FIXTURES.glob("*.json")}
+    )

@@ -169,12 +169,17 @@ def worker(
 class Source(StrEnum):
     insider = "insider"
     form13f = "13f"
+    house = "house"
+    senate = "senate"
     all = "all"
 
 
 SourceOption = Annotated[
     Source,
-    typer.Option(help="insider (Forms 3, 4, 5), 13f (Form 13F), or all (13F only if enabled)"),
+    typer.Option(
+        help="insider (Forms 3, 4, 5), 13f (Form 13F), house (House PTRs), senate (Senate PTRs), "
+        "or all (those enabled)"
+    ),
 ]
 
 
@@ -185,17 +190,35 @@ class _Pipeline:
     #: Task names are this prefix plus the pipeline kind, e.g. ``carney.sec.form13f_backfill``.
     task_prefix: str
     label: str
+    #: A Congress source: no SEC access, and one daily pass instead of hourly and nightly ones.
+    congress: bool = False
+
+    def task(self, kind: str) -> str:
+        if self.congress and kind in ("hourly", "nightly"):
+            kind = "daily"
+        return self.task_prefix + kind
 
 
 def _pipelines(source: Source) -> list[_Pipeline]:
+    from carney.sources.congress.house import ingest as house
+    from carney.sources.congress.senate import ingest as senate
     from carney.sources.sec.form13f import ingest as form13f
     from carney.sources.sec.ownership import ingest as insider
 
+    settings = _settings()
     chosen = []
     if source in (Source.insider, Source.all):
         chosen.append(_Pipeline(insider, "carney.sec.insider_", "Forms 3, 4, 5"))
-    if source == Source.form13f or (source == Source.all and _settings().form13f.enabled):
+    if source == Source.form13f or (source == Source.all and settings.form13f.enabled):
         chosen.append(_Pipeline(form13f, "carney.sec.form13f_", "Form 13F"))
+    if source == Source.house or (
+        source == Source.all and settings.congress.enabled and settings.congress.house
+    ):
+        chosen.append(_Pipeline(house, "carney.congress.house_", "House PTRs", congress=True))
+    if source == Source.senate or (
+        source == Source.all and settings.congress.enabled and settings.congress.senate
+    ):
+        chosen.append(_Pipeline(senate, "carney.congress.senate_", "Senate PTRs", congress=True))
     return chosen
 
 
@@ -205,16 +228,19 @@ def _ingest(
     """Run an SEC pipeline in this process, recorded as an ingest run of its source."""
     from carney.db.engine import get_engine
     from carney.ingest.runs import RunCancelled, start_run
+    from carney.sources.congress.context import open_congress
     from carney.sources.sec.context import open_sec
 
     settings = _settings()
-    settings.sec.require_user_agent()
+    if not pipeline.congress:
+        settings.sec.require_user_agent()
     engine = get_engine()
     if header:
         typer.secho(f"{pipeline.label}:", bold=True)
+    opener = open_congress if pipeline.congress else open_sec
     try:
         with (
-            open_sec(settings, engine) as ctx,
+            opener(settings, engine) as ctx,
             start_run(
                 engine, source=pipeline.module.SOURCE, kind=kind, triggered_by="cli", params=params
             ) as run,
@@ -242,7 +268,7 @@ def _run_each(
         if queue:
             if len(pipelines) > 1:
                 typer.echo(f"{pipeline.label}: ", nl=False)
-            _enqueue(pipeline.task_prefix + task, **(task_kwargs or {}))
+            _enqueue(pipeline.task(task), **(task_kwargs or {}))
         else:
             _ingest(pipeline, kind, params, body(pipeline.module), header=len(pipelines) > 1)
 
@@ -297,7 +323,10 @@ def ingest_backfill(
 @ingest_app.command("bootstrap")
 def ingest_bootstrap(
     source: Annotated[
-        Source, typer.Option(help="insider (the last N days) or 13f (the last N months)")
+        Source,
+        typer.Option(
+            help="insider (the last N days), 13f (the last N months), house or senate (this year)"
+        ),
     ] = Source.insider,
     days: Annotated[int, typer.Option(help="Forms 3/4/5: days back from today")] = 30,
     months: Annotated[
@@ -307,7 +336,17 @@ def ingest_bootstrap(
 ) -> None:
     """Load recent filings, newest first (done automatically on first start)."""
     if source == Source.all:
-        raise typer.BadParameter("choose insider or 13f", param_hint="--source")
+        raise typer.BadParameter("choose insider, 13f, house or senate", param_hint="--source")
+    if source in (Source.house, Source.senate):
+        _run_each(
+            source,
+            kind="bootstrap",
+            task="bootstrap",
+            params={},
+            body=lambda m: m.bootstrap,
+            queue=queue,
+        )
+        return
     if source == Source.insider:
         _run_each(
             source,
@@ -424,6 +463,37 @@ def ingest_cusips(
             )
 
     _ingest(_Pipeline(mapping, "carney.cusips.", "CUSIPs"), "map", params, body, header=False)
+
+
+def _congress(source: str, kind: str, params: dict, body: Callable[..., None]) -> None:
+    """Run a Congress pipeline in this process (no SEC User-Agent needed)."""
+    from carney.db.engine import get_engine
+    from carney.ingest.runs import RunCancelled, start_run
+    from carney.sources.congress.context import open_congress
+
+    settings = _settings()
+    engine = get_engine()
+    try:
+        with (
+            open_congress(settings, engine) as ctx,
+            start_run(engine, source=source, kind=kind, triggered_by="cli", params=params) as run,
+        ):
+            body(ctx, run)
+    except (KeyboardInterrupt, RunCancelled):
+        typer.secho("stopped; run the command again to resume", fg=typer.colors.YELLOW, err=True)
+        raise typer.Exit(130) from None
+    typer.echo(json.dumps(run.stats, indent=2, sort_keys=True, default=str))
+
+
+@ingest_app.command("members")
+def ingest_members(queue: QueueOption = False) -> None:
+    """Load members of Congress, their terms and committees (the daily jobs do it weekly)."""
+    if queue:
+        _enqueue("carney.congress.members")
+        return
+    from carney.sources.congress import members
+
+    _congress(members.SOURCE, "refresh", {}, members.refresh)
 
 
 @rebuild_app.command("13f")

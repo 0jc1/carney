@@ -1,0 +1,878 @@
+[
+ {
+  "id": {
+   "bioguide": "P000197",
+   "thomas": "00905",
+   "govtrack": 400314,
+   "opensecrets": "N00007360",
+   "votesmart": 26732,
+   "icpsr": 15448,
+   "fec": [
+    "H8CA05035"
+   ],
+   "cspan": 6153,
+   "wikipedia": "Nancy Pelosi",
+   "house_history": 19519,
+   "ballotpedia": "Nancy Pelosi",
+   "maplight": 408,
+   "wikidata": "Q170581",
+   "google_entity_id": "kg:/m/012v1t",
+   "pictorial": 12925
+  },
+  "name": {
+   "first": "Nancy",
+   "last": "Pelosi",
+   "official_full": "Nancy Pelosi"
+  },
+  "bio": {
+   "birthday": "1940-03-26",
+   "gender": "F"
+  },
+  "leadership_roles": [
+   {
+    "title": "House Minority Leader",
+    "chamber": "house",
+    "start": "2011-01-05",
+    "end": "2013-01-03"
+   },
+   {
+    "title": "House Minority Leader",
+    "chamber": "house",
+    "start": "2013-01-03",
+    "end": "2015-01-03"
+   },
+   {
+    "title": "House Minority Leader",
+    "chamber": "house",
+    "start": "2015-01-06",
+    "end": "2017-01-03"
+   },
+   {
+    "title": "House Minority Leader",
+    "chamber": "house",
+    "start": "2017-01-03",
+    "end": "2019-01-03"
+   },
+   {
+    "title": "Speaker of the House",
+    "chamber": "house",
+    "start": "2019-01-03",
+    "end": "2021-01-03"
+   },
+   {
+    "title": "Speaker of the House",
+    "chamber": "house",
+    "start": "2021-01-03",
+    "end": "2023-01-03"
+   }
+  ],
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1987-01-06",
+    "end": "1989-01-03",
+    "state": "CA",
+    "district": 5,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1989-01-03",
+    "end": "1991-01-03",
+    "state": "CA",
+    "district": 5,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1991-01-03",
+    "end": "1993-01-03",
+    "state": "CA",
+    "district": 5,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1993-01-05",
+    "end": "1995-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1995-01-04",
+    "end": "1997-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1997-01-07",
+    "end": "1999-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2003-01-07",
+    "end": "2005-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat",
+    "url": "http://www.house.gov/pelosi"
+   },
+   {
+    "type": "rep",
+    "start": "2005-01-04",
+    "end": "2007-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat",
+    "url": "http://www.house.gov/pelosi"
+   },
+   {
+    "type": "rep",
+    "start": "2007-01-04",
+    "end": "2009-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat",
+    "url": "http://www.house.gov/pelosi"
+   },
+   {
+    "type": "rep",
+    "start": "2009-01-06",
+    "end": "2011-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat",
+    "url": "http://www.house.gov/pelosi"
+   },
+   {
+    "type": "rep",
+    "start": "2011-01-05",
+    "end": "2013-01-03",
+    "state": "CA",
+    "district": 8,
+    "party": "Democrat",
+    "url": "http://www.house.gov/pelosi",
+    "address": "235 Cannon HOB; Washington DC 20515-0508",
+    "phone": "202-225-4965",
+    "fax": "202-225-8259",
+    "contact_form": "http://www.house.gov/pelosi/contact/contact.html",
+    "office": "235 Cannon House Office Building"
+   },
+   {
+    "type": "rep",
+    "start": "2013-01-03",
+    "end": "2015-01-03",
+    "state": "CA",
+    "party": "Democrat",
+    "district": 12,
+    "url": "http://pelosi.house.gov",
+    "address": "235 Cannon HOB; Washington DC 20515-0512",
+    "phone": "202-225-4965",
+    "fax": "202-225-8259",
+    "contact_form": "http://pelosi.house.gov/contact-me/email-me",
+    "office": "235 Cannon House Office Building",
+    "rss_url": "http://pelosi.house.gov/atom.xml"
+   },
+   {
+    "type": "rep",
+    "start": "2015-01-06",
+    "end": "2017-01-03",
+    "state": "CA",
+    "party": "Democrat",
+    "district": 12,
+    "url": "http://pelosi.house.gov",
+    "address": "233 Cannon HOB; Washington DC 20515-0512",
+    "phone": "202-225-4965",
+    "fax": "202-225-8259",
+    "contact_form": "http://pelosi.house.gov/contact-me/email-me",
+    "office": "233 Cannon House Office Building",
+    "rss_url": "http://pelosi.house.gov/atom.xml"
+   },
+   {
+    "type": "rep",
+    "start": "2017-01-03",
+    "end": "2019-01-03",
+    "state": "CA",
+    "district": 12,
+    "party": "Democrat",
+    "phone": "202-225-4965",
+    "url": "https://pelosi.house.gov",
+    "rss_url": "http://pelosi.house.gov/atom.xml",
+    "address": "233 Cannon House Office Building; Washington DC 20515-0512",
+    "office": "233 Cannon House Office Building",
+    "fax": "202-225-8259"
+   },
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "CA",
+    "district": 12,
+    "party": "Democrat",
+    "phone": "202-225-4965",
+    "address": "1236 Longworth House Office Building Washington DC 20515-0512",
+    "office": "1236 Longworth House Office Building",
+    "url": "https://pelosi.house.gov",
+    "rss_url": "http://pelosi.house.gov/atom.xml"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "CA",
+    "district": 12,
+    "party": "Democrat",
+    "url": "https://pelosi.house.gov",
+    "rss_url": "http://pelosi.house.gov/atom.xml",
+    "address": "1236 Longworth House Office Building Washington DC 20515-0512",
+    "office": "1236 Longworth House Office Building",
+    "phone": "202-225-4965"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "CA",
+    "district": 11,
+    "party": "Democrat",
+    "url": "https://pelosi.house.gov",
+    "rss_url": "http://pelosi.house.gov/atom.xml",
+    "address": "1236 Longworth House Office Building Washington DC 20515-0511",
+    "office": "1236 Longworth House Office Building",
+    "phone": "202-225-4965"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "CA",
+    "district": 11,
+    "party": "Democrat",
+    "url": "https://pelosi.house.gov",
+    "rss_url": "http://pelosi.house.gov/atom.xml",
+    "address": "1236 Longworth House Office Building Washington DC 20515-0511",
+    "office": "1236 Longworth House Office Building",
+    "phone": "202-225-4965"
+   }
+  ],
+  "family": [
+   {
+    "name": "Thomas D'Alesandro Jr.",
+    "relation": "daughter"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "S001145",
+   "thomas": "01588",
+   "govtrack": 400360,
+   "opensecrets": "N00004724",
+   "votesmart": 6387,
+   "fec": [
+    "H8IL09067"
+   ],
+   "cspan": 57874,
+   "wikipedia": "Jan Schakowsky",
+   "ballotpedia": "Jan Schakowsky",
+   "maplight": 452,
+   "icpsr": 29911,
+   "house_history": 22550,
+   "wikidata": "Q440885",
+   "google_entity_id": "kg:/m/0256nw",
+   "pictorial": 13041
+  },
+  "name": {
+   "first": "Janice",
+   "middle": "D.",
+   "last": "Schakowsky",
+   "nickname": "Jan",
+   "official_full": "Janice D. Schakowsky"
+  },
+  "bio": {
+   "birthday": "1944-05-26",
+   "gender": "F"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2003-01-07",
+    "end": "2005-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "url": "http://www.house.gov/schakowsky"
+   },
+   {
+    "type": "rep",
+    "start": "2005-01-04",
+    "end": "2007-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "url": "http://www.house.gov/schakowsky"
+   },
+   {
+    "type": "rep",
+    "start": "2007-01-04",
+    "end": "2009-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "url": "http://www.house.gov/schakowsky"
+   },
+   {
+    "type": "rep",
+    "start": "2009-01-06",
+    "end": "2011-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "url": "http://www.house.gov/schakowsky"
+   },
+   {
+    "type": "rep",
+    "start": "2011-01-05",
+    "end": "2013-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "url": "http://www.house.gov/schakowsky",
+    "address": "2367 Rayburn HOB; Washington DC 20515-1309",
+    "phone": "202-225-2111",
+    "fax": "202-226-6890",
+    "contact_form": "http://www.house.gov/schakowsky/contact.shtml",
+    "office": "2367 Rayburn House Office Building"
+   },
+   {
+    "type": "rep",
+    "start": "2013-01-03",
+    "end": "2015-01-03",
+    "state": "IL",
+    "party": "Democrat",
+    "district": 9,
+    "url": "http://schakowsky.house.gov",
+    "address": "2367 Rayburn HOB; Washington DC 20515-1309",
+    "phone": "202-225-2111",
+    "fax": "202-226-6890",
+    "contact_form": "https://schakowsky.house.gov/write-to-congresswoman-jan-schakowsky",
+    "office": "2367 Rayburn House Office Building",
+    "rss_url": "http://schakowsky.house.gov/index.php?format=feed&amp;type=rss"
+   },
+   {
+    "type": "rep",
+    "start": "2015-01-06",
+    "end": "2017-01-03",
+    "state": "IL",
+    "party": "Democrat",
+    "district": 9,
+    "url": "http://schakowsky.house.gov",
+    "address": "2367 Rayburn HOB; Washington DC 20515-1309",
+    "phone": "202-225-2111",
+    "fax": "202-226-6890",
+    "contact_form": "https://schakowsky.house.gov/write-to-congresswoman-jan-schakowsky",
+    "office": "2367 Rayburn House Office Building",
+    "rss_url": "http://schakowsky.house.gov/index.php?format=feed&amp;type=rss"
+   },
+   {
+    "type": "rep",
+    "start": "2017-01-03",
+    "end": "2019-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "phone": "202-225-2111",
+    "url": "https://schakowsky.house.gov",
+    "rss_url": "http://schakowsky.house.gov/index.php?format=feed&amp;type=rss",
+    "address": "2367 Rayburn House Office Building; Washington DC 20515-1309",
+    "office": "2367 Rayburn House Office Building",
+    "fax": "202-226-6890"
+   },
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "phone": "202-225-2111",
+    "address": "2367 Rayburn House Office Building Washington DC 20515-1309",
+    "office": "2367 Rayburn House Office Building",
+    "url": "https://schakowsky.house.gov",
+    "rss_url": "http://schakowsky.house.gov/index.php?format=feed&amp;type=rss"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "url": "https://schakowsky.house.gov",
+    "rss_url": "http://schakowsky.house.gov/index.php?format=feed&amp;type=rss",
+    "address": "2367 Rayburn House Office Building Washington DC 20515-1309",
+    "office": "2367 Rayburn House Office Building",
+    "phone": "202-225-2111"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "url": "https://schakowsky.house.gov",
+    "rss_url": "http://schakowsky.house.gov/index.php?format=feed&amp;type=rss",
+    "address": "2408 Rayburn House Office Building Washington DC 20515-1309",
+    "office": "2408 Rayburn House Office Building",
+    "phone": "202-225-2111"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "IL",
+    "district": 9,
+    "party": "Democrat",
+    "url": "https://schakowsky.house.gov",
+    "rss_url": "http://schakowsky.house.gov/index.php?format=feed&amp;type=rss",
+    "address": "2408 Rayburn House Office Building Washington DC 20515-1309",
+    "office": "2408 Rayburn House Office Building",
+    "phone": "202-225-2111"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "W000797",
+   "thomas": "01777",
+   "govtrack": 400623,
+   "opensecrets": "N00026106",
+   "votesmart": 24301,
+   "fec": [
+    "H4FL20023"
+   ],
+   "cspan": 86882,
+   "wikipedia": "Debbie Wasserman Schultz",
+   "ballotpedia": "Debbie Wasserman Schultz",
+   "maplight": 631,
+   "icpsr": 20504,
+   "house_history": 24177,
+   "wikidata": "Q50104",
+   "google_entity_id": "kg:/m/04cmyw",
+   "pictorial": 13006
+  },
+  "name": {
+   "first": "Debbie",
+   "last": "Wasserman Schultz",
+   "official_full": "Debbie Wasserman Schultz"
+  },
+  "bio": {
+   "birthday": "1966-09-27",
+   "gender": "F"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2005-01-04",
+    "end": "2007-01-03",
+    "state": "FL",
+    "district": 20,
+    "party": "Democrat"
+   },
+   {
+    "type": "rep",
+    "start": "2007-01-04",
+    "end": "2009-01-03",
+    "state": "FL",
+    "district": 20,
+    "party": "Democrat",
+    "url": "http://www.house.gov/schultz"
+   },
+   {
+    "type": "rep",
+    "start": "2009-01-06",
+    "end": "2011-01-03",
+    "state": "FL",
+    "district": 20,
+    "party": "Democrat",
+    "url": "http://www.house.gov/schultz"
+   },
+   {
+    "type": "rep",
+    "start": "2011-01-05",
+    "end": "2013-01-03",
+    "state": "FL",
+    "district": 20,
+    "party": "Democrat",
+    "url": "http://www.house.gov/schultz",
+    "address": "118 Cannon HOB; Washington DC 20515-0920",
+    "phone": "202-225-7931",
+    "fax": "202-225-2052",
+    "contact_form": "http://wassermanschultz.house.gov/zipauth.htm",
+    "office": "118 Cannon House Office Building"
+   },
+   {
+    "type": "rep",
+    "start": "2013-01-03",
+    "end": "2015-01-03",
+    "state": "FL",
+    "party": "Democrat",
+    "district": 23,
+    "url": "http://wassermanschultz.house.gov",
+    "address": "118 Cannon HOB; Washington DC 20515-0923",
+    "phone": "202-225-7931",
+    "fax": "202-226-2052",
+    "contact_form": "http://wassermanschultz.house.gov/contact/email-me.shtml",
+    "office": "118 Cannon House Office Building",
+    "rss_url": "http://wassermanschultz.house.gov/atom.xml"
+   },
+   {
+    "type": "rep",
+    "start": "2015-01-06",
+    "end": "2017-01-03",
+    "state": "FL",
+    "party": "Democrat",
+    "district": 23,
+    "url": "http://wassermanschultz.house.gov",
+    "address": "1114 Longworth HOB; Washington DC 20515-0923",
+    "phone": "202-225-7931",
+    "fax": "202-226-2052",
+    "contact_form": "http://wassermanschultz.house.gov/contact/email-me.shtml",
+    "office": "1114 Longworth House Office Building",
+    "rss_url": "http://wassermanschultz.house.gov/atom.xml"
+   },
+   {
+    "type": "rep",
+    "start": "2017-01-03",
+    "end": "2019-01-03",
+    "state": "FL",
+    "district": 23,
+    "party": "Democrat",
+    "phone": "202-225-7931",
+    "url": "https://wassermanschultz.house.gov",
+    "rss_url": "http://wassermanschultz.house.gov/atom.xml",
+    "address": "1114 Longworth House Office Building; Washington DC 20515-0923",
+    "office": "1114 Longworth House Office Building",
+    "fax": "202-226-2052"
+   },
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "FL",
+    "district": 23,
+    "party": "Democrat",
+    "phone": "202-225-7931",
+    "address": "1114 Longworth House Office Building Washington DC 20515-0923",
+    "office": "1114 Longworth House Office Building",
+    "url": "https://wassermanschultz.house.gov",
+    "rss_url": "http://wassermanschultz.house.gov/atom.xml"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "FL",
+    "district": 23,
+    "party": "Democrat",
+    "url": "https://wassermanschultz.house.gov",
+    "rss_url": "http://wassermanschultz.house.gov/atom.xml",
+    "address": "1114 Longworth House Office Building Washington DC 20515-0923",
+    "office": "1114 Longworth House Office Building",
+    "phone": "202-225-7931"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "FL",
+    "district": 25,
+    "party": "Democrat",
+    "url": "https://wassermanschultz.house.gov",
+    "rss_url": "http://wassermanschultz.house.gov/atom.xml",
+    "address": "270 Cannon House Office Building Washington DC 20515-0925",
+    "office": "270 Cannon House Office Building",
+    "phone": "202-225-7931"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "FL",
+    "district": 25,
+    "party": "Democrat",
+    "url": "https://wassermanschultz.house.gov",
+    "rss_url": "http://wassermanschultz.house.gov/atom.xml",
+    "address": "270 Cannon House Office Building Washington DC 20515-0925",
+    "office": "270 Cannon House Office Building",
+    "phone": "202-225-7931"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "A000372",
+   "fec": [
+    "H2GA12121"
+   ],
+   "govtrack": 412625,
+   "opensecrets": "N00033720",
+   "thomas": "02239",
+   "maplight": 2081,
+   "wikidata": "Q18683976",
+   "wikipedia": "Rick Allen (politician)",
+   "google_entity_id": "kg:/m/0127y9dk",
+   "votesmart": 136062,
+   "cspan": 62545,
+   "icpsr": 21516,
+   "ballotpedia": "Rick Allen",
+   "pictorial": 13021
+  },
+  "name": {
+   "first": "Rick",
+   "middle": "W.",
+   "last": "Allen",
+   "official_full": "Rick W. Allen"
+  },
+  "bio": {
+   "gender": "M",
+   "birthday": "1951-11-07"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2015-01-06",
+    "end": "2017-01-03",
+    "state": "GA",
+    "district": 12,
+    "party": "Republican",
+    "address": "513 Cannon HOB; Washington DC 20515-1012",
+    "office": "513 Cannon House Office Building",
+    "phone": "202-225-2823",
+    "url": "http://allen.house.gov",
+    "fax": "202-225-3377"
+   },
+   {
+    "type": "rep",
+    "start": "2017-01-03",
+    "end": "2019-01-03",
+    "state": "GA",
+    "district": 12,
+    "party": "Republican",
+    "phone": "202-225-2823",
+    "url": "https://allen.house.gov",
+    "address": "426 Cannon House Office Building; Washington DC 20515-1012",
+    "office": "426 Cannon House Office Building",
+    "fax": "202-225-3377"
+   },
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "GA",
+    "district": 12,
+    "party": "Republican",
+    "phone": "202-225-2823",
+    "address": "2400 Rayburn House Office Building Washington DC 20515-1012",
+    "office": "2400 Rayburn House Office Building",
+    "url": "https://allen.house.gov"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "GA",
+    "district": 12,
+    "party": "Republican",
+    "url": "https://allen.house.gov",
+    "address": "570 Cannon House Office Building Washington DC 20515-1012",
+    "office": "570 Cannon House Office Building",
+    "phone": "202-225-2823"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "GA",
+    "district": 12,
+    "party": "Republican",
+    "url": "https://allen.house.gov",
+    "address": "462 Cannon House Office Building Washington DC 20515-1012",
+    "office": "462 Cannon House Office Building",
+    "phone": "202-225-2823"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "GA",
+    "district": 12,
+    "party": "Republican",
+    "url": "https://allen.house.gov",
+    "address": "462 Cannon House Office Building Washington DC 20515-1012",
+    "office": "462 Cannon House Office Building",
+    "phone": "202-225-2823"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "O000172",
+   "fec": [
+    "H8NY15148"
+   ],
+   "govtrack": 412804,
+   "wikipedia": "Alexandria Ocasio-Cortez",
+   "wikidata": "Q55223040",
+   "opensecrets": "N00041162",
+   "votesmart": 180416,
+   "ballotpedia": "Alexandria Ocasio-Cortez",
+   "icpsr": 21949,
+   "google_entity_id": "kg:/g/11f6y3nqg6",
+   "pictorial": 13182
+  },
+  "name": {
+   "first": "Alexandria",
+   "last": "Ocasio-Cortez",
+   "official_full": "Alexandria Ocasio-Cortez"
+  },
+  "bio": {
+   "gender": "F",
+   "birthday": "1989-10-13"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "NY",
+    "district": 14,
+    "party": "Democrat",
+    "phone": "202-225-3965",
+    "address": "229 Cannon House Office Building Washington DC 20515-3214",
+    "office": "229 Cannon House Office Building",
+    "url": "https://ocasio-cortez.house.gov"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "NY",
+    "district": 14,
+    "party": "Democrat",
+    "url": "https://ocasio-cortez.house.gov",
+    "address": "216 Cannon House Office Building Washington DC 20515-3214",
+    "office": "216 Cannon House Office Building",
+    "phone": "202-225-3965"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "NY",
+    "district": 14,
+    "party": "Democrat",
+    "url": "https://ocasio-cortez.house.gov",
+    "address": "250 Cannon House Office Building Washington DC 20515-3214",
+    "office": "250 Cannon House Office Building",
+    "phone": "202-225-3965"
+   },
+   {
+    "type": "rep",
+    "start": "2025-01-03",
+    "end": "2027-01-03",
+    "state": "NY",
+    "district": 14,
+    "party": "Democrat",
+    "url": "https://ocasio-cortez.house.gov",
+    "address": "250 Cannon House Office Building Washington DC 20515-3214",
+    "office": "250 Cannon House Office Building",
+    "phone": "202-225-3965"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "T000278",
+   "lis": "S412",
+   "fec": [
+    "S0AL00230"
+   ],
+   "opensecrets": "N00044434",
+   "govtrack": 456796,
+   "wikidata": "Q7819948",
+   "wikipedia": "Tommy Tuberville",
+   "google_entity_id": "kg:/m/04tmr4",
+   "votesmart": 188306,
+   "ballotpedia": "Tommy Tuberville",
+   "pictorial": 13365
+  },
+  "name": {
+   "first": "Tommy",
+   "middle": "Hawley",
+   "last": "Tuberville",
+   "official_full": "Tommy Tuberville"
+  },
+  "bio": {
+   "gender": "M",
+   "birthday": "1954-09-18"
+  },
+  "terms": [
+   {
+    "type": "sen",
+    "start": "2021-01-03",
+    "end": "2027-01-03",
+    "state": "AL",
+    "class": 2,
+    "state_rank": "senior",
+    "party": "Republican",
+    "url": "https://www.tuberville.senate.gov",
+    "contact_form": "https://www.tuberville.senate.gov/contact/contact-form/",
+    "address": "455 Russell Senate Office Building Washington DC 20510",
+    "office": "455 Russell Senate Office Building",
+    "phone": "202-224-4124",
+    "fax": "202-225-0562"
+   }
+  ]
+ }
+]

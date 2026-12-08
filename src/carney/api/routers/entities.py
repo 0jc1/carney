@@ -16,7 +16,14 @@ from pydantic import BaseModel
 
 from carney.api.deps import DbSession
 from carney.api.routers.funds import ChangeQuery, parse_changes
-from carney.api.schemas import FilerRef, IssuerRef, Roles, filer_sec_url, issuer_sec_url
+from carney.api.schemas import (
+    FilerRef,
+    IssuerRef,
+    PoliticianRef,
+    Roles,
+    filer_sec_url,
+    issuer_sec_url,
+)
 from carney.db.models import Issuer
 from carney.queries import consensus, entities, funds, ownership, search
 from carney.queries.ownership import HolderSort
@@ -51,21 +58,35 @@ class ManagerHit(FilerRef):
     positions: int | None
 
 
+class MemberHit(PoliticianRef):
+    #: Serving now.
+    current: bool
+    #: Trade reports filed, and the latest one's filing date.
+    reports: int
+    last_filed: date | None
+
+
 class SearchResults(BaseModel):
     query: str
     issuers: list[IssuerHit]
     filers: list[FilerHit]
     #: 13F managers (funds).
     managers: list[ManagerHit]
+    #: Members of Congress.
+    members: list[MemberHit]
 
 
 @router.get("/search", response_model=SearchResults)
 def search_entities(
     db: DbSession,
-    q: Annotated[str, Query(min_length=1, max_length=100, description="Name, ticker or CIK")],
+    q: Annotated[
+        str,
+        Query(min_length=1, max_length=100, description="Name, ticker, CIK or Bioguide ID"),
+    ],
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> SearchResults:
-    """Companies, insiders and 13F managers by name (every word, any order), ticker or CIK."""
+    """Companies, insiders, 13F managers and members of Congress by name (every word, any
+    order), ticker, CIK, Bioguide ID or House seat ("MO-4")."""
     issuers = [
         IssuerHit(
             **IssuerRef.of(hit.issuer).model_dump(),
@@ -95,7 +116,18 @@ def search_entities(
         )
         for hit in search.search_managers(db, q, limit=limit)
     ]
-    return SearchResults(query=q, issuers=issuers, filers=filers, managers=managers)
+    members = [
+        MemberHit(
+            **PoliticianRef.of(hit.politician).model_dump(),
+            current=hit.politician.current,
+            reports=hit.reports,
+            last_filed=hit.last_filed,
+        )
+        for hit in search.search_politicians(db, q, limit=limit)
+    ]
+    return SearchResults(
+        query=q, issuers=issuers, filers=filers, managers=managers, members=members
+    )
 
 
 class TradeTotals(BaseModel):

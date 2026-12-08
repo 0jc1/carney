@@ -87,9 +87,21 @@ Phase 3 checked by hand on the dev database, December 2026:
   1280 px; the attempt log, form and run page also at a real 390 px viewport, with no horizontal
   overflow (see S-28).
 
+## Phase 4: Congress PTRs (House, then Senate), member pages, Congress template
+
+| # | Story | SRS | Status |
+|---|---|---|---|
+| S-29 | As a user, members of Congress are known with their chamber, state, district, party, terms and current committees, and every report's filer is matched to one. | CG-7 | ✅ |
+| S-30 | As a user, House trade reports (PTRs) since 2020 are loaded daily: each transaction's member, owner, asset, type, dates and amount range, with its reporting lag and late filings flagged; scanned reports are listed as unparsed. | CG-1 to CG-4, CG-8, ING-6 | ✅ |
+| S-31 | As a user, the assets members traded are linked to companies and priced securities by ticker or name, and I review and override the ones that aren't. | ID-3, ID-4 | ✅ |
+| S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ✅ |
+| S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ✅ |
+| S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ✅ |
+| S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ⬜ |
+| S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ⬜ |
+
 ## Later phases (SRS Appendix A)
 
-- **Phase 4:** Congress PTRs (House, then Senate), member pages and templates (CG-1 to CG-8, UI-5).
 - **Phase 5:** Schedules 13D/G, Form 144, watchlists and alerts, parameter sweeps, polish (13D-1 to
   13D-3, 144-1, 144-2, AL-1 to AL-5, BT-10).
 
@@ -1036,3 +1048,225 @@ typed in the API (`BiasReport`).
   real 390 px mobile viewport (device emulation; Chrome won't open a window that narrow). There
   the run page, the attempt log, the form and the status page scroll only down: page width 390,
   nothing past the edge but table scrollers.
+
+### S-29 Members
+
+- Members (CG-7) come from the public-domain congress-legislators project
+  (`congress.members_url`): the current and historical legislators and the current committees
+  and their members, each archived. Members with a term ending after `general.start_date` are
+  kept (803 for 2020 onward): `politician` (Bioguide ID, names, the latest term's chamber,
+  state, district and party, serving now), `politician_term` (every term since, with dates) and
+  `politician_committee` (current full-committee seats and titles; no free source has their
+  history). Migration `0010`.
+- Requests to Congress sites go through `net/congress.py`: one client per site, paced by its own
+  database limiter (`congress.rate_limit`, 1 a second by default, at most 2), with a generic
+  User-Agent (the SEC contact goes only to the SEC). A 403 is not retried: these sites use it to
+  refuse automated access, which carney does not work around (NF-C2).
+- Filers (`members.MemberIndex.match`): a House filer by the state and district on their report
+  and the last name, for terms covering the filing date (with 90 days' grace after a term); then
+  by last name in the state; a senator by last name, state when known, and term dates. Two
+  members of one name are told apart by first name or nickname ("Richard W." is Rick Allen).
+  Names are compared without accents, punctuation, honorifics or suffixes, and a compound last
+  name matches either part ("Wasserman Schultz"). A filer matching no one gets a member row of
+  their own without a Bioguide ID (`resolve_filer`), reused for their later reports.
+- `carney ingest members` (or the `carney.congress.members` job) loads them; the daily Congress
+  jobs refresh them weekly.
+- Tests (`tests/unit/test_congress_members.py`, `tests/integration/test_congress_members.py`,
+  fixtures trimmed from the real files): terms since the start date only, members who left
+  before it left out, committees without subcommittees, names, matching by seat, by state, by
+  first name and within a term's grace; loading, refreshing again, refreshing when stale, and
+  filers matched or given their own row.
+
+### S-30 House PTRs
+
+- The House Clerk's yearly index (`financial-pdfs/{YEAR}FD.zip`, read with `xmlsafe`) lists every
+  filing; the periodic transaction reports (type `P`) are queued in `congress_index_entry`.
+  Every PTR, typed or scanned, is at `ptr-pdfs/{YEAR}/{DocID}.pdf`. Electronic ones have 8-digit
+  IDs starting with 2 and a text layer; paper ones (7 digits) are scans.
+- Each report is a `filing` row (source `house`, accession the DocID, form `PTR`) whose public
+  date is its filing date, with no time (ING-6, BT-1), plus a `congress_document` (filer as
+  filed, matched member, electronic or paper, parsed / unparsed / failed, pages) and its
+  `congress_txn` rows. Migration `0011`.
+- The parser (`house/pdf.py`, pdfplumber, MIT) reads word positions under each document's own
+  column headers, not pdfplumber's tables, which merge rows on these PDFs. A row is a line with a
+  type (P, S, S (partial), E) and a date; the asset text around it, and the labelled lines under
+  it (filing status, subholding of, location, description, comments) belong to it, across page
+  breaks. Limits: 20 MB, 200 pages (NF-S4).
+- Each row keeps (CG-2, CG-3) the owner (self, spouse, joint, dependent), the asset as written,
+  its stated ticker (`(BRK.B)` is `BRK-B`; `NYSEARCA: DIA`; never a crypto or CUSIP), the
+  Clerk's asset code and a class (stock, ETF, option, fund, bond, government, crypto, other),
+  the type, trade and notification dates, and the amount as a range (`amount_low`,
+  `amount_high`, NULL for "Over $X"), never one number.
+- Lag (CG-8) is the filing date minus the trade date; over `congress.late_days` (45) is late. A
+  trade dated after its filing, or notified before it happened, is flagged (NF-R3).
+- An amending row supersedes the earlier row it restates (same member, owner, asset, type and
+  trade date); `loader.current_rows()` gives the rows as they stand. Re-reading a report
+  replaces only its parsed rows: rows entered by hand stay (CG-6; their pages come in S-32).
+- Scans are loaded as unparsed with their page count and link, without rows (CG-4; no OCR,
+  CG-5 is deferred). An electronic report that can't be read is failed, with its error in the
+  failures list; retrying reads the archived copy again, and a forced backfill fetches it again.
+  A report listed but not posted yet is fetched again on later runs, and given up after five
+  tries.
+- Jobs: `carney.congress.house_daily` (this year's index, and last year's in January, scheduled by
+  `schedules.congress_daily`), `house_backfill`, `house_bootstrap` (members, then this year, on
+  first start), `house_reparse`, `house_retry`. CLI: `carney ingest {latest,backfill,bootstrap}
+  --source house`; `all` includes the House when `congress.enabled` and `congress.house` are on.
+  Settings: `[congress]` in `carney.example.toml`.
+- Status page: a House card with reports read, scans, failures, rows, late rows, members and
+  unmatched filers, and the share of electronic reports read (acceptance #1); its queue and
+  flags; job buttons for latest reports, members, parse again and backfill.
+- Checked live on the dev database: this year's 495 PTRs (437 electronic, 58 scans). Every
+  electronic report parsed (4,100 rows), the 58 scans are listed, and nothing failed. On 119
+  sampled PDFs the parser's row counts matched a hand count (1,072 rows).
+- Tests (`tests/unit/test_house_ptr.py`, `tests/integration/test_house_pipeline.py`, real PDFs
+  and a subset of the real 2026 index, described in `tests/fixtures/congress/house/README.md`):
+  amounts, tickers, classes, the index, every field of the fixture rows (multi-page, amended,
+  spouse, dependent, joint, options, exchanges, crypto, "Over $X"), scans, broken and oversized
+  documents, lag and flags; end to end: loading, running again, give-up and retry, failed and
+  fixed, manual rows surviving, amendments, status counts; API job requests and CLI sources.
+
+### S-31 Assets to securities
+
+- Each distinct reported asset (`congress_txn.asset_key`: "T:" and the stated ticker, else "N:"
+  and the name) has a `congress_asset_map` row: what it is, how that was decided, how sure, its
+  ticker, company and priced security. Rows join to it by key, so remapping never rewrites them.
+  Migration `0012`.
+- Resolving (`sources/congress/securities.py`), after every House load and for every asset
+  each time (it is cheap, and SEC's list and the companies known change):
+  - the operator's override wins (ID-4);
+  - Treasuries, bonds and crypto are not listed securities;
+  - a stated ticker in SEC's current list whose company's name agrees with the asset's is
+    mapped with high confidence (names agree on their first words, or share a distinctive
+    word: "SCHWAB CHARLES CORP" is "Charles Schwab Corporation"); a ticker used before by a
+    company whose name agrees, known from its filings, is that company (ID-2); a listed ticker
+    whose company's name differs ("GE Aerospace", listed as GENERAL ELECTRIC CO) or a ticker
+    SEC doesn't list (mutual funds, foreign shares) is kept at low confidence;
+  - an option is its underlying's ticker (its rows keep the class `option`);
+  - without a ticker, the name is matched against SEC's list and the companies in the database,
+    at low confidence; a fund or partnership without a ticker ("Smash Capital Fund II LP") is
+    taken to be private, at low confidence; anything else is unresolved.
+- A mapped company that is new is created, so the nightly price job prices it; the price job
+  then links assets to the priced security of the same ticker and company (or, for a ticker of
+  no known company, a security of none: a fund).
+- "TICKER: CCLFX" in an asset's text is read as its ticker (parser `house-ptr-2`).
+- Review: `/status/congress` ("Assets to map") lists the unresolved and low-confidence assets,
+  the most reported first, with overrides (ticker, CIK, or not a listed security) applied at
+  once; the House card counts the assets to review. API: `GET /api/congress/assets`,
+  `GET`/`PUT`/`DELETE /api/congress/assets/{key}/override`.
+- Checked live on this year's House reports: of 1,192 assets in 4,100 rows, 693 map to a
+  ticker stated and confirmed by name (3,330 rows), 22 by the company's past tickers, 47 at
+  low confidence, 2 by name; 387 are not listed securities (555 rows, mostly Treasuries);
+  41 assets in 51 rows are left for review (private companies, preferred shares, annuities).
+- Tests (`tests/unit/test_congress_assets.py`, `tests/integration/test_house_pipeline.py`,
+  `tests/integration/test_congress_api.py`): company names from asset text, name agreement,
+  every resolution path, mapping after loading, linking after the price job, overrides
+  winning and surviving, the review list, override validation and removal.
+
+### S-32 Unparsed reports and rows entered by hand
+
+- `/status/congress` ("Unparsed reports") lists the reports carney couldn't read: scans (filed
+  on paper) and failures, with the member, the filing date, the reason, the page count and a
+  link to the original (CG-4). "To enter" shows those with no rows entered yet; the House card
+  counts them. API: `GET /api/congress/documents?view=open|unparsed|failed|all`.
+- The report page `/congress/{house|senate}/{id}` shows its rows, read from the document and
+  entered by hand: owner, asset (with its mapped ticker and company), type, dates, the amount
+  as a range ("$1K–$15K", "over $50M", exact on hover; CG-3), lag and a late badge, flags, and
+  why a row doesn't count (hidden, corrected, amended later).
+- Rows entered by hand (CG-6): a scan's rows are typed in; a parsed row is corrected (the
+  manual row stands in for it) or hidden; rows entered by hand are edited or deleted. Amounts
+  are typed as the report gives them (the form offers the standard ranges). Each change
+  recomputes the row's lag, late flag and checks, which rows amending rows supersede, and the
+  asset's mapping. Re-parsing replaces only the rows read from the document. Errors (an amount
+  that isn't one, a ticker that isn't one, a correction of a row the report doesn't have) show
+  at their field. API: `GET /api/congress/documents/{source}/{id}`, `POST .../rows`,
+  `PUT`/`DELETE .../rows/{row_id}`, `PUT .../rows/{row_id}/hidden`.
+- Checked in Chrome against the dev database: the review tab lists this year's 58 House scans;
+  a parsed report and a scan render at 1280 px and at a 390 px viewport (tables scroll
+  sideways; long descriptions are clamped, in full on hover).
+- Tests (`tests/integration/test_congress_api.py`): the list and its views, entering a scan's
+  rows (lag, late, key), correcting, editing (an open-ended amount), hiding, deleting, refusing
+  to edit or delete parsed rows, field errors, unknown reports.
+
+### S-33 Senate eFD
+
+- What both chambers share moved to `sources/congress/pipeline.py`: queueing, fetching,
+  archiving, reading and loading, giving up on a report after five failed fetches, re-reading,
+  retrying and asset mapping. Each chamber describes itself (`pipeline.Chamber`: its sources,
+  parser version, size limit, reader and fetcher). A 403 from either site now stops the run
+  instead of counting as a failed report (NF-C2).
+- The Senate source (`sources/congress/senate/`) follows the eFD's documented flow: the terms
+  page (`GET /search/home/` for its CSRF token, `POST` with `prohibition_agreement=1`), the search
+  (`POST /search/report/data/`, report type 11, 100 at a time, by date received, with the CSRF
+  cookie), then each report: `/search/view/ptr/{id}/` is parsed (`senate/html.py`: date, owner,
+  ticker, asset, asset type, type, amount, comment; "Amendment" in the title marks its rows
+  amended), and `/search/view/paper/{id}/` is a scan, listed as unparsed with its page count.
+  Report IDs are stored without dashes (a UUID is then 32 characters, `filing.accession`'s size).
+  Senators are matched by name and term dates.
+- Jobs: `carney.congress.senate_daily` (scheduled with the House; the days since the last search,
+  with a week's overlap; this year on its first run), `senate_backfill` (year by year from
+  `start_date`), `senate_bootstrap`, `senate_reparse` (no requests), `senate_retry`. CLI:
+  `--source senate`. API job requests `senate-*`; the status page's job form has the Senate.
+- Self-disabling (NF-C2): a 403 at any step, a home page without the terms form (a challenge or a
+  redesign), a search answering something other than results, or a report page asking to agree
+  again stops the run there. carney records why (`source_state` "access"), and the Senate card
+  says so ("Off since …: the eFD refused access (HTTP 403); carney doesn't work around a refusal;
+  the next daily run asks once more"). It never retries a refusal, changes how it identifies
+  itself, or answers a challenge. Nothing is recorded against a report for the site's refusal.
+- **Off unless turned on** (`congress.senate = false`): the eFD asks every visitor to agree to
+  its prohibition statement (no unlawful or commercial use other than by news media, no credit
+  ratings, no soliciting money), and turning the source on agrees to it for the operator. The
+  example config quotes it, and the status card says when the source is off in settings.
+- **Not checked live.** During planning the eFD answered every scripted request from this machine
+  with 403. Running the source live means turning it on, which accepts the eFD's terms; that is
+  the operator's decision, so it wasn't done here. The fixtures are hand-made from the
+  documented flow and labelled as such (`tests/fixtures/congress/senate/README.md`); replace
+  them with saved pages once the site can be reached.
+- Tests (`tests/unit/test_senate_ptr.py`, `tests/integration/test_senate_pipeline.py`): the terms
+  form and a challenge, search results and bad answers, every field of an electronic report
+  (stock, class shares, an option, a child's municipal bond, crypto with an open-ended amount),
+  an amendment, a scan's pages, unreadable reports; end to end: the flow's order and tokens,
+  loading and matching the senator, lag, searching again from the last search, a refusal at
+  each step turning the source off with no retry, asking again the next day, off in settings,
+  re-reading without requests; job schedule, API job requests and CLI sources.
+
+### S-34 Member page and search
+
+- The member page `/member/{bioguide id}` (carney's id works too and redirects) shows:
+  - who they are: chamber, seat, party, their terms since the start date, and committees (current
+    membership only, the only list freely available; CG-7);
+  - reports carney couldn't read and nobody has entered rows for, since their trades are
+    missing from the rest of the page;
+  - how late they report (CG-8): median, average, 90th percentile, rows past `late_days`, and a
+    chart of rows by days from trade to report;
+  - trades as they stand (amendments, hidden and corrected rows applied), paged on the server,
+    filtered by type, owner, asset class and late, sorted by trade date, report date, amount or
+    lag, with amounts as ranges and a CSV of the filtered rows;
+  - holdings implied by trades: per asset, purchases less sales as a cost range. A partial sale
+    takes away between its low and high amount, a full sale closes the position, an open-ended
+    purchase leaves the top open. Sales of things bought before the start date are left out.
+    These are cost ranges, not market values, and the page says so;
+  - returns after trades: each report's purchases (or sales) of one priced security count once,
+    from the first open after the filing date (what copying the report could get) and from the
+    first open on or after the trade date (labelled not achievable). The summary averages both
+    on the same trades at each horizon and shows the difference as the delay's cost, against a
+    chosen benchmark or plain.
+- API: `GET /api/members/{ref}`, `.../trades`, `.../trades.csv`, `.../holdings`, `.../returns`.
+- Search (UI-1) finds members by name (every word, nickname included), Bioguide ID or House seat
+  ("MO-4", "MO04"), serving members first, in a fourth column on `/search`. The header box's
+  placeholder says so.
+- Unmatched filers: `/status/congress` ("Unmatched filers") lists report filers matched to no
+  member. Linking one to a member (found by name) moves their reports and rows to the member and
+  records the link (`politician.merged_into_id`, migration 0013), so their later reports go to
+  the member as well. API: `GET /api/congress/filers`, `POST /api/congress/filers/{id}/link`.
+- Report and review pages link member names to their pages. The labels for owners, types and
+  asset classes are shared (`web/src/lib/congress.ts`). `DataTable` can show its first rows with
+  a "Show all" button; the member page shows 25 holdings and 25 returns rows that way.
+- Checked in Chrome against the dev database (a member with 1,005 rows: median lag 24 days, 55
+  late): the page renders at 1280 px and at a 390 px viewport. On a phone the trade type, owner
+  and lag move under the asset and date so the amount stays in view. Every 2026 filer matched a
+  member, so the unmatched tab is empty there. Only 260 securities have prices on the dev
+  database so far, so most returns show no prices until the price job runs (phase check).
+- Tests (`tests/integration/test_member_api.py`, `tests/integration/test_api.py`): the member
+  and lag statistics, unknown members, trade filters, sorting and CSV, implied holdings and the
+  range arithmetic, returns from both entries and their paired summary, search by name, ID and
+  seat, linking a filer (and their next report following the link), a member without trades.

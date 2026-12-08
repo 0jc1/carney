@@ -13,11 +13,13 @@ from carney.api import auth
 from carney.api.routers import (
     analytics,
     backtests,
+    congress,
     cusips,
     entities,
     funds,
     health,
     insider,
+    members,
     prices,
     returns,
     screeners,
@@ -53,6 +55,8 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     app.include_router(screeners.router, prefix="/api")
     app.include_router(status.router, prefix="/api")
     app.include_router(cusips.router, prefix="/api")
+    app.include_router(congress.router, prefix="/api")
+    app.include_router(members.router, prefix="/api")
     app.include_router(prices.router, prefix="/api")
     app.include_router(returns.router, prefix="/api")
     app.include_router(backtests.router, prefix="/api")

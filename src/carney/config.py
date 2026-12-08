@@ -183,6 +183,46 @@ class Form13FSettings(BaseModel):
     bootstrap_months: int = Field(default=6, ge=1, le=60)
 
 
+#: Ceiling on requests per second to each Congress site (House Clerk, Senate eFD).
+CONGRESS_HARD_CAP_RPS = 2.0
+
+
+class CongressSettings(BaseModel):
+    """Members of Congress and their trade reports (CG-1 to CG-8)."""
+
+    #: Ingest Congress on the schedule and on first start. Explicit commands work either way.
+    enabled: bool = True
+    #: Each chamber's source can be turned off on its own.
+    house: bool = True
+    #: Off unless turned on: the Senate's eFD asks every visitor to agree to its prohibition
+    #: statement (no unlawful or commercial use, no credit ratings, no soliciting money), and
+    #: turning this on agrees to it for you. From some networks the eFD refuses automated
+    #: access (403); the source then stops and the status page says why (NF-C2).
+    senate: bool = False
+    #: Requests per second to each site (polite: the sites publish no limit).
+    rate_limit: float = 1.0
+    #: Member data (CG-7): the public-domain congress-legislators project.
+    members_url: str = "https://unitedstates.github.io/congress-legislators"
+    #: First start loads the reports of the current year and this many years before it.
+    bootstrap_years: int = Field(default=0, ge=0, le=10)
+    #: A trade reported more than this many days after it happened is late (CG-8, STOCK Act).
+    late_days: int = Field(default=45, ge=1)
+
+    @field_validator("rate_limit")
+    @classmethod
+    def _cap_rate(cls, v: float) -> float:
+        if not 0 < v <= CONGRESS_HARD_CAP_RPS:
+            raise ValueError(
+                f"congress.rate_limit must be > 0 and <= {CONGRESS_HARD_CAP_RPS} requests/second"
+            )
+        return v
+
+    @field_validator("members_url")
+    @classmethod
+    def _no_trailing_slash(cls, v: str) -> str:
+        return v.rstrip("/")
+
+
 class OpenFigiSettings(BaseModel):
     #: Optional free key: 100 CUSIPs a request and a 10x faster rate.
     api_key: SecretStr | None = None
@@ -236,6 +276,7 @@ class Settings(BaseSettings):
     schedules: ScheduleSettings = Field(default_factory=ScheduleSettings)
     prices: PriceSettings = Field(default_factory=PriceSettings)
     form13f: Form13FSettings = Field(default_factory=Form13FSettings)
+    congress: CongressSettings = Field(default_factory=CongressSettings)
     openfigi: OpenFigiSettings = Field(default_factory=OpenFigiSettings)
     backtest: BacktestSettings = Field(default_factory=BacktestSettings)
     analytics: AnalyticsSettings = Field(default_factory=AnalyticsSettings)

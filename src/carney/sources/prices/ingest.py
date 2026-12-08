@@ -44,6 +44,7 @@ from carney.db.models import (
 from carney.ingest.runs import Run
 from carney.net.ratelimit import PostgresRateLimiter
 from carney.net.sec import SecClient, SecHttpError
+from carney.sources.congress import securities as congress_securities
 from carney.sources.identifiers.mapping import relink
 from carney.sources.prices.adjust import bar_flags, total_return_closes
 from carney.sources.prices.base import (
@@ -834,6 +835,8 @@ def update_prices(
         run.add(**sync_securities(session, listing, today=ctx.today(), benchmarks=ctx.benchmarks))
         # 13F holdings point at securities: new ones (companies mapped from CUSIPs) get linked.
         run.add(cusip_links_changed=relink(session))
+        # So do assets in Congress reports.
+        run.add(asset_links_changed=congress_securities.link_securities(session))
     run.heartbeat(force=True)
 
     with ctx.sessions() as session:

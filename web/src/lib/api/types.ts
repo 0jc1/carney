@@ -37,6 +37,31 @@ export type CusipOverrideBody = Schemas['Override'];
 export type CusipQuery = NonNullable<
 	operations['list_cusips_api_cusips_get']['parameters']['query']
 >;
+export type CongressAsset = Schemas['AssetMapping'];
+export type CongressAssetQuery = NonNullable<
+	operations['list_assets_api_congress_assets_get']['parameters']['query']
+>;
+export type CongressDocument = Schemas['CongressDocumentInfo'];
+export type CongressDocumentDetail = Schemas['CongressDocumentDetail'];
+export type CongressRow = Schemas['CongressRow'];
+export type CongressRowBody = Schemas['RowBody'];
+export type CongressDocumentQuery = NonNullable<
+	operations['list_documents_api_congress_documents_get']['parameters']['query']
+>;
+export type MemberDetail = Schemas['MemberDetail'];
+export type MemberTrade = Schemas['MemberTrade'];
+export type MemberTradeQuery = NonNullable<
+	operations['member_trades_api_members__ref__trades_get']['parameters']['query']
+>;
+export type MemberHolding = Schemas['Holding'];
+export type MemberHoldings = Schemas['Holdings'];
+export type MemberReturns = Schemas['MemberReturns'];
+export type MemberTradeReturns = Schemas['MemberTradeReturns'];
+export type MemberReturnSummary = Schemas['MemberReturnSummary'];
+export type EntryReturns = Schemas['EntryReturns'];
+export type LagStats = Schemas['LagStats'];
+export type PoliticianRef = Schemas['PoliticianRef'];
+export type UnmatchedFiler = Schemas['UnmatchedFiler'];
 export type JobRequest =
 	operations['queue_job_api_jobs_post']['requestBody']['content']['application/json'];
 export type TradeType = NonNullable<Transaction['trade_type']>;

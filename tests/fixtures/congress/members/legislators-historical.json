@@ -1,0 +1,350 @@
+[
+ {
+  "id": {
+   "bioguide": "R000570",
+   "thomas": "01560",
+   "govtrack": 400351,
+   "opensecrets": "N00004357",
+   "votesmart": 26344,
+   "fec": [
+    "H8WI01024"
+   ],
+   "cspan": 57970,
+   "wikipedia": "Paul Ryan",
+   "house_history": 20785,
+   "ballotpedia": "Paul Ryan",
+   "maplight": 445,
+   "icpsr": 29939,
+   "wikidata": "Q203966",
+   "google_entity_id": "kg:/m/024v2j"
+  },
+  "name": {
+   "first": "Paul",
+   "middle": "D.",
+   "last": "Ryan",
+   "official_full": "Paul D. Ryan"
+  },
+  "bio": {
+   "birthday": "1970-01-29",
+   "gender": "M"
+  },
+  "leadership_roles": [
+   {
+    "title": "Speaker of the House",
+    "chamber": "house",
+    "start": "2015-10-28",
+    "end": "2017-01-03"
+   },
+   {
+    "title": "Speaker of the House",
+    "chamber": "house",
+    "start": "2017-01-03",
+    "end": "2019-01-03"
+   }
+  ],
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "WI",
+    "district": 1,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "WI",
+    "district": 1,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "2003-01-07",
+    "end": "2005-01-03",
+    "state": "WI",
+    "district": 1,
+    "party": "Republican",
+    "url": "http://www.house.gov/ryan"
+   },
+   {
+    "type": "rep",
+    "start": "2005-01-04",
+    "end": "2007-01-03",
+    "state": "WI",
+    "district": 1,
+    "party": "Republican",
+    "url": "http://www.house.gov/ryan"
+   },
+   {
+    "type": "rep",
+    "start": "2007-01-04",
+    "end": "2009-01-03",
+    "state": "WI",
+    "district": 1,
+    "party": "Republican",
+    "url": "http://www.house.gov/ryan"
+   },
+   {
+    "type": "rep",
+    "start": "2009-01-06",
+    "end": "2011-01-03",
+    "state": "WI",
+    "district": 1,
+    "party": "Republican",
+    "url": "http://www.house.gov/ryan"
+   },
+   {
+    "type": "rep",
+    "start": "2011-01-05",
+    "end": "2013-01-03",
+    "state": "WI",
+    "district": 1,
+    "party": "Republican",
+    "url": "http://www.house.gov/ryan",
+    "address": "1233 Longworth HOB; Washington DC 20515-4901",
+    "phone": "202-225-3031",
+    "fax": "202-225-3393",
+    "contact_form": "http://www.house.gov/ryan/email.htm",
+    "office": "1233 Longworth House Office Building"
+   },
+   {
+    "type": "rep",
+    "start": "2013-01-03",
+    "end": "2015-01-03",
+    "state": "WI",
+    "party": "Republican",
+    "district": 1,
+    "url": "http://paulryan.house.gov",
+    "address": "1233 Longworth HOB; Washington DC 20515-4901",
+    "phone": "202-225-3031",
+    "fax": "202-225-3393",
+    "contact_form": "https://paulryan.house.gov/contact/email.htm#.U032ra1dU_d",
+    "office": "1233 Longworth House Office Building",
+    "rss_url": "http://paulryan.house.gov/news/rss.aspx"
+   },
+   {
+    "type": "rep",
+    "start": "2015-01-06",
+    "end": "2017-01-03",
+    "state": "WI",
+    "party": "Republican",
+    "district": 1,
+    "url": "http://paulryan.house.gov",
+    "address": "1233 Longworth HOB; Washington DC 20515-4901",
+    "phone": "202-225-3031",
+    "fax": "202-225-3393",
+    "contact_form": "https://paulryan.house.gov/contact/email.htm#.U032ra1dU_d",
+    "office": "1233 Longworth House Office Building",
+    "rss_url": "http://paulryan.house.gov/news/rss.aspx"
+   },
+   {
+    "type": "rep",
+    "start": "2017-01-03",
+    "end": "2019-01-03",
+    "state": "WI",
+    "district": 1,
+    "party": "Republican",
+    "phone": "202-225-3031",
+    "url": "https://paulryan.house.gov",
+    "rss_url": "http://paulryan.house.gov/news/rss.aspx",
+    "address": "1233 Longworth House Office Building; Washington DC 20515-4901",
+    "office": "1233 Longworth House Office Building",
+    "fax": "202-225-3393"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "B001135",
+   "thomas": "00153",
+   "lis": "S300",
+   "govtrack": 400054,
+   "opensecrets": "N00002221",
+   "votesmart": 21787,
+   "fec": [
+    "S4NC00089",
+    "H2NC05074"
+   ],
+   "cspan": 31054,
+   "house_history": 10236,
+   "wikipedia": "Richard Burr",
+   "ballotpedia": "Richard Burr",
+   "maplight": 172,
+   "icpsr": 29548,
+   "wikidata": "Q331278",
+   "google_entity_id": "kg:/m/03g_s9"
+  },
+  "name": {
+   "first": "Richard",
+   "middle": "M.",
+   "last": "Burr",
+   "official_full": "Richard Burr"
+  },
+  "bio": {
+   "birthday": "1955-11-30",
+   "gender": "M"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "1995-01-04",
+    "end": "1997-01-03",
+    "state": "NC",
+    "district": 5,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "1997-01-07",
+    "end": "1999-01-03",
+    "state": "NC",
+    "district": 5,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "1999-01-06",
+    "end": "2001-01-03",
+    "state": "NC",
+    "district": 5,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "2001-01-03",
+    "end": "2003-01-03",
+    "state": "NC",
+    "district": 5,
+    "party": "Republican"
+   },
+   {
+    "type": "rep",
+    "start": "2003-01-07",
+    "end": "2005-01-03",
+    "state": "NC",
+    "district": 5,
+    "party": "Republican",
+    "url": "http://www.house.gov/burr"
+   },
+   {
+    "type": "sen",
+    "start": "2005-01-04",
+    "end": "2011-01-03",
+    "state": "NC",
+    "class": 3,
+    "party": "Republican",
+    "url": "http://burr.senate.gov"
+   },
+   {
+    "type": "sen",
+    "start": "2011-01-05",
+    "end": "2017-01-03",
+    "state": "NC",
+    "class": 3,
+    "party": "Republican",
+    "url": "http://www.burr.senate.gov",
+    "address": "217 Russell Senate Office Building Washington DC 20510",
+    "phone": "202-224-3154",
+    "fax": "202-228-2981",
+    "contact_form": "http://www.burr.senate.gov/public/index.cfm?FuseAction=Contact.ContactForm",
+    "office": "217 Russell Senate Office Building",
+    "state_rank": "senior",
+    "rss_url": "http://www.burr.senate.gov/public/index.cfm?fuseaction=rss.feed"
+   },
+   {
+    "type": "sen",
+    "start": "2017-01-03",
+    "end": "2023-01-03",
+    "state": "NC",
+    "class": 3,
+    "state_rank": "senior",
+    "party": "Republican",
+    "url": "https://www.burr.senate.gov",
+    "rss_url": "http://www.burr.senate.gov/public/index.cfm?fuseaction=rss.feed",
+    "address": "217 Russell Senate Office Building Washington DC 20510",
+    "office": "217 Russell Senate Office Building",
+    "phone": "202-224-3154",
+    "contact_form": "https://www.burr.senate.gov/contact",
+    "fax": "202-228-2981"
+   }
+  ]
+ },
+ {
+  "id": {
+   "bioguide": "L000589",
+   "fec": [
+    "H8AZ08158"
+   ],
+   "govtrack": 412745,
+   "opensecrets": "N00042056",
+   "wikipedia": "Debbie Lesko",
+   "wikidata": "Q16731415",
+   "ballotpedia": "Debbie Lesko",
+   "google_entity_id": "kg:/m/0zwmkgq",
+   "votesmart": 106483,
+   "icpsr": 21757,
+   "pictorial": 12913
+  },
+  "name": {
+   "first": "Debbie",
+   "last": "Lesko",
+   "official_full": "Debbie Lesko"
+  },
+  "bio": {
+   "gender": "F",
+   "birthday": "1958-11-14"
+  },
+  "terms": [
+   {
+    "type": "rep",
+    "start": "2018-05-07",
+    "end": "2019-01-03",
+    "state": "AZ",
+    "district": 8,
+    "party": "Republican",
+    "url": "https://lesko.house.gov/",
+    "address": "2435 Rayburn House Office Building; Washington DC 20515-0308",
+    "office": "2435 Rayburn House Office Building",
+    "phone": "202-225-4576"
+   },
+   {
+    "type": "rep",
+    "start": "2019-01-03",
+    "end": "2021-01-03",
+    "state": "AZ",
+    "district": 8,
+    "party": "Republican",
+    "phone": "202-225-4576",
+    "address": "1113 Longworth House Office Building Washington DC 20515-0308",
+    "office": "1113 Longworth House Office Building",
+    "url": "https://lesko.house.gov"
+   },
+   {
+    "type": "rep",
+    "start": "2021-01-03",
+    "end": "2023-01-03",
+    "state": "AZ",
+    "district": 8,
+    "party": "Republican",
+    "url": "https://lesko.house.gov",
+    "address": "1214 Longworth House Office Building Washington DC 20515-0308",
+    "office": "1214 Longworth House Office Building",
+    "phone": "202-225-4576"
+   },
+   {
+    "type": "rep",
+    "start": "2023-01-03",
+    "end": "2025-01-03",
+    "state": "AZ",
+    "district": 8,
+    "party": "Republican",
+    "url": "https://lesko.house.gov",
+    "address": "1214 Longworth House Office Building Washington DC 20515-0308",
+    "office": "1214 Longworth House Office Building",
+    "phone": "202-225-4576"
+   }
+  ]
+ }
+]

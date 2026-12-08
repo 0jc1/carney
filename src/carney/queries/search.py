@@ -1,4 +1,4 @@
-"""Global search over companies, insiders and 13F managers by name, ticker or CIK (UI-1, NF-P2).
+"""Global search over companies, insiders, 13F managers and members of Congress by name, ticker or CIK (UI-1, NF-P2).
 
 Names match when every word of the query appears in them, in any order: SEC filer names are
 "LAST FIRST MIDDLE", so "tim cook" finds "COOK TIMOTHY D". The trigram indexes on both name
@@ -8,6 +8,7 @@ trigram similarity.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date
 from typing import Any, Literal
@@ -15,7 +16,16 @@ from typing import Any, Literal
 from sqlalchemy import and_, case, exists, func, or_, select, true
 from sqlalchemy.orm import Session
 
-from carney.db.models import Filer, Filing, FilingOwner, Issuer, IssuerTicker, ManagerQuarter13F
+from carney.db.models import (
+    CongressDocument,
+    Filer,
+    Filing,
+    FilingOwner,
+    Issuer,
+    IssuerTicker,
+    ManagerQuarter13F,
+    Politician,
+)
 
 Match = Literal["cik", "ticker", "former_ticker", "name"]
 MAX_WORDS = 8
@@ -203,3 +213,55 @@ def search_managers(session: Session, query: str, *, limit: int = 10) -> list[Ma
         ManagerHit(filer, "cik" if rank_value == 0 else "name", quarter)
         for filer, rank_value, quarter in session.execute(stmt).all()
     ]
+
+
+@dataclass
+class MemberHit:
+    politician: Politician
+    #: PTRs filed, and the latest one's filing date.
+    reports: int
+    last_filed: date | None
+
+
+_SEAT = re.compile(r"^([A-Za-z]{2})[- ]?(\d{1,2})$")
+
+
+def search_politicians(session: Session, query: str, *, limit: int = 10) -> list[MemberHit]:
+    """Members of Congress by name (every word, in any order, nickname included), Bioguide ID or
+    House seat ("MO-4", "MO04"); serving members first, then those who filed most."""
+    query = query.strip()
+    if not query:
+        return []
+    names = func.concat_ws(" ", Politician.full_name, Politician.nickname)
+    conditions = [_name_matches(names, query), Politician.bioguide_id == query.upper()]
+    seat = _SEAT.match(query)
+    if seat:
+        conditions.append(
+            and_(
+                Politician.state == seat.group(1).upper(),
+                Politician.district == int(seat.group(2)),
+            )
+        )
+    reports = (
+        select(func.count(), func.max(Filing.filed_date))
+        .select_from(CongressDocument)
+        .join(Filing, Filing.id == CongressDocument.filing_id)
+        .where(CongressDocument.politician_id == Politician.id)
+        .lateral("reports")
+    )
+    count, last = reports.c
+    stmt = (
+        select(Politician, count, last)
+        .outerjoin(reports, true())
+        .where(or_(*conditions), Politician.merged_into_id.is_(None))
+        .order_by(
+            (Politician.bioguide_id == query.upper()).desc(),
+            Politician.current.desc(),
+            func.similarity(Politician.full_name, query).desc(),
+            count.desc(),
+            Politician.last_name,
+            Politician.id,
+        )
+        .limit(limit)
+    )
+    return [MemberHit(p, n or 0, f) for p, n, f in session.execute(stmt).all()]

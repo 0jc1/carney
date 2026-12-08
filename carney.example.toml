@@ -43,6 +43,25 @@ tiingo_requests_per_hour = 50  # Tiingo's free tier
 enabled = true
 bootstrap_months = 6
 
+[congress]
+# Members of Congress and their trade reports (PTRs): the House Clerk and the Senate eFD, checked
+# daily (schedules.congress_daily). On first start the worker loads members and this year's
+# reports; `carney ingest backfill --source house` (or senate) loads history from start_date.
+enabled = true
+house = true
+# The Senate's eFD asks every visitor to agree to its prohibition statement: no use for any
+# unlawful or commercial purpose (other than news media), for credit ratings, or for soliciting
+# money. Turning this on agrees to it for you. From some networks the eFD refuses automated
+# access (403): the source then stops, and the status page says why. carney never works around
+# that.
+senate = false
+# Requests per second to each site (at most 2).
+rate_limit = 1.0
+# A trade reported more than this many days after it happened is late (the STOCK Act's 45).
+late_days = 45
+# Load this many years before the current one on first start.
+bootstrap_years = 0
+
 [openfigi]
 # Maps 13F CUSIPs to tickers. Without a key: 250 CUSIPs a minute, so the first full mapping
 # (about 80,000 CUSIPs for 2020 onward) takes several nightly runs, most valuable first.

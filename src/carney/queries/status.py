@@ -14,6 +14,9 @@ from sqlalchemy import exists, func, select, text
 from sqlalchemy.orm import Session
 
 from carney.db.models import (
+    CongressDocument,
+    CongressIndexEntry,
+    CongressTxn,
     CusipMap,
     CusipOverride,
     Filer,
@@ -24,6 +27,7 @@ from carney.db.models import (
     InsiderTxn,
     Issuer,
     ParseError,
+    Politician,
     PriceBar,
     PriceSeries,
     Quarter13F,
@@ -32,6 +36,7 @@ from carney.db.models import (
 )
 from carney.ingest.bookkeeping import get_state
 from carney.ingest.runs import CANCELLING, RUNNING, SUCCEEDED
+from carney.queries import congress
 from carney.sources.sec.form13f.model import FORMS_13F
 from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
 
@@ -60,7 +65,23 @@ FORM13F = SourceInfo(
     filing_source="sec",
     forms=tuple(sorted(FORMS_13F)),
 )
-SOURCES: dict[str, SourceInfo] = {source.name: source for source in (INSIDER, FORM13F)}
+HOUSE = SourceInfo(
+    name="congress-house",
+    label="House trade reports (PTRs)",
+    filing_source="house",
+    forms=("PTR",),
+)
+SENATE = SourceInfo(
+    name="congress-senate",
+    label="Senate trade reports (PTRs)",
+    filing_source="senate",
+    forms=("PTR",),
+)
+SOURCES: dict[str, SourceInfo] = {
+    source.name: source for source in (INSIDER, FORM13F, HOUSE, SENATE)
+}
+#: Congress sources: their own work queue, documents and rows.
+CONGRESS_SOURCES = frozenset({HOUSE.name, SENATE.name})
 #: Daily prices: not a filing source, shown on its own (PX-1 to PX-4).
 PRICES = SourceInfo(name="prices", label="Daily prices", filing_source="", forms=())
 #: CUSIP -> ticker mapping for 13F holdings (ID-1 to ID-4).
@@ -280,6 +301,9 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
         )
         # Per filing: totals, amendments, units.
         flags = _flag_counts(session, Filing13F, Filing13F.flags)
+    elif source.name in CONGRESS_SOURCES:
+        counts.update(congress_counts(session, source))
+        flags = _congress_flags(session, source)
     return SourceStatus(
         source=source,
         latest_public_date=latest_public_date(session, source),
@@ -300,11 +324,98 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
         ),
         queue=_counted(
             session,
+            select(CongressIndexEntry.status, func.count())
+            .where(CongressIndexEntry.source == source.filing_source)
+            .group_by(CongressIndexEntry.status),
+        )
+        if source.name in CONGRESS_SOURCES
+        else _counted(
+            session,
             select(SecIndexEntry.status, func.count())
             .where(SecIndexEntry.form_type.in_(source.forms))
             .group_by(SecIndexEntry.status),
         ),
         flags=flags,
+    )
+
+
+def congress_notice(session: Session, source: SourceInfo, *, enabled: bool) -> str | None:
+    """Why a Congress source isn't loading: off in settings, or refused by its site (NF-C2)."""
+    chamber = source.filing_source
+    if not enabled:
+        return f"Off in settings (congress.{chamber}): scheduled runs skip it."
+    access = get_state(session, source.name, "access")
+    if access and not access.get("ok", True):
+        checked = (access.get("checked_at") or "")[:10]
+        return (
+            f"Off since {checked}: {access.get('reason')}. carney doesn't work around a refusal; "
+            "the next daily run asks once more."
+        )
+    return None
+
+
+def congress_counts(session: Session, source: SourceInfo) -> dict[str, int]:
+    """Documents by how they were read, rows, late rows, members and unmatched filers, and the
+    share of electronic reports parsed (acceptance #1), in thousandths."""
+    by_doc = (
+        select(CongressDocument)
+        .join(Filing, Filing.id == CongressDocument.filing_id)
+        .where(Filing.source == source.filing_source)
+        .subquery()
+    )
+    parsed, unparsed, failed, electronic, electronic_parsed = session.execute(
+        select(
+            func.count().filter(by_doc.c.parse_status == "parsed"),
+            func.count().filter(by_doc.c.parse_status == "unparsed"),
+            func.count().filter(by_doc.c.parse_status == "failed"),
+            func.count().filter(by_doc.c.kind == "electronic"),
+            func.count().filter(by_doc.c.kind == "electronic", by_doc.c.parse_status == "parsed"),
+        )
+    ).one()
+    rows, late, manual = session.execute(
+        select(
+            func.count(),
+            func.count().filter(CongressTxn.late),
+            func.count().filter(CongressTxn.method == "manual"),
+        )
+        .join(Filing, Filing.id == CongressTxn.filing_id)
+        .where(Filing.source == source.filing_source)
+    ).one()
+    filers = select(by_doc.c.politician_id).distinct().scalar_subquery()
+    members, unmatched = session.execute(
+        select(
+            func.count().filter(Politician.bioguide_id.is_not(None)),
+            func.count().filter(Politician.bioguide_id.is_(None)),
+        ).where(Politician.id.in_(filers))
+    ).one()
+    return {
+        "parsed": parsed,
+        "unparsed": unparsed,
+        "failed": failed,
+        "transactions": rows,
+        "late": late,
+        "manual_rows": manual,
+        "members": members,
+        "unmatched_filers": unmatched,
+        "assets_to_review": congress.assets_to_review(session),
+        "documents_to_enter": congress.open_documents(session, source.filing_source),
+        "electronic_parsed_permille": round(1000 * electronic_parsed / electronic)
+        if electronic
+        else 0,
+    }
+
+
+def _congress_flags(session: Session, source: SourceInfo) -> dict[str, int]:
+    flag = func.unnest(CongressTxn.flags).table_valued("flag").alias("flag")
+    return _counted(
+        session,
+        select(flag.c.flag, func.count())
+        .select_from(CongressTxn)
+        .join(Filing, Filing.id == CongressTxn.filing_id)
+        .join(flag, text("true"))
+        .where(Filing.source == source.filing_source, func.cardinality(CongressTxn.flags) > 0)
+        .group_by(flag.c.flag)
+        .order_by(flag.c.flag),
     )
 
 

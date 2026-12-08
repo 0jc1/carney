@@ -1,0 +1,133 @@
+{
+ "SSAF": [
+  {
+   "name": "Tommy Tuberville",
+   "party": "majority",
+   "rank": 7,
+   "bioguide": "T000278"
+  }
+ ],
+ "SSAF13": [
+  {
+   "name": "Tommy Tuberville",
+   "party": "majority",
+   "rank": 5,
+   "bioguide": "T000278"
+  }
+ ],
+ "SSAF16": [
+  {
+   "name": "Tommy Tuberville",
+   "party": "majority",
+   "rank": 4,
+   "bioguide": "T000278"
+  }
+ ],
+ "SSAF15": [
+  {
+   "name": "Tommy Tuberville",
+   "party": "majority",
+   "rank": 2,
+   "bioguide": "T000278"
+  }
+ ],
+ "HSIF": [
+  {
+   "name": "Janice D. Schakowsky",
+   "party": "minority",
+   "rank": 3,
+   "bioguide": "S001145"
+  },
+  {
+   "name": "Rick W. Allen",
+   "party": "majority",
+   "rank": 12,
+   "bioguide": "A000372"
+  },
+  {
+   "name": "Alexandria Ocasio-Cortez",
+   "party": "minority",
+   "rank": 18,
+   "bioguide": "O000172"
+  }
+ ],
+ "HSED": [
+  {
+   "name": "Rick W. Allen",
+   "party": "majority",
+   "rank": 7,
+   "bioguide": "A000372"
+  }
+ ],
+ "HSIF02": [
+  {
+   "name": "Rick W. Allen",
+   "party": "majority",
+   "rank": 6,
+   "bioguide": "A000372"
+  },
+  {
+   "name": "Alexandria Ocasio-Cortez",
+   "party": "minority",
+   "rank": 6,
+   "bioguide": "O000172"
+  }
+ ],
+ "HSIF03": [
+  {
+   "name": "Rick W. Allen",
+   "party": "majority",
+   "rank": 4,
+   "bioguide": "A000372"
+  },
+  {
+   "name": "Alexandria Ocasio-Cortez",
+   "party": "minority",
+   "rank": 12,
+   "bioguide": "O000172"
+  }
+ ],
+ "HSIF18": [
+  {
+   "name": "Janice D. Schakowsky",
+   "party": "minority",
+   "rank": 2,
+   "bioguide": "S001145"
+  }
+ ],
+ "HSIF16": [
+  {
+   "name": "Rick W. Allen",
+   "party": "majority",
+   "rank": 2,
+   "title": "Vice Chair",
+   "bioguide": "A000372"
+  }
+ ],
+ "HSED02": [
+  {
+   "name": "Rick W. Allen",
+   "party": "majority",
+   "rank": 1,
+   "title": "Chairman",
+   "bioguide": "A000372"
+  }
+ ],
+ "HSIF17": [
+  {
+   "name": "Janice D. Schakowsky",
+   "party": "minority",
+   "rank": 1,
+   "title": "Ranking Member",
+   "bioguide": "S001145"
+  }
+ ],
+ "HSIF14": [
+  {
+   "name": "Alexandria Ocasio-Cortez",
+   "party": "minority",
+   "rank": 10,
+   "bioguide": "O000172"
+  }
+ ]
+}

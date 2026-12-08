@@ -81,7 +81,8 @@ class SourceStatus(BaseModel):
     last_run: Run | None
     running: list[Run]
     coverage: Coverage
-    #: filings, transactions, holdings, issuers, insiders
+    #: filings, transactions, holdings, issuers, insiders; for Congress also parsed, unparsed,
+    #: failed, late, manual_rows, members, unmatched_filers and electronic_parsed_permille
     counts: dict[str, int]
     #: Unresolved failures by stage: fetch | parse | load
     errors: dict[str, int]
@@ -89,6 +90,9 @@ class SourceStatus(BaseModel):
     queue: dict[str, int]
     #: Rows failing a data-quality check, by flag (NF-R3)
     flags: dict[str, int]
+    #: Why the source isn't loading, when it isn't (a Congress source off in settings, or
+    #: refused by its site).
+    notice: str | None = None
 
 
 class Job(BaseModel):
@@ -177,6 +181,14 @@ def _job(info: queries.JobInfo) -> Job:
     return Job.model_validate(info, from_attributes=True)
 
 
+def _notice(db: DbSession, settings, source: queries.SourceInfo) -> str | None:
+    if source.name not in queries.CONGRESS_SOURCES:
+        return None
+    congress = settings.congress
+    enabled = congress.enabled and getattr(congress, source.filing_source)
+    return queries.congress_notice(db, source, enabled=enabled)
+
+
 @router.get("/status", response_model=Status)
 def status(db: DbSession, settings: SettingsDep) -> Status:
     """Per source: last runs, coverage, counts, errors, queue and flags; and the job queue
@@ -197,6 +209,7 @@ def status(db: DbSession, settings: SettingsDep) -> Status:
                 errors=s.errors,
                 queue=s.queue,
                 flags=s.flags,
+                notice=_notice(db, settings, source),
             )
         )
     p = queries.price_status(db)
@@ -467,6 +480,85 @@ class CusipsMap(BaseModel):
     cusips: list[str] | None = None
 
 
+class HouseLatest(BaseModel):
+    """Read this year's House index and load new PTRs (the daily job)."""
+
+    job: Literal["house-latest"]
+
+
+class HouseBootstrap(BaseModel):
+    """Load members and this year's House PTRs (done automatically on first start)."""
+
+    job: Literal["house-bootstrap"]
+
+
+class HouseBackfill(BaseModel):
+    """Load House PTRs from every year's index since the start date."""
+
+    job: Literal["house-backfill"]
+    since: date | None = None
+    until: date | None = None
+    #: Fetch reports already loaded again.
+    force: bool = False
+
+
+class HouseReparse(BaseModel):
+    """Read archived House PTRs again, without downloading them."""
+
+    job: Literal["house-reparse"]
+    failed: bool = True
+    outdated: bool = False
+
+
+class HouseRetry(BaseModel):
+    """Retry House PTR failures now: fetch again, or read the archived copy again."""
+
+    job: Literal["house-retry"]
+    failure_ids: list[int] | None = None
+
+
+class SenateLatest(BaseModel):
+    """Search the Senate eFD since the last search and load new PTRs (the daily job)."""
+
+    job: Literal["senate-latest"]
+
+
+class SenateBootstrap(BaseModel):
+    """Load this year's Senate PTRs."""
+
+    job: Literal["senate-bootstrap"]
+
+
+class SenateBackfill(BaseModel):
+    """Load Senate PTRs from the eFD search, year by year since the start date."""
+
+    job: Literal["senate-backfill"]
+    since: date | None = None
+    until: date | None = None
+    force: bool = False
+
+
+class SenateReparse(BaseModel):
+    """Read archived Senate report pages again (no requests to the eFD)."""
+
+    job: Literal["senate-reparse"]
+    failed: bool = True
+    outdated: bool = False
+
+
+class SenateRetry(BaseModel):
+    """Retry Senate PTR failures now."""
+
+    job: Literal["senate-retry"]
+    failure_ids: list[int] | None = None
+
+
+class CongressMembers(BaseModel):
+    """Load members of Congress, their terms and committees (the daily jobs do it weekly)."""
+
+    job: Literal["congress-members"]
+
+
 class Retry(BaseModel):
     """Retry failures of any source now: one job per source the failures belong to."""
 
@@ -499,6 +591,17 @@ JobRequest = Annotated[
     | Form13FRetry
     | Form13FRebuild
     | CusipsMap
+    | HouseLatest
+    | HouseBootstrap
+    | HouseBackfill
+    | HouseReparse
+    | HouseRetry
+    | SenateLatest
+    | SenateBootstrap
+    | SenateBackfill
+    | SenateReparse
+    | SenateRetry
+    | CongressMembers
     | Retry
     | PricesUpdate,
     Field(discriminator="job"),
@@ -509,6 +612,8 @@ JobRequest = Annotated[
 RETRY_TASKS = {
     "sec-insider": "carney.sec.insider_retry",
     "sec-13f": "carney.sec.form13f_retry",
+    "congress-house": "carney.congress.house_retry",
+    "congress-senate": "carney.congress.senate_retry",
 }
 
 
@@ -558,6 +663,28 @@ def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
                 "retry_not_found": retry,
                 "cusips": [c.strip().upper() for c in cusips] if cusips else None,
             }
+        case HouseLatest():
+            return "carney.congress.house_daily", {}
+        case HouseBootstrap():
+            return "carney.congress.house_bootstrap", {}
+        case HouseBackfill(since=since, until=until, force=force):
+            return "carney.congress.house_backfill", _backfill_args(since, until, force)
+        case HouseReparse(failed=failed, outdated=outdated):
+            return "carney.congress.house_reparse", {"failed": failed, "outdated": outdated}
+        case HouseRetry(failure_ids=ids):
+            return "carney.congress.house_retry", {"error_ids": ids}
+        case SenateLatest():
+            return "carney.congress.senate_daily", {}
+        case SenateBootstrap():
+            return "carney.congress.senate_bootstrap", {}
+        case SenateBackfill(since=since, until=until, force=force):
+            return "carney.congress.senate_backfill", _backfill_args(since, until, force)
+        case SenateReparse(failed=failed, outdated=outdated):
+            return "carney.congress.senate_reparse", {"failed": failed, "outdated": outdated}
+        case SenateRetry(failure_ids=ids):
+            return "carney.congress.senate_retry", {"error_ids": ids}
+        case CongressMembers():
+            return "carney.congress.members", {}
         case PricesUpdate(tickers=tickers, full=full):
             symbols = [sec_symbol(t) for t in tickers] if tickers else None
             return "carney.prices.update", {"tickers": symbols, "full": full}
