@@ -1,0 +1,305 @@
+[
+ {
+  "type": "house",
+  "name": "House Committee on Agriculture",
+  "url": "https://agriculture.house.gov/",
+  "minority_url": "https://republicans-agriculture.house.gov",
+  "thomas_id": "HSAG",
+  "house_committee_id": "AG",
+  "subcommittees": [
+   {
+    "name": "Forestry and Horticulture",
+    "thomas_id": "15",
+    "address": "1301 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-2171"
+   },
+   {
+    "name": "Commodity Markets, Digital Assets, and Rural Development",
+    "thomas_id": "22",
+    "address": "1301 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-2171"
+   },
+   {
+    "name": "General Farm Commodities, Risk Management, and Credit",
+    "thomas_id": "16",
+    "address": "1301 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-2171"
+   },
+   {
+    "name": "Livestock, Dairy, and Poultry",
+    "thomas_id": "29",
+    "address": "1301 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-2171"
+   },
+   {
+    "name": "Conservation, Research, and Biotechnology",
+    "thomas_id": "14",
+    "address": "1301 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-2171"
+   },
+   {
+    "name": "Nutrition and Foreign Agriculture",
+    "thomas_id": "03",
+    "address": "1301 LHOB; Washington, DC 20515",
+    "phone": "(202) 225-2171"
+   }
+  ],
+  "address": "1301 LHOB; Washington, DC 20515-6001",
+  "phone": "(202) 225-2171",
+  "rss_url": "https://agriculture.house.gov/Rss.aspx?GroupID=1",
+  "jurisdiction": "The House Committee on Agriculture has legislative jurisdiction over agriculture, food, rural development, and forestry.",
+  "youtube_id": "UCOWh2WJxPywHIaccDWb8Mvg"
+ },
+ {
+  "type": "house",
+  "name": "House Committee on Financial Services",
+  "url": "https://financialservices.house.gov/",
+  "minority_url": "https://republicans-financialservices.house.gov/",
+  "thomas_id": "HSBA",
+  "house_committee_id": "BA",
+  "subcommittees": [
+   {
+    "name": "Capital Markets",
+    "thomas_id": "16",
+    "address": "2129 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-7502"
+   },
+   {
+    "name": "Housing and Insurance",
+    "thomas_id": "04",
+    "address": "2129 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-7502"
+   },
+   {
+    "name": "Oversight and Investigations",
+    "thomas_id": "09",
+    "address": "2129 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-7502"
+   },
+   {
+    "name": "Financial Institutions",
+    "thomas_id": "20",
+    "address": "2129 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-7502"
+   },
+   {
+    "name": "Digital Assets, Financial Technology, and Artificial Intelligence",
+    "thomas_id": "21",
+    "address": "2129 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-7502"
+   },
+   {
+    "name": "National Security, Illicit Finance, and International Financial Institutions",
+    "thomas_id": "10",
+    "address": "2129 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-7502"
+   }
+  ],
+  "address": "2129 RHOB; Washington, DC 20515-6050",
+  "phone": "(202) 225-7502",
+  "jurisdiction": "The House Financial Services Committee has jurisdiction over issues pertaining to the economy, the banking system, housing, insurance, and securities and exchanges. Additionally, the Committee also has jurisdiction over monetary policy, international finance, international monetary organizations, and efforts to combat terrorist financing. The Committee oversees the Nation\u2019s economy through its oversight of the Federal Reserve Board and individual reserve banks, the Treasury, the production and distribution of currency, and the Nation\u2019s capital markets.",
+  "jurisdiction_source": "https://financialservices.house.gov/about/",
+  "youtube_id": "UCiGw0gRK-daU7Xv4oDMr9Hg"
+ },
+ {
+  "type": "house",
+  "name": "House Committee on Education and Workforce",
+  "url": "https://edlabor.house.gov/",
+  "minority_url": "https://republicans-edlabor.house.gov/",
+  "thomas_id": "HSED",
+  "house_committee_id": "ED",
+  "subcommittees": [
+   {
+    "name": "Early Childhood, Elementary, and Secondary Education",
+    "thomas_id": "14",
+    "address": "2176 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-4527"
+   },
+   {
+    "name": "Health, Employment, Labor, and Pensions",
+    "thomas_id": "02",
+    "address": "2176 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-4527"
+   },
+   {
+    "name": "Higher Education and Workforce Development",
+    "thomas_id": "13",
+    "address": "2176 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-4527"
+   },
+   {
+    "name": "Workforce Protections",
+    "thomas_id": "10",
+    "address": "2176 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-4527"
+   }
+  ],
+  "address": "2176 RHOB; Washington, DC 20515-6100",
+  "phone": "(202) 225-4527",
+  "jurisdiction": "The committee has legislative jurisdiction over matters related to higher and lower education, workforce development and protections, and health, employment, labor, and pensions.",
+  "jurisdiction_source": "https://edworkforce.house.gov/committee/subcommitteesjurisdictions.htm",
+  "youtube_id": "UCqAHNOSUqn0OByR-4vF81FQ"
+ },
+ {
+  "type": "house",
+  "name": "House Committee on Energy and Commerce",
+  "url": "https://energycommerce.house.gov/",
+  "minority_url": "https://republicans-energycommerce.house.gov/",
+  "thomas_id": "HSIF",
+  "house_committee_id": "IF",
+  "subcommittees": [
+   {
+    "name": "Commerce, Manufacturing, and Trade",
+    "thomas_id": "17",
+    "address": "2125 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-3641"
+   },
+   {
+    "name": "Communications and Technology",
+    "thomas_id": "16",
+    "address": "2125 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-3641"
+   },
+   {
+    "name": "Energy",
+    "thomas_id": "03",
+    "address": "2125 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-3641"
+   },
+   {
+    "name": "Health",
+    "thomas_id": "14",
+    "address": "2125 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-3641"
+   },
+   {
+    "name": "Oversight and Investigations",
+    "thomas_id": "02",
+    "address": "2125 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-3641"
+   },
+   {
+    "name": "Environment",
+    "thomas_id": "18",
+    "address": "2125 RHOB; Washington, DC 20515",
+    "phone": "(202) 225-3641"
+   }
+  ],
+  "address": "2125 RHOB; Washington, DC 20515-6115",
+  "phone": "(202) 225-3641",
+  "jurisdiction": "The House Committee on Energy and Commerce has legislative jurisdiction on matters related to telecommunications, consumer protection, food and drug safety, public health research, environmental quality, energy policy, and interstate and foreign commerce. It oversees multiple cabinet-level Departments and independent agencies, including the Departments of Energy, Health and Human Services, Commerce, and Transportation, as well as the Environmental Protection Agency, the Federal Trade Commission, the Food and Drug Administration, and the Federal Communications Commission.",
+  "jurisdiction_source": "https://energycommerce.house.gov/committee-history/",
+  "youtube_id": "UCCbD3bkHRcwiBsaL1lWE_QQ"
+ },
+ {
+  "type": "senate",
+  "name": "Senate Committee on Agriculture, Nutrition, and Forestry",
+  "url": "http://www.agriculture.senate.gov/",
+  "thomas_id": "SSAF",
+  "senate_committee_id": "SSAF",
+  "subcommittees": [
+   {
+    "name": "Commodities, Derivatives, Risk Management, and Trade",
+    "thomas_id": "13",
+    "wikipedia": "United States Senate Agriculture Subcommittee on Commodities, Markets, Trade and Risk Management"
+   },
+   {
+    "name": "Conservation, Forestry, Natural Resources, and Biotechnology",
+    "thomas_id": "14",
+    "wikipedia": "United States Senate Agriculture Subcommittee on Conservation, Forestry and Natural Resources"
+   },
+   {
+    "name": "Rural Development, Energy, and Credit",
+    "thomas_id": "15",
+    "wikipedia": "United States Senate Agriculture Subcommittee on Jobs, Rural Economic Growth and Energy Innovation"
+   },
+   {
+    "name": "Food and Nutrition, Specialty Crops, Organics, and Research",
+    "thomas_id": "16",
+    "wikipedia": "United States Senate Agriculture Subcommittee on Nutrition, Specialty Crops, Food and Agricultural Research"
+   },
+   {
+    "name": "Livestock, Dairy, Poultry, and Food Safety",
+    "thomas_id": "17",
+    "wikipedia": "United States Senate Agriculture Subcommittee on Livestock, Dairy, Poultry, Marketing and Agriculture Security"
+   }
+  ],
+  "rss_url": "http://www.ag.senate.gov/rss/feeds/?type=press&amp;groups=democrat",
+  "minority_rss_url": "http://www.ag.senate.gov/rss/feeds/?type=press&amp;groups=republican",
+  "wikipedia": "United States Senate Committee on Agriculture, Nutrition and Forestry",
+  "jurisdiction": "The Senate Committee on Agriculture has legislative jurisdiction over agriculture, food, and nutrition.",
+  "jurisdiction_source": "https://www.agriculture.senate.gov/about/jurisdiction"
+ },
+ {
+  "type": "senate",
+  "name": "Senate Committee on Appropriations",
+  "url": "http://www.appropriations.senate.gov/",
+  "thomas_id": "SSAP",
+  "senate_committee_id": "SSAP",
+  "subcommittees": [
+   {
+    "name": "Commerce, Justice, Science, and Related Agencies",
+    "thomas_id": "16",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Commerce, Justice, Science, and Related Agencies"
+   },
+   {
+    "name": "Energy and Water Development",
+    "thomas_id": "22",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Financial Services and General Government"
+   },
+   {
+    "name": "Financial Services and General Government",
+    "thomas_id": "23",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Financial Services and General Government"
+   },
+   {
+    "name": "Department of Homeland Security",
+    "thomas_id": "14",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Homeland Security"
+   },
+   {
+    "name": "Department of Interior, Environment, and Related Agencies",
+    "thomas_id": "17",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Interior, Environment, and Related Agencies"
+   },
+   {
+    "name": "Departments of Labor, Health and Human Services, and Education, and Related Agencies",
+    "thomas_id": "18",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Labor, Health and Human Services, Education, and Related Agencies"
+   },
+   {
+    "name": "Military Construction, Veterans Affairs, and Related Agencies",
+    "thomas_id": "19",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Military Construction, Veterans Affairs, and Related Agencies"
+   },
+   {
+    "name": "State, Foreign Operations, and Related Programs",
+    "thomas_id": "20",
+    "wikipedia": "United States Senate Appropriations Subcommittee on the Department of State, Foreign Operations, and Related Programs"
+   },
+   {
+    "name": "Transportation, Housing and Urban Development, and Related Agencies",
+    "thomas_id": "24",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Transportation, Housing and Urban Development, and Related Agencies"
+   },
+   {
+    "name": "Agriculture, Rural Development, Food and Drug Administration, and Related Agencies",
+    "thomas_id": "01",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Agriculture, Rural Development, Food and Drug Administration, and Related Agencies"
+   },
+   {
+    "name": "Department of Defense",
+    "thomas_id": "02",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Defense"
+   },
+   {
+    "name": "Legislative Branch",
+    "thomas_id": "08",
+    "wikipedia": "United States Senate Appropriations Subcommittee on Legislative Branch"
+   }
+  ],
+  "wikipedia": "United States Senate Committee on Appropriations",
+  "jurisdiction": "The Senate Committee on Appropriations is responsible for legislation allocating federal funds prior to expenditure from the treasury. Appropriations are generally limited to the levels set by the Budget Resolution drafted by the Senate Committee on the Budget. The Committee is also responsible for supplemental spending bills, which are sometimes needed in the middle of a fiscal year to compensate for emergency expenses.",
+  "jurisdiction_source": "https://www.appropriations.senate.gov/about/jurisdiction"
+ }
+]

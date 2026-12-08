@@ -43,6 +43,20 @@ tiingo_requests_per_hour = 50  # Tiingo's free tier
 enabled = true
 bootstrap_months = 6
 
+[congress]
+# Members of Congress and their trade reports (PTRs): the House Clerk and the Senate eFD, checked
+# daily (schedules.congress_daily). On first start the worker loads members and this year's
+# reports; `carney ingest backfill --source house` (or senate) loads history from start_date.
+enabled = true
+house = true
+senate = true
+# Requests per second to each site (at most 2).
+rate_limit = 1.0
+# A trade reported more than this many days after it happened is late (the STOCK Act's 45).
+late_days = 45
+# Load this many years before the current one on first start.
+bootstrap_years = 0
+
 [openfigi]
 # Maps 13F CUSIPs to tickers. Without a key: 250 CUSIPs a minute, so the first full mapping
 # (about 80,000 CUSIPs for 2020 onward) takes several nightly runs, most valuable first.

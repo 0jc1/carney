@@ -87,9 +87,21 @@ Phase 3 checked by hand on the dev database, December 2026:
   1280 px; the attempt log, form and run page also at a real 390 px viewport, with no horizontal
   overflow (see S-28).
 
+## Phase 4: Congress PTRs (House, then Senate), member pages, Congress template
+
+| # | Story | SRS | Status |
+|---|---|---|---|
+| S-29 | As a user, members of Congress are known with their chamber, state, district, party, terms and current committees, and every report's filer is matched to one. | CG-7 | ✅ |
+| S-30 | As a user, House trade reports (PTRs) since 2020 are loaded daily: each transaction's member, owner, asset, type, dates and amount range, with its reporting lag and late filings flagged; scanned reports are listed as unparsed. | CG-1 to CG-4, CG-8, ING-6 | ⬜ |
+| S-31 | As a user, the assets members traded are linked to companies and priced securities by ticker or name, and I review and override the ones that aren't. | ID-3, ID-4 | ⬜ |
+| S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ⬜ |
+| S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ⬜ |
+| S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ⬜ |
+| S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ⬜ |
+| S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ⬜ |
+
 ## Later phases (SRS Appendix A)
 
-- **Phase 4:** Congress PTRs (House, then Senate), member pages and templates (CG-1 to CG-8, UI-5).
 - **Phase 5:** Schedules 13D/G, Form 144, watchlists and alerts, parameter sweeps, polish (13D-1 to
   13D-3, 144-1, 144-2, AL-1 to AL-5, BT-10).
 
@@ -1036,3 +1048,31 @@ typed in the API (`BiasReport`).
   real 390 px mobile viewport (device emulation; Chrome won't open a window that narrow). There
   the run page, the attempt log, the form and the status page scroll only down: page width 390,
   nothing past the edge but table scrollers.
+
+### S-29 Members
+
+- Members (CG-7) come from the public-domain congress-legislators project
+  (`congress.members_url`): the current and historical legislators and the current committees
+  and their members, each archived. Members with a term ending after `general.start_date` are
+  kept (803 for 2020 onward): `politician` (Bioguide ID, names, the latest term's chamber,
+  state, district and party, serving now), `politician_term` (every term since, with dates) and
+  `politician_committee` (current full-committee seats and titles; no free source has their
+  history). Migration `0010`.
+- Requests to Congress sites go through `net/congress.py`: one client per site, paced by its own
+  database limiter (`congress.rate_limit`, 1 a second by default, at most 2), with a generic
+  User-Agent (the SEC contact goes only to the SEC). A 403 is not retried: these sites use it to
+  refuse automated access, which carney does not work around (NF-C2).
+- Filers (`members.MemberIndex.match`): a House filer by the state and district on their report
+  and the last name, for terms covering the filing date (with 90 days' grace after a term); then
+  by last name in the state; a senator by last name, state when known, and term dates. Two
+  members of one name are told apart by first name or nickname ("Richard W." is Rick Allen).
+  Names are compared without accents, punctuation, honorifics or suffixes, and a compound last
+  name matches either part ("Wasserman Schultz"). A filer matching no one gets a member row of
+  their own without a Bioguide ID (`resolve_filer`), reused for their later reports.
+- `carney ingest members` (or the `carney.congress.members` job) loads them; the daily Congress
+  jobs refresh them weekly.
+- Tests (`tests/unit/test_congress_members.py`, `tests/integration/test_congress_members.py`,
+  fixtures trimmed from the real files): terms since the start date only, members who left
+  before it left out, committees without subcommittees, names, matching by seat, by state, by
+  first name and within a term's grace; loading, refreshing again, refreshing when stale, and
+  filers matched or given their own row.

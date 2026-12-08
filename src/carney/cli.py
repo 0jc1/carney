@@ -426,6 +426,37 @@ def ingest_cusips(
     _ingest(_Pipeline(mapping, "carney.cusips.", "CUSIPs"), "map", params, body, header=False)
 
 
+def _congress(source: str, kind: str, params: dict, body: Callable[..., None]) -> None:
+    """Run a Congress pipeline in this process (no SEC User-Agent needed)."""
+    from carney.db.engine import get_engine
+    from carney.ingest.runs import RunCancelled, start_run
+    from carney.sources.congress.context import open_congress
+
+    settings = _settings()
+    engine = get_engine()
+    try:
+        with (
+            open_congress(settings, engine) as ctx,
+            start_run(engine, source=source, kind=kind, triggered_by="cli", params=params) as run,
+        ):
+            body(ctx, run)
+    except (KeyboardInterrupt, RunCancelled):
+        typer.secho("stopped; run the command again to resume", fg=typer.colors.YELLOW, err=True)
+        raise typer.Exit(130) from None
+    typer.echo(json.dumps(run.stats, indent=2, sort_keys=True, default=str))
+
+
+@ingest_app.command("members")
+def ingest_members(queue: QueueOption = False) -> None:
+    """Load members of Congress, their terms and committees (the daily jobs do it weekly)."""
+    if queue:
+        _enqueue("carney.congress.members")
+        return
+    from carney.sources.congress import members
+
+    _congress(members.SOURCE, "refresh", {}, members.refresh)
+
+
 @rebuild_app.command("13f")
 def rebuild_13f(
     quarter: Annotated[

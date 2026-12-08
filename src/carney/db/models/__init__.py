@@ -1,6 +1,7 @@
 """All ORM models. Importing this package registers every table on ``Base.metadata``."""
 
 from carney.db.models.backtest import RunEquityPoint, RunTrade, StrategyRun
+from carney.db.models.congress import Politician, PoliticianCommittee, PoliticianTerm
 from carney.db.models.entities import Filer, Issuer, IssuerTicker
 from carney.db.models.filings import Filing, FilingOwner, SecIndexEntry
 from carney.db.models.form13f import (
@@ -30,6 +31,9 @@ __all__ = [
     "IssuerTicker",
     "ManagerQuarter13F",
     "ParseError",
+    "Politician",
+    "PoliticianCommittee",
+    "PoliticianTerm",
     "PriceBar",
     "PriceSeries",
     "Quarter13F",
