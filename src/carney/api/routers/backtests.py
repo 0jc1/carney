@@ -140,6 +140,39 @@ class Report(BaseModel):
     final_equity: float
 
 
+class Tally(BaseModel):
+    count: int
+    #: Dollars disclosed (trade value, 13F position value).
+    value: float
+
+
+class DataSkipped(Tally):
+    #: Shares of all signals, by count and by dollars.
+    share: float | None
+    value_share: float | None
+
+
+class BiasReport(BaseModel):
+    """What the run couldn't trade, and why (BT-8)."""
+
+    #: Every decision item: a security a decision wanted to buy.
+    signals: Tally
+    #: By outcome: entered; skipped for data (unresolved, no_prices, price_mismatch, no_bar);
+    #: skipped by the strategy's rules (capacity, already_held); pending (public too late).
+    outcomes: dict[str, Tally]
+    #: Skipped for data reasons, together.
+    data_skipped: DataSkipped
+    #: Positions closed, by reason (hold, rebalance, missing_prices, write_off).
+    exits: dict[str, int]
+    #: How positions whose prices stopped were closed: last_price | zero.
+    on_missing_prices: str
+    #: Documents that failed to fetch or parse (unresolved), per source, filed in the run's
+    #: years: their disclosures are missing from the run.
+    unparsed: dict[str, int]
+    #: Standing notes: survivorship bias of free price data, and the strategy's own.
+    notes: list[str]
+
+
 class RunSummary(BaseModel):
     id: int
     strategy: str
@@ -169,8 +202,8 @@ class RunDetail(RunSummary):
     snapshot: dict[str, Any]
     #: Each calendar year's return: ``year``, ``strategy``, ``as_held`` and each benchmark.
     yearly: list[dict[str, int | float | None]]
-    #: Signals skipped and why (BT-8).
-    bias: dict[str, Any]
+    #: Signals skipped and why (BT-8); null until the run succeeds.
+    bias: BiasReport | None
 
 
 class RunQueued(BaseModel):
@@ -192,7 +225,12 @@ def _summary(
 ) -> Any:
     tried = attempts.get(run.id, runner.Attempts(0, 0))
     extra = (
-        {"params": run.params, "snapshot": run.snapshot, "yearly": run.yearly, "bias": run.bias}
+        {
+            "params": run.params,
+            "snapshot": run.snapshot,
+            "yearly": run.yearly,
+            "bias": BiasReport.model_validate(run.bias) if run.bias.get("signals") else None,
+        }
         if cls is RunDetail
         else {}
     )

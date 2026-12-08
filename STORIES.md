@@ -56,7 +56,7 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 | S-21 | As a user, a backtest engine fills each decision no earlier than the first open after its disclosure was public, with costs, slippage, position sizing and limits, total-return prices, and delisted securities sold or written off; tests prove it can't look ahead. | BT-1, BT-3, BT-4, BT-11, NF-M3 | ✅ |
 | S-22 | As a user, every backtest is stored for good with its parameters and the data it saw, runs in the background with progress and can be cancelled, and the log shows how many variants I have tried. | BT-7, BT-13, AD-2 | ✅ |
 | S-23 | As a user, a backtest reports its equity curve against benchmarks and its returns, risk and trading statistics, year by year, with the holdout period shown apart as the only out-of-sample evidence. | BT-5, BT-6 | ✅ |
-| S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ⬜ |
+| S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ✅ |
 | S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ⬜ |
 | S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ⬜ |
 | S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ⬜ |
@@ -829,3 +829,29 @@ changes, and summarizes them per manager and per security (13F-5, NF-R2).
   for doubled returns, a constant daily alpha, a benchmark starting late, the split, train and
   holdout chaining to the whole, excess return and exposure, turnover, trades by period, as-held,
   years; and the API's report with a holdout (`test_backtests_api.py`).
+
+### S-24 Bias report
+
+`carney/backtest/bias.py` builds each run's bias report (BT-8), saved in `strategy_run.bias` and
+typed in the API (`BiasReport`).
+
+- Every decision item (a security a decision wanted to buy) has one outcome, counted by item and
+  by the dollars disclosed:
+  - entered;
+  - skipped for data reasons: `unresolved` (no security for what was disclosed), `no_prices`
+    (no price history, PX-4), `price_mismatch` (prices that probably belong to another security),
+    `no_bar` (no price within 6 days of entry);
+  - skipped by the strategy's rules: `capacity` (every slot taken, or no cash), `already_held`
+    (its hold extended);
+  - `pending`: public too late for the period.
+- The data skips together, with their share of all signals by count and by value.
+- Exits by reason, and how positions whose prices stopped were closed (last price or zero).
+- Unparsed documents: unresolved fetch and parse failures of the strategy's sources (a strategy
+  names them in `sources`) whose accession numbers date from the run's years. Their disclosures
+  are missing from the run.
+- Standing notes: free price data lacks most delisted securities, so results lean optimistic
+  (survivorship, SRS Q-1); prices are total return. Strategies add their own (S-26: CUSIP
+  mappings use today's knowledge).
+- Tests (`tests/unit/test_backtest_bias.py`, `test_backtests_api.py`): every outcome counted by
+  item and value, shares, an empty run; unparsed documents of the run's years only, unresolved
+  only.

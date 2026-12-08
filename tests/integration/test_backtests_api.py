@@ -47,6 +47,7 @@ class Fixed(Strategy):
     title = "Fixed signals"
     description = "Buys the given tickers on the given public dates."
     Params = FixedParams
+    sources = ("sec-insider",)
 
     def decisions(self, ctx: DataContext, params: FixedParams) -> Iterable[Decision]:  # type: ignore[override]
         ids = dict(ctx.session.execute(text("SELECT ticker, id FROM security")).all())
@@ -361,3 +362,32 @@ def test_the_report_has_train_holdout_and_yearly_returns(
     ]
     listed = client.get("/api/backtests").json()["items"][0]
     assert listed["metrics"]["periods"]["full"]["total_return"] == periods["full"]["total_return"]
+
+
+def test_the_bias_report_counts_unparsed_documents_of_the_run_years(
+    client: TestClient, market: Engine, settings: Settings
+) -> None:
+    with market.begin() as conn:
+        for key, resolved in [
+            ("0000000001-25-000001", None),
+            ("0000000001-25-000002", None),
+            ("0000000001-25-000003", "2025-06-01"),  # fixed since
+            ("0000000001-19-000001", None),  # another year
+            ("not-an-accession", None),
+        ]:
+            conn.execute(
+                text(
+                    "INSERT INTO parse_error (source, document_key, stage, error_type, message, "
+                    "resolved_at) VALUES ('sec-insider', :key, 'parse', 'X', 'bad', :resolved)"
+                ),
+                {"key": key, "resolved": resolved},
+            )
+    run_id = queue(client)
+    runner.execute(market, settings, run_id)
+    report = client.get(f"/api/backtests/{run_id}").json()["bias"]
+    assert report["unparsed"] == {"sec-insider": 2}
+    assert report["signals"]["count"] == 6
+    assert report["data_skipped"]["count"] == 3
+    assert report["exits"] == {"hold": 1, "missing_prices": 1}
+    assert report["on_missing_prices"] == "last_price"
+    assert "survivorship" in report["notes"][0]

@@ -25,6 +25,7 @@ from typing import Any, get_origin
 from sqlalchemy import Engine, delete, func, insert, select, text, update
 from sqlalchemy.orm import Session
 
+from carney.backtest import bias
 from carney.backtest import engine as sim
 from carney.backtest.interface import (
     NO_PRICES,
@@ -313,6 +314,8 @@ class Outcome:
     snapshot: dict[str, Any]
     params: RunParams
     notes: list[str]
+    #: Unresolved parse failures of the strategy's sources (BT-8).
+    unparsed: dict[str, int]
 
 
 def _benchmark_ids(session: Session, tickers: list[str]) -> dict[str, int]:
@@ -475,6 +478,7 @@ def _simulate(session: Session, settings: Settings, run_id: int, progress: Progr
         snapshot=snap,
         params=params,
         notes=ctx.notes,
+        unparsed=bias.unparsed(session, strategy.sources, params.start, end),
     )
 
 
@@ -561,12 +565,11 @@ def _save(session: Session, run_id: int, outcome: Outcome) -> None:
             snapshot=outcome.snapshot,
             metrics=metrics,
             yearly=by_year,
-            bias={
-                "outcomes": {
-                    k: {"count": v.count, "value": v.value} for k, v in r.outcomes.items()
-                },
-                "exits": r.exits,
-                "notes": outcome.notes,
-            },
+            bias=bias.report(
+                r,
+                on_missing_prices=outcome.params.on_missing_prices,
+                unparsed_documents=outcome.unparsed,
+                notes=outcome.notes,
+            ),
         )
     )

@@ -836,6 +836,30 @@ export interface components {
 			volatility: number | null;
 		};
 		/**
+		 * BiasReport
+		 * @description What the run couldn't trade, and why (BT-8).
+		 */
+		BiasReport: {
+			data_skipped: components['schemas']['DataSkipped'];
+			/** Exits */
+			exits: {
+				[key: string]: number;
+			};
+			/** Notes */
+			notes: string[];
+			/** On Missing Prices */
+			on_missing_prices: string;
+			/** Outcomes */
+			outcomes: {
+				[key: string]: components['schemas']['Tally'];
+			};
+			signals: components['schemas']['Tally'];
+			/** Unparsed */
+			unparsed: {
+				[key: string]: number;
+			};
+		};
+		/**
 		 * ChartBar
 		 * @description One day, adjusted for later splits.
 		 */
@@ -1116,6 +1140,17 @@ export interface components {
 			 * @default false
 			 */
 			retry_not_found: boolean;
+		};
+		/** DataSkipped */
+		DataSkipped: {
+			/** Count */
+			count: number;
+			/** Share */
+			share: number | null;
+			/** Value */
+			value: number;
+			/** Value Share */
+			value_share: number | null;
 		};
 		/**
 		 * EquityCurves
@@ -2298,10 +2333,7 @@ export interface components {
 		/** RunDetail */
 		RunDetail: {
 			attempts: components['schemas']['Attempts'];
-			/** Bias */
-			bias: {
-				[key: string]: unknown;
-			};
+			bias: components['schemas']['BiasReport'] | null;
 			/**
 			 * Created At
 			 * Format: date-time
@@ -2542,6 +2574,13 @@ export interface components {
 			};
 			/** Title */
 			title: string;
+		};
+		/** Tally */
+		Tally: {
+			/** Count */
+			count: number;
+			/** Value */
+			value: number;
 		};
 		/** TickerSpan */
 		TickerSpan: {
