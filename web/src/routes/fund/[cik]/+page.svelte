@@ -333,7 +333,10 @@
 				/>
 				<p class="text-xs text-muted-foreground">
 					Values are as reported at each quarter’s end (corrected when a filing’s units were off).
-					How copying this fund would have performed arrives with backtests (phase 3).
+					<a href="/backtests/new?strategy=fund_copy&manager={detail.cik}" class="underline">
+						Backtest copying this fund
+					</a>: buying its holdings the day after each report was filed, next to holding them from
+					the quarter’s end.
 				</p>
 			</section>
 		{/if}

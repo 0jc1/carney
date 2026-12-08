@@ -58,7 +58,7 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 | S-23 | As a user, a backtest reports its equity curve against benchmarks and its returns, risk and trading statistics, year by year, with the holdout period shown apart as the only out-of-sample evidence. | BT-5, BT-6 | ✅ |
 | S-24 | As a user, each backtest says how many signals it skipped and why (no prices, unresolved securities, unparsed documents, capacity), with a standing note on survivorship bias. | BT-8 | ✅ |
 | S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ✅ |
-| S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ⬜ |
+| S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ✅ |
 | S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ⬜ |
 | S-28 | As a user, I start, follow, read and compare backtests in the UI, with the notice that backtests don't predict future results. | BT-5 to BT-7, BT-12, BT-13, NF-C3, NF-U2 | ⬜ |
 
@@ -895,3 +895,51 @@ typed in the API (`BiasReport`).
   filing counted once from the amendment, a joint filing counted once; the screener's filters,
   paging and CSV; a backtest entering the day after the cluster, or the same day when accepted
   before the open.
+
+### S-26 13F templates and "as-held"
+
+- Holdings as known on a day (BT-1, `carney/backtest/data13f.py`): a manager's report for a
+  quarter is its filings with `effective_from <= day < effective_to` (filed dates, set when
+  amendments are resolved). A restatement counts from its filing date, a new-holdings amendment
+  adds its rows from its own, and a late filer is missing until it filed. Long positions only
+  (shares and principal amounts; options left out, 13F-4), in dollars after units and unit fixes,
+  keyed by security like the derived tables. 13F rows carry no acceptance time, so entry is at the
+  first open after the filed date, never the period end.
+- Templates (`backtest/strategies/form13f.py`), each rebalancing to target weights:
+  - `fund_copy` (BT-2b): one manager's latest report, at the first open after each new report or
+    amendment of the latest quarter (a late amendment of an older quarter changes nothing).
+    `as_weighted` keeps the weight of holdings that can't be priced in cash; `scaled` spreads it
+    over the rest. `max_holdings` copies only the largest. A report already public when the run
+    starts is bought on its first day.
+  - `multi_fund_copy` (BT-2c): several managers' latest reports combined whenever one files: each
+    fund's portfolio equally, by fund size, or each security by how many of the funds hold it.
+  - `consensus_top_n` (BT-2d): once a quarter, `days_after_quarter` (default 45, the deadline)
+    after its end, the top N securities by managers holding their shares among the reports public
+    that day, equal or by dollars, optionally only managers reporting at least `min_aum`.
+  - CIKs may be given with or without leading zeros; an unknown one fails the run with its CIK.
+- Counting a whole quarter's holders as of a day takes about 8 s on a full EDGAR quarter, so the
+  consensus counts candidates only, exactly as of the day: today's most widely held (three times
+  N, at least N + 50), and any security whose holders today plus its holders in since-superseded
+  filings reach the last candidate's count (only those filings can have held something that has
+  fewer holders now). The answer stands when its last place had more holders than that, and
+  otherwise the whole quarter is counted. On the dev database the two always agreed (two quarters,
+  three days, top 10, 20 and 50).
+- As-held (BT-9): each quarter's holdings, in the last version the copier saw, entered at the first
+  open after the quarter end with no costs: the `as_held` series, which no copier could get.
+- Bias report: unmapped CUSIPs count as unresolved, by number and value; the run's notes say that
+  CUSIP mappings and unit fixes are today's.
+- Fund page: "Backtest copying this fund" opens the new-backtest form for `fund_copy` with the
+  manager.
+- Live, on the dev database (13F quarters 2026-03-31 and 2026-06-30, prices for few securities):
+  `fund_copy` of Berkshire Hathaway in 0.1 s (bought AAPL on 2026-05-18, the Monday after its
+  report was filed on Friday 2026-05-15; 51 holdings without prices, 5 unmapped);
+  `multi_fund_copy` in 0.1 s; `consensus_top_n` (top 20) in 3.8 s, about 1.2 s a quarter with
+  the candidates, so about 35 s for 2020 to now (NF-P5).
+- Tests (`tests/integration/test_backtest_13f.py`): a restatement invisible before its filing
+  date; a new-holdings amendment adding from its own; a report public before the start; the
+  largest holdings only; as-held from each quarter's last version; the three multi-fund
+  weightings; a late filer missing from the consensus until it filed, with and without the
+  candidates and when they don't settle it; once-a-quarter consensus decisions; a full run
+  entering the day after each filing, with as-held entering at the quarter end and catching a
+  jump the copier missed; as-weighted at 90% invested with an unmapped holding, scaled at 100%;
+  an unknown manager.
