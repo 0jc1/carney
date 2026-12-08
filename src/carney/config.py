@@ -173,8 +173,21 @@ class PriceSettings(BaseModel):
         return list(dict.fromkeys(symbol.strip().upper().replace(".", "-") for symbol in v))
 
 
+class Form13FSettings(BaseModel):
+    """Institutional holdings from Form 13F (13F-1 to 13F-6)."""
+
+    #: Ingest 13F filings on the schedule and on first start. Explicit commands work either way.
+    enabled: bool = True
+    #: First start loads 13F filings filed in this many months before today: 6 covers the last
+    #: two filing deadlines (45 days after each quarter end), so the last two quarters.
+    bootstrap_months: int = Field(default=6, ge=1, le=60)
+
+
 class OpenFigiSettings(BaseModel):
+    #: Optional free key: 100 CUSIPs a request and a 10x faster rate.
     api_key: SecretStr | None = None
+    #: Each mapping run stops after this long and continues on the next run (SRS Q-3).
+    max_minutes_per_run: int = Field(60, ge=1, le=24 * 60)
 
 
 class Settings(BaseSettings):
@@ -192,6 +205,7 @@ class Settings(BaseSettings):
     server: ServerSettings = Field(default_factory=ServerSettings)
     schedules: ScheduleSettings = Field(default_factory=ScheduleSettings)
     prices: PriceSettings = Field(default_factory=PriceSettings)
+    form13f: Form13FSettings = Field(default_factory=Form13FSettings)
     openfigi: OpenFigiSettings = Field(default_factory=OpenFigiSettings)
 
     @model_validator(mode="after")

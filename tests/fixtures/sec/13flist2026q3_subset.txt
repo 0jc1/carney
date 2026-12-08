@@ -1,0 +1,20 @@
+B38564108*CMB.TECH NV                   SHS                                    E
+B38564908 CMB.TECH NV                   CALL                                   E
+B38564958 CMB.TECH NV                   PUT                                    E
+00370M103*ABIVAX SA                     SPONSORED ADS                          E
+00768Y438*ADVISORSHARES TR              Q DYNAMIC GROWTH                       E
+00768Y908 ADVISORSHARES TR              CALL                                   E
+00768Y958 ADVISORSHARES TR              PUT                                    E
+02079K305*ALPHABET INC                  CAP STK CL A                           E
+02156K103*OPTIMUM COMMUNICATIONS INC    CL A                                   E
+037833100*APPLE INC                     COM                                    E
+084670702*BERKSHIRE HATHAWAY INC DEL    CL B NEW                               E
+12769G100*CAESARS ENTERTAINMENT INC NE  COM                                    E
+278768106*ECHOSTAR CORP                 CL A                                   E
+37940XAU6 GLOBAL PMTS INC               NOTE  1.500% 3/0                       E
+82706C108*SILICON MOTION TECHNOLOGY CO  SPONSORED ADR                          E
+86800UAF1 SUPER MICRO COMPUTER INC      NOTE         6/1                       E
+F70289107 PASQAL HLDG SA                ORDINARY SHARE             *A*         E
+F70289115 PASQAL HLDG SA                *W EXP 08/28/203           *A*         E
+G0131Y100 AGRICULTURE & NAT SOL ACQ CO  SHS CL A                   *D*         E
+G0131Y118 AGRICULTURE & NAT SOL ACQ CO  *W EXP 10/01/202           *D*         E

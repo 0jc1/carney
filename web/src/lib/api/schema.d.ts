@@ -55,6 +55,68 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/cusips': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Cusips
+		 * @description CUSIP mappings, most valuable first. ``view``: review (not found, invalid, low confidence
+		 *     and delisted, without an override), all, or overrides.
+		 */
+		get: operations['list_cusips_api_cusips_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/cusips/{cusip}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get Cusip */
+		get: operations['get_cusip_api_cusips__cusip__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/cusips/{cusip}/override': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Put Override
+		 * @description Map a CUSIP by hand (ID-4); applied now, and kept through later mapping runs.
+		 */
+		put: operations['put_override_api_cusips__cusip__override_put'];
+		post?: never;
+		/**
+		 * Delete Override
+		 * @description Remove an override: the CUSIP is looked up again on the next mapping run.
+		 */
+		delete: operations['delete_override_api_cusips__cusip__override_delete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/failures': {
 		parameters: {
 			query?: never;
@@ -252,6 +314,67 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/issuers/{cik}/holders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Issuer Holders
+		 * @description The managers holding one of the company's securities in a quarter (and those that sold
+		 *     out of it since the last), with their changes; paged and sorted on the server.
+		 */
+		get: operations['issuer_holders_api_issuers__cik__holders_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/issuers/{cik}/holders.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Issuer Holders Csv
+		 * @description Every matching holder of the quarter (up to 100,000) as CSV.
+		 */
+		get: operations['issuer_holders_csv_api_issuers__cik__holders_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/issuers/{cik}/ownership': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Issuer Ownership
+		 * @description The company's institutional holders by quarter, from 13F reports.
+		 */
+		get: operations['issuer_ownership_api_issuers__cik__ownership_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/jobs': {
 		parameters: {
 			query?: never;
@@ -290,6 +413,106 @@ export interface paths {
 		 * @description Cancel a queued job, or ask a running one to stop at its next heartbeat.
 		 */
 		post: operations['cancel_job_api_jobs__job_id__cancel_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Detail
+		 * @description A 13F manager: its quarters (newest first), other managers named, and its latest notice.
+		 */
+		get: operations['manager_detail_api_managers__cik__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}/holdings': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Holdings
+		 * @description The manager's positions in a quarter with their changes, paged and sorted on the server.
+		 */
+		get: operations['manager_holdings_api_managers__cik__holdings_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}/holdings.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Holdings Csv
+		 * @description Every matching position of the quarter (up to 100,000) as CSV.
+		 */
+		get: operations['manager_holdings_csv_api_managers__cik__holdings_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}/positions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Position
+		 * @description One position's history across every quarter the manager reported it.
+		 */
+		get: operations['manager_position_api_managers__cik__positions_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/managers/{cik}/sectors': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Manager Sectors
+		 * @description Long value by SIC major group, largest first.
+		 */
+		get: operations['manager_sectors_api_managers__cik__sectors_get'];
+		put?: never;
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -353,6 +576,47 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/screeners/13f': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Consensus Screener
+		 * @description Securities by how many managers held them (held), net dollars bought (bought) or sold
+		 *     (sold), or how many opened a new position (new).
+		 */
+		get: operations['consensus_screener_api_screeners_13f_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/screeners/13f.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Consensus Screener Csv
+		 * @description Every matching security (up to 100,000) as CSV.
+		 */
+		get: operations['consensus_screener_csv_api_screeners_13f_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/search': {
 		parameters: {
 			query?: never;
@@ -362,7 +626,7 @@ export interface paths {
 		};
 		/**
 		 * Search Entities
-		 * @description Companies and insiders by name (every word, any order), ticker or CIK.
+		 * @description Companies, insiders and 13F managers by name (every word, any order), ticker or CIK.
 		 */
 		get: operations['search_entities_api_search_get'];
 		put?: never;
@@ -440,6 +704,105 @@ export interface components {
 			/** Ratio */
 			ratio: number;
 		};
+		/**
+		 * Completeness
+		 * @description How many of the quarter's reports are in. 13F reports are due 45 days after the quarter's
+		 *     end, so a recent quarter's numbers move as filings arrive.
+		 */
+		Completeness: {
+			/** Days Since End */
+			days_since_end: number;
+			/**
+			 * Deadline
+			 * Format: date
+			 */
+			deadline: string;
+			/** Latest Complete */
+			latest_complete: string | null;
+			/** Managers */
+			managers: number;
+			/** Past Deadline */
+			past_deadline: boolean;
+			/** Previous Managers */
+			previous_managers: number;
+		};
+		/** ConsensusPage */
+		ConsensusPage: {
+			completeness: components['schemas']['Completeness'];
+			/** Items */
+			items: components['schemas']['ConsensusRow'][];
+			/** Kind */
+			kind: string;
+			/**
+			 * Previous
+			 * Format: date
+			 */
+			previous: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Quarters */
+			quarters: string[];
+			/** Total */
+			total: number;
+			view: components['schemas']['View'];
+		};
+		/**
+		 * ConsensusRow
+		 * @description A security in the quarter, by kind. Holder counts are managers; ``bought`` and ``sold``
+		 *     are dollars traded by managers that filed both quarters, at each one's implied price
+		 *     (a sale capped at the position's value the quarter before).
+		 */
+		ConsensusRow: {
+			/** Added */
+			added: number;
+			/** Bought */
+			bought: number;
+			/** Cusip */
+			cusip: string | null;
+			/** First Report */
+			first_report: number;
+			/** Flags */
+			flags: string[];
+			/** Holders */
+			holders: number;
+			/** Issuer Cik */
+			issuer_cik: string | null;
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string | null;
+			/** Net */
+			net: number;
+			/** New Holders */
+			new_holders: number;
+			/** Position Key */
+			position_key: string;
+			/** Prev Holders */
+			prev_holders: number;
+			/** Prev Shares */
+			prev_shares: number;
+			/** Prev Value */
+			prev_value: number;
+			/** Reduced */
+			reduced: number;
+			/** Shares */
+			shares: number;
+			/** Sold */
+			sold: number;
+			/** Sold Out */
+			sold_out: number;
+			/** Split Factor */
+			split_factor: number;
+			/** Ticker */
+			ticker: string | null;
+			/** Unchanged */
+			unchanged: number;
+			/** Value */
+			value: number;
+		};
 		/** Coverage */
 		Coverage: {
 			/** Datasets Through */
@@ -451,6 +814,120 @@ export interface components {
 			 * Format: date
 			 */
 			start_date: string;
+		};
+		/** CusipCoverage */
+		CusipCoverage: {
+			/**
+			 * At
+			 * Format: date-time
+			 */
+			at: string;
+			/** Linked */
+			linked: number;
+			/** Mapped */
+			mapped: number;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Value */
+			value: number;
+		};
+		/** CusipMapping */
+		CusipMapping: {
+			/** Attempted At */
+			attempted_at: string | null;
+			/** Attempts */
+			attempts: number;
+			/** Confidence */
+			confidence: string | null;
+			/** Cusip */
+			cusip: string;
+			/** Exchange */
+			exchange: string | null;
+			/** Figi */
+			figi: string | null;
+			/** Figi Name */
+			figi_name: string | null;
+			/** First Quarter */
+			first_quarter: string | null;
+			/** Holders */
+			holders: number | null;
+			issuer: components['schemas']['IssuerRef'] | null;
+			/** Last Quarter */
+			last_quarter: string | null;
+			/** Linked */
+			linked: boolean;
+			/** List Class */
+			list_class: string | null;
+			/** List Name */
+			list_name: string | null;
+			/** Market Sector */
+			market_sector: string | null;
+			/** Name */
+			name: string | null;
+			/** Note */
+			note: string | null;
+			override: components['schemas']['Override'] | null;
+			/** Security Type */
+			security_type: string | null;
+			/** Source */
+			source: string | null;
+			/** Status */
+			status: string;
+			/** Ticker */
+			ticker: string | null;
+			/** Title Of Class */
+			title_of_class: string | null;
+			/** Value */
+			value: number | null;
+		};
+		/** CusipPage */
+		CusipPage: {
+			/** Items */
+			items: components['schemas']['CusipMapping'][];
+			/** Total */
+			total: number;
+		};
+		/**
+		 * CusipStatus
+		 * @description CUSIP -> ticker mapping for 13F holdings (ID-1 to ID-4).
+		 */
+		CusipStatus: {
+			/** Counts */
+			counts: {
+				[key: string]: number;
+			};
+			coverage: components['schemas']['CusipCoverage'] | null;
+			last_run: components['schemas']['Run'] | null;
+			last_success: components['schemas']['Run'] | null;
+			/** Low Confidence */
+			low_confidence: number;
+			/** Openfigi Key */
+			openfigi_key: boolean;
+			/** Overrides */
+			overrides: number;
+			/** Running */
+			running: components['schemas']['Run'][];
+		};
+		/**
+		 * CusipsMap
+		 * @description Map 13F CUSIPs to tickers: pending ones, most valuable first (the 13F jobs do this too).
+		 */
+		CusipsMap: {
+			/** Cusips */
+			cusips?: string[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'cusips-map';
+			/**
+			 * Retry Not Found
+			 * @default false
+			 */
+			retry_not_found: boolean;
 		};
 		/**
 		 * Failure
@@ -540,8 +1017,12 @@ export interface components {
 			cik: string;
 			/** Companies */
 			companies: components['schemas']['Relationship'][];
+			/** Has Insider Filings */
+			has_insider_filings: boolean;
 			/** Id */
 			id: number;
+			/** Is Manager */
+			is_manager: boolean;
 			/** Kind */
 			kind: string;
 			/** Latest Public Date */
@@ -616,6 +1097,250 @@ export interface components {
 			/** Url */
 			url: string | null;
 		};
+		/**
+		 * Form13FBackfill
+		 * @description Load 13F history from the SEC's data sets, then per filing after the latest one.
+		 */
+		Form13FBackfill: {
+			/**
+			 * Force
+			 * @default false
+			 */
+			force: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * Form13FBootstrap
+		 * @description Load the 13F filings of the last few months: the last two quarters (done automatically
+		 *     on first start).
+		 */
+		Form13FBootstrap: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-bootstrap';
+			/** Months */
+			months?: number | null;
+		};
+		/**
+		 * Form13FCatchUp
+		 * @description Read the daily indexes since the last pass and load missing 13F filings (the nightly
+		 *     job).
+		 */
+		Form13FCatchUp: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-catch-up';
+		};
+		/**
+		 * Form13FLatest
+		 * @description Read EDGAR's latest-filings feed and load new 13F filings (the hourly job).
+		 */
+		Form13FLatest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-latest';
+		};
+		/**
+		 * Form13FRebuild
+		 * @description Rebuild the derived 13F tables (changes, unit checks, summaries): the quarters that
+		 *     changed, the given ones, or every one (the 13F jobs do this after loading).
+		 */
+		Form13FRebuild: {
+			/**
+			 * Everything
+			 * @default false
+			 */
+			everything: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-rebuild';
+			/** Quarters */
+			quarters?: string[] | null;
+		};
+		/**
+		 * Form13FReparse
+		 * @description Parse archived 13F filings again, without downloading them.
+		 */
+		Form13FReparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * Form13FRetry
+		 * @description Retry 13F failures now: fetch again, or parse the archived copy again.
+		 */
+		Form13FRetry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form13f-retry';
+		};
+		/** FundFiling */
+		FundFiling: {
+			/** Accession */
+			accession: string;
+			/** Amendment No */
+			amendment_no: number | null;
+			/** Confidential Omitted */
+			confidential_omitted: boolean | null;
+			/** Current */
+			current: boolean;
+			/** Effective Type */
+			effective_type: string | null;
+			/** Entry Total */
+			entry_total: number | null;
+			/**
+			 * Filed Date
+			 * Format: date
+			 */
+			filed_date: string;
+			/** Flags */
+			flags: string[];
+			/** Form Type */
+			form_type: string;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Report Type */
+			report_type: string;
+			/** Unit Fix */
+			unit_fix: number;
+			/** Url */
+			url: string | null;
+			/** Value Total */
+			value_total: number | null;
+			/** Value Unit */
+			value_unit: number;
+		};
+		/**
+		 * FundHolding
+		 * @description One position in the quarter, with its change from the quarter before (13F-5). Values in
+		 *     dollars; ``weight`` is the share of the long value (shares and principal amounts only).
+		 */
+		FundHolding: {
+			/** Change */
+			change: string;
+			/** Change Pct */
+			change_pct: number | null;
+			/** Change Shares */
+			change_shares: number | null;
+			/** Cusip */
+			cusip: string | null;
+			/** Issuer Cik */
+			issuer_cik: string | null;
+			/** Issuer Name */
+			issuer_name: string | null;
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string | null;
+			/** Position Key */
+			position_key: string;
+			/** Prev Shares */
+			prev_shares: number;
+			/** Prev Value */
+			prev_value: number;
+			/** Shares */
+			shares: number;
+			/** Split Factor */
+			split_factor: number;
+			/** Ticker */
+			ticker: string | null;
+			/** Title Of Class */
+			title_of_class: string | null;
+			/** Value */
+			value: number;
+			/** Weight */
+			weight: number | null;
+		};
+		/**
+		 * FundQuarter
+		 * @description One quarter of the manager's reports, summarized (values in dollars, corrected for
+		 *     units). ``quarter`` is the period of report; the public dates are when the filings were.
+		 */
+		FundQuarter: {
+			/** Added */
+			added: number;
+			/** Bought */
+			bought: number | null;
+			/**
+			 * First Public
+			 * Format: date
+			 */
+			first_public: string;
+			/** Flags */
+			flags: string[];
+			/** Has Previous */
+			has_previous: boolean;
+			/**
+			 * Last Public
+			 * Format: date
+			 */
+			last_public: string;
+			/** Long Value */
+			long_value: number;
+			/** New Positions */
+			new_positions: number;
+			/** Options */
+			options: number;
+			/** Positions */
+			positions: number;
+			/** Prev Long Value */
+			prev_long_value: number | null;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Reduced */
+			reduced: number;
+			/** Reported Value */
+			reported_value: number;
+			/** Sold */
+			sold: number | null;
+			/** Sold Out */
+			sold_out: number;
+			/** Top10 Weight */
+			top10_weight: number | null;
+			/** Turnover */
+			turnover: number | null;
+			/** Unchanged */
+			unchanged: number;
+		};
 		/** HTTPValidationError */
 		HTTPValidationError: {
 			/** Detail */
@@ -632,6 +1357,93 @@ export interface components {
 			status: 'ok' | 'degraded';
 			/** Version */
 			version: string;
+		};
+		/**
+		 * Holder
+		 * @description A manager's position in the security that quarter, with its change from the quarter
+		 *     before (13F-5). ``weight`` is its share of the manager's long value.
+		 */
+		Holder: {
+			/** Change */
+			change: string;
+			/** Change Pct */
+			change_pct: number | null;
+			/** Change Shares */
+			change_shares: number | null;
+			/** Cusip */
+			cusip: string | null;
+			manager: components['schemas']['FilerRef'];
+			/** Prev Shares */
+			prev_shares: number;
+			/** Prev Value */
+			prev_value: number;
+			/** Shares */
+			shares: number;
+			/** Split Factor */
+			split_factor: number;
+			/** Value */
+			value: number;
+			/** Weight */
+			weight: number | null;
+		};
+		/**
+		 * HolderSort
+		 * @enum {string}
+		 */
+		HolderSort:
+			'value' | 'shares' | 'weight' | 'change_shares' | 'change_pct' | 'prev_value' | 'name';
+		/** HoldersPage */
+		HoldersPage: {
+			/** Items */
+			items: components['schemas']['Holder'][];
+			/** Kind */
+			kind: string;
+			/** Position Key */
+			position_key: string;
+			/**
+			 * Previous
+			 * Format: date
+			 */
+			previous: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Total */
+			total: number;
+		};
+		/**
+		 * HoldingSort
+		 * @enum {string}
+		 */
+		HoldingSort:
+			| 'value'
+			| 'weight'
+			| 'shares'
+			| 'change_shares'
+			| 'change_pct'
+			| 'prev_value'
+			| 'name'
+			| 'ticker';
+		/** HoldingsPage */
+		HoldingsPage: {
+			/** Filings */
+			filings: components['schemas']['FundFiling'][];
+			/** Items */
+			items: components['schemas']['FundHolding'][];
+			/**
+			 * Previous
+			 * Format: date
+			 */
+			previous: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Total */
+			total: number;
 		};
 		/** HorizonReturn */
 		HorizonReturn: {
@@ -792,6 +1604,17 @@ export interface components {
 			/** Ticker */
 			ticker: string | null;
 		};
+		/** IssuerOwnership */
+		IssuerOwnership: {
+			/** Latest Complete */
+			latest_complete: string | null;
+			/** Managers */
+			managers: {
+				[key: string]: number;
+			};
+			/** Quarters */
+			quarters: components['schemas']['OwnershipQuarter'][];
+		};
 		/** IssuerRef */
 		IssuerRef: {
 			/** Cik */
@@ -836,11 +1659,106 @@ export interface components {
 		JobQueued: {
 			/** Job Id */
 			job_id: number;
+			/** Job Ids */
+			job_ids: number[];
 		};
+		/**
+		 * Kind
+		 * @description Which rows: long positions (shares and principal amounts), options, or one kind.
+		 * @enum {string}
+		 */
+		Kind: 'long' | 'options' | 'SH' | 'PRN' | 'CALL' | 'PUT';
 		/** LoginRequest */
 		LoginRequest: {
 			/** Password */
 			password: string;
+		};
+		/** ManagerDetail */
+		ManagerDetail: {
+			/** Cik */
+			cik: string;
+			/** File Number */
+			file_number: string | null;
+			/** Has Insider Filings */
+			has_insider_filings: boolean;
+			/** Id */
+			id: number;
+			/** Included Managers */
+			included_managers: components['schemas']['OtherManager'][];
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string;
+			notice: components['schemas']['Notice'] | null;
+			/** Quarters */
+			quarters: components['schemas']['FundQuarter'][];
+			/** Rebuild Pending */
+			rebuild_pending: boolean;
+			/** Sec Url */
+			sec_url: string;
+		};
+		/** ManagerHit */
+		ManagerHit: {
+			/** Cik */
+			cik: string;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Long Value */
+			long_value: number | null;
+			/** Match */
+			match: string;
+			/** Name */
+			name: string;
+			/** Positions */
+			positions: number | null;
+			/** Quarter */
+			quarter: string | null;
+		};
+		/**
+		 * Notice
+		 * @description The manager's latest 13F notice: its holdings are reported by other managers.
+		 */
+		Notice: {
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Reported By */
+			reported_by: components['schemas']['OtherManager'][];
+		};
+		/**
+		 * OtherManager
+		 * @description Another manager named on a cover or summary page.
+		 */
+		OtherManager: {
+			/** Cik */
+			cik?: string | null;
+			/** File Number */
+			file_number?: string | null;
+			/** Name */
+			name?: string | null;
+		};
+		/** Override */
+		Override: {
+			/** Issuer Cik */
+			issuer_cik?: string | null;
+			/**
+			 * No Security
+			 * @default false
+			 */
+			no_security: boolean;
+			/** Note */
+			note?: string | null;
+			/** Ticker */
+			ticker?: string | null;
 		};
 		/**
 		 * Owner
@@ -856,6 +1774,78 @@ export interface components {
 			/** Name */
 			name: string;
 			roles: components['schemas']['Roles'];
+		};
+		/**
+		 * OwnershipQuarter
+		 * @description One of the company's securities in one quarter's 13F reports. Holders are managers; the
+		 *     previous-quarter numbers count managers that reported both quarters; ``bought`` and ``sold``
+		 *     are dollars at each manager's implied price.
+		 */
+		OwnershipQuarter: {
+			/** Added */
+			added: number;
+			/** Bought */
+			bought: number;
+			/** Cusip */
+			cusip: string | null;
+			/** First Report */
+			first_report: number;
+			/** Flags */
+			flags: string[];
+			/** Holders */
+			holders: number;
+			/** Kind */
+			kind: string;
+			/** Name */
+			name: string | null;
+			/** New Holders */
+			new_holders: number;
+			/** Position Key */
+			position_key: string;
+			/** Prev Holders */
+			prev_holders: number;
+			/** Prev Shares */
+			prev_shares: number;
+			/** Prev Value */
+			prev_value: number;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Reduced */
+			reduced: number;
+			/** Shares */
+			shares: number;
+			/** Sold */
+			sold: number;
+			/** Sold Out */
+			sold_out: number;
+			/** Split Factor */
+			split_factor: number;
+			/** Ticker */
+			ticker: string | null;
+			/** Unchanged */
+			unchanged: number;
+			/** Value */
+			value: number;
+		};
+		/**
+		 * PositionPoint
+		 * @description A position in one quarter, as reported (shares not adjusted for later splits).
+		 */
+		PositionPoint: {
+			/** Kind */
+			kind: string;
+			/**
+			 * Quarter
+			 * Format: date
+			 */
+			quarter: string;
+			/** Shares */
+			shares: number;
+			/** Value */
+			value: number;
 		};
 		/**
 		 * PriceStatus
@@ -925,6 +1915,19 @@ export interface components {
 			last_public_date: string;
 			roles: components['schemas']['Roles'];
 			sells: components['schemas']['TradeTotals'];
+		};
+		/**
+		 * Retry
+		 * @description Retry failures of any source now: one job per source the failures belong to.
+		 */
+		Retry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'retry';
 		};
 		/** ReturnStats */
 		ReturnStats: {
@@ -1016,8 +2019,21 @@ export interface components {
 			filers: components['schemas']['FilerHit'][];
 			/** Issuers */
 			issuers: components['schemas']['IssuerHit'][];
+			/** Managers */
+			managers: components['schemas']['ManagerHit'][];
 			/** Query */
 			query: string;
+		};
+		/** SectorWeight */
+		SectorWeight: {
+			/** Name */
+			name: string;
+			/** Positions */
+			positions: number;
+			/** Value */
+			value: number;
+			/** Weight */
+			weight: number | null;
 		};
 		/**
 		 * SecurityPrices
@@ -1110,6 +2126,7 @@ export interface components {
 		};
 		/** Status */
 		Status: {
+			cusips: components['schemas']['CusipStatus'];
 			/** Jobs */
 			jobs: components['schemas']['Job'][];
 			prices: components['schemas']['PriceStatus'];
@@ -1316,6 +2333,11 @@ export interface components {
 			/** Error Type */
 			type: string;
 		};
+		/**
+		 * View
+		 * @enum {string}
+		 */
+		View: 'held' | 'bought' | 'sold' | 'new';
 		/** Worker */
 		Worker: {
 			/** Id */
@@ -1400,6 +2422,141 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['SessionInfo'];
+				};
+			};
+		};
+	};
+	list_cusips_api_cusips_get: {
+		parameters: {
+			query?: {
+				view?: 'review' | 'all' | 'overrides';
+				status?: ('pending' | 'mapped' | 'unlisted' | 'not_found' | 'invalid') | null;
+				confidence?: ('high' | 'low') | null;
+				q?: string | null;
+				sort?: 'value' | 'holders' | 'last_quarter' | 'cusip';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CusipPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	get_cusip_api_cusips__cusip__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cusip: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CusipMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	put_override_api_cusips__cusip__override_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cusip: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['Override'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CusipMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	delete_override_api_cusips__cusip__override_delete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cusip: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CusipMapping'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
 				};
 			};
 		};
@@ -1770,6 +2927,129 @@ export interface operations {
 			};
 		};
 	};
+	issuer_holders_api_issuers__cik__holders_get: {
+		parameters: {
+			query: {
+				/** @description A position_key from the ownership history */
+				key: string;
+				/** @description Any day of the quarter */
+				quarter: string;
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+				/** @description new | added | reduced | unchanged | sold_out | first_report */
+				change?: string[] | null;
+				/** @description Manager name */
+				q?: string | null;
+				sort?: components['schemas']['HolderSort'];
+				order?: string;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HoldersPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	issuer_holders_csv_api_issuers__cik__holders_csv_get: {
+		parameters: {
+			query: {
+				/** @description A position_key from the ownership history */
+				key: string;
+				/** @description Any day of the quarter */
+				quarter: string;
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+				/** @description new | added | reduced | unchanged | sold_out | first_report */
+				change?: string[] | null;
+				q?: string | null;
+				sort?: components['schemas']['HolderSort'];
+				order?: string;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	issuer_ownership_api_issuers__cik__ownership_get: {
+		parameters: {
+			query?: {
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IssuerOwnership'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	jobs_api_jobs_get: {
 		parameters: {
 			query?: {
@@ -1818,6 +3098,15 @@ export interface operations {
 					| components['schemas']['InsiderBackfill']
 					| components['schemas']['InsiderReparse']
 					| components['schemas']['InsiderRetry']
+					| components['schemas']['Form13FLatest']
+					| components['schemas']['Form13FCatchUp']
+					| components['schemas']['Form13FBootstrap']
+					| components['schemas']['Form13FBackfill']
+					| components['schemas']['Form13FReparse']
+					| components['schemas']['Form13FRetry']
+					| components['schemas']['Form13FRebuild']
+					| components['schemas']['CusipsMap']
+					| components['schemas']['Retry']
 					| components['schemas']['PricesUpdate'];
 			};
 		};
@@ -1838,14 +3127,12 @@ export interface operations {
 				};
 				content?: never;
 			};
-			/** @description Validation Error */
+			/** @description Nothing to retry */
 			422: {
 				headers: {
 					[name: string]: unknown;
 				};
-				content: {
-					'application/json': components['schemas']['HTTPValidationError'];
-				};
+				content?: never;
 			};
 		};
 	};
@@ -1866,6 +3153,185 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_detail_api_managers__cik__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ManagerDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_holdings_api_managers__cik__holdings_get: {
+		parameters: {
+			query?: {
+				/** @description Any day of the quarter (default: latest) */
+				quarter?: string | null;
+				kind?: components['schemas']['Kind'] | null;
+				/** @description new | added | reduced | unchanged | sold_out | first_report */
+				change?: string[] | null;
+				q?: string | null;
+				sort?: components['schemas']['HoldingSort'];
+				order?: string;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HoldingsPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_holdings_csv_api_managers__cik__holdings_csv_get: {
+		parameters: {
+			query?: {
+				quarter?: string | null;
+				kind?: components['schemas']['Kind'] | null;
+				/** @description new | added | reduced | unchanged | sold_out | first_report */
+				change?: string[] | null;
+				q?: string | null;
+				sort?: components['schemas']['HoldingSort'];
+				order?: string;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_position_api_managers__cik__positions_get: {
+		parameters: {
+			query: {
+				/** @description A position_key */
+				key: string;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PositionPoint'][];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	manager_sectors_api_managers__cik__sectors_get: {
+		parameters: {
+			query?: {
+				quarter?: string | null;
+			};
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SectorWeight'][];
+				};
 			};
 			/** @description Validation Error */
 			422: {
@@ -1960,6 +3426,82 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	consensus_screener_api_screeners_13f_get: {
+		parameters: {
+			query?: {
+				/** @description Any day of the quarter (default: the latest complete one) */
+				quarter?: string | null;
+				view?: components['schemas']['View'];
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+				/** @description Fewest holders (for the new view: new holders) */
+				min_holders?: number;
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConsensusPage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	consensus_screener_csv_api_screeners_13f_csv_get: {
+		parameters: {
+			query?: {
+				/** @description Any day of the quarter (default: the latest complete one) */
+				quarter?: string | null;
+				view?: components['schemas']['View'];
+				/** @description SH | PRN | CALL | PUT */
+				kind?: string;
+				/** @description Fewest holders (for the new view: new holders) */
+				min_holders?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
 			};
 			/** @description Validation Error */
 			422: {

@@ -1,0 +1,289 @@
+<SEC-DOCUMENT>0001567619-22-020062.txt : 20221114
+<SEC-HEADER>0001567619-22-020062.hdr.sgml : 20221114
+<ACCEPTANCE-DATETIME>20221114162341
+ACCESSION NUMBER:		0001567619-22-020062
+CONFORMED SUBMISSION TYPE:	13F-HR
+PUBLIC DOCUMENT COUNT:		2
+CONFORMED PERIOD OF REPORT:	20220930
+FILED AS OF DATE:		20221114
+DATE AS OF CHANGE:		20221114
+EFFECTIVENESS DATE:		20221114
+
+FILER:
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Hein Park Capital Management LP
+		CENTRAL INDEX KEY:			0001826937
+		IRS NUMBER:				842820894
+		STATE OF INCORPORATION:			DE
+
+	FILING VALUES:
+		FORM TYPE:		13F-HR
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	028-20872
+		FILM NUMBER:		221386035
+
+	BUSINESS ADDRESS:	
+		STREET 1:		888 7TH AVENUE, 41ST FLOOR
+		CITY:			NEW YORK
+		STATE:			NY
+		ZIP:			10019
+		BUSINESS PHONE:		212-299-4785
+
+	MAIL ADDRESS:	
+		STREET 1:		888 7TH AVENUE, 41ST FLOOR
+		CITY:			NEW YORK
+		STATE:			NY
+		ZIP:			10019
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>13F-HR
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?>
+<edgarSubmission xmlns="http://www.sec.gov/edgar/thirteenffiler" xmlns:com="http://www.sec.gov/edgar/common">
+  <headerData>
+    <submissionType>13F-HR</submissionType>
+    <filerInfo>
+      <liveTestFlag>LIVE</liveTestFlag>
+      <flags>
+        <confirmingCopyFlag>false</confirmingCopyFlag>
+        <returnCopyFlag>true</returnCopyFlag>
+        <overrideInternetFlag>false</overrideInternetFlag>
+      </flags>
+      <filer>
+        <credentials>
+          <cik>0001826937</cik>
+          <ccc>XXXXXXXX</ccc>
+        </credentials>
+      </filer>
+      <periodOfReport>09-30-2022</periodOfReport>
+    </filerInfo>
+  </headerData>
+  <formData>
+    <coverPage>
+      <reportCalendarOrQuarter>09-30-2022</reportCalendarOrQuarter>
+      <filingManager>
+        <name>Hein Park Capital Management LP</name>
+        <address>
+          <com:street1>888 7TH AVENUE, 41ST FLOOR</com:street1>
+          <com:city>NEW YORK</com:city>
+          <com:stateOrCountry>NY</com:stateOrCountry>
+          <com:zipCode>10019</com:zipCode>
+        </address>
+      </filingManager>
+      <reportType>13F HOLDINGS REPORT</reportType>
+      <form13FFileNumber>028-20872</form13FFileNumber>
+      <provideInfoForInstruction5>N</provideInfoForInstruction5>
+    </coverPage>
+    <signatureBlock>
+      <name>Courtney Carson</name>
+      <title>Manager of the General Partner</title>
+      <phone>212-299-4799</phone>
+      <signature>/s/ Courtney Carson</signature>
+      <city>New York</city>
+      <stateOrCountry>NY</stateOrCountry>
+      <signatureDate>11-14-2022</signatureDate>
+    </signatureBlock>
+    <summaryPage>
+      <otherIncludedManagersCount>0</otherIncludedManagersCount>
+      <tableEntryTotal>11</tableEntryTotal>
+      <tableValueTotal>355536</tableValueTotal>
+      <isConfidentialOmitted>false</isConfidentialOmitted>
+    </summaryPage>
+  </formData>
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+<DOCUMENT>
+<TYPE>INFORMATION TABLE
+<SEQUENCE>2
+<FILENAME>form13fInfoTable.xml
+<TEXT>
+<XML>
+<informationTable xmlns="http://www.sec.gov/edgar/document/thirteenf/informationtable">		<infoTable>
+			<nameOfIssuer>AUDACY INC</nameOfIssuer>
+			<titleOfClass>CL A</titleOfClass>
+			<cusip>05070N103</cusip>
+			<value>2185</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>5659987</sshPrnamt>
+				<sshPrnamtType>SH</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>5659987</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>CHEGG INC</nameOfIssuer>
+			<titleOfClass>NOTE         9/0</titleOfClass>
+			<cusip>163092AF6</cusip>
+			<value>3952</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>5200000</sshPrnamt>
+				<sshPrnamtType>PRN</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>5200000</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>DENBURY INC</nameOfIssuer>
+			<titleOfClass>COM</titleOfClass>
+			<cusip>24790A101</cusip>
+			<value>76926</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>891797</sshPrnamt>
+				<sshPrnamtType>SH</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>891797</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>DIEBOLD NIXDORF INC</nameOfIssuer>
+			<titleOfClass>COM STK</titleOfClass>
+			<cusip>253651103</cusip>
+			<value>2651</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>1086605</sshPrnamt>
+				<sshPrnamtType>SH</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>1086605</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>DRAFTKINGS INC NEW</nameOfIssuer>
+			<titleOfClass>NOTE         3/1</titleOfClass>
+			<cusip>26142RAB0</cusip>
+			<value>66842</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>101981000</sshPrnamt>
+				<sshPrnamtType>PRN</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>101981000</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>HERTZ GLOBAL HLDGS INC</nameOfIssuer>
+			<titleOfClass>*W EXP 06/30/205</titleOfClass>
+			<cusip>42806J148</cusip>
+			<value>10885</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>1222984</sshPrnamt>
+				<sshPrnamtType>SH</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>1222984</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>ISHARES TR</nameOfIssuer>
+			<titleOfClass>IBOXX HI YD ETF</titleOfClass>
+			<cusip>464288513</cusip>
+			<value>35695</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>500000</sshPrnamt>
+				<sshPrnamtType>SH</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<putCall>Put</putCall>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>500000</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>PELOTON INTERACTIVE INC</nameOfIssuer>
+			<titleOfClass>NOTE         2/1</titleOfClass>
+			<cusip>70614WAB6</cusip>
+			<value>52846</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>78875000</sshPrnamt>
+				<sshPrnamtType>PRN</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>78875000</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>PLAYTIKA HLDG CORP</nameOfIssuer>
+			<titleOfClass>COM</titleOfClass>
+			<cusip>72815L107</cusip>
+			<value>19025</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>2026134</sshPrnamt>
+				<sshPrnamtType>SH</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>2026134</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>SINCLAIR BROADCAST GROUP INC</nameOfIssuer>
+			<titleOfClass>CL A</titleOfClass>
+			<cusip>829226109</cusip>
+			<value>13093</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>723755</sshPrnamt>
+				<sshPrnamtType>SH</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>723755</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+		<infoTable>
+			<nameOfIssuer>SPDR S&amp;P 500 ETF TR</nameOfIssuer>
+			<titleOfClass>TR UNIT</titleOfClass>
+			<cusip>78462F103</cusip>
+			<value>71436</value>
+			<shrsOrPrnAmt>
+				<sshPrnamt>200000</sshPrnamt>
+				<sshPrnamtType>SH</sshPrnamtType>
+			</shrsOrPrnAmt>
+			<putCall>Put</putCall>
+			<investmentDiscretion>SOLE</investmentDiscretion>
+			<votingAuthority>
+				<Sole>200000</Sole>
+				<Shared>0</Shared>
+				<None>0</None>
+			</votingAuthority>
+		</infoTable>
+</informationTable>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

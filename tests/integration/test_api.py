@@ -16,22 +16,27 @@ from carney.api.app import create_app
 from carney.config import Settings
 from carney.db.models import (
     CorporateAction,
+    CusipMap,
     Filer,
     Filing,
     InsiderTxn,
     Issuer,
+    ParseError,
     PriceBar,
     PriceSeries,
     SecIndexEntry,
     Security,
 )
-from carney.ingest.bookkeeping import record_failure
+from carney.ingest.bookkeeping import put_state, record_failure
 from carney.ingest.runs import start_run
 from carney.sources.sec.edgar import EASTERN
+from carney.sources.sec.form13f import loader as form13f_loader
+from carney.sources.sec.form13f.xml_parser import parse_13f_submission
 from carney.sources.sec.ownership.loader import load_filings
 from carney.sources.sec.ownership.xml_parser import parse_ownership_submission
 from tests.support import (
     VALID_UA,
+    form13f_submission,
     make_filing,
     submission,
     submission_accessions,
@@ -45,6 +50,7 @@ WOODWARD = "0000950170-24-127503"
 ORIGINAL = "0000000001-26-000003"
 AMENDMENT = "0000000001-26-000004"
 FLAGGED = "0000000002-26-000005"
+KITE_13F = "0000919574-26-005428"
 
 
 def synthetic() -> list:
@@ -192,6 +198,17 @@ def client(engine: Engine, tmp_path_factory: pytest.TempPathFactory) -> Iterator
             for i, status in enumerate(["pending", "pending", "failed"])
         )
         add_prices(session)
+        form13f_loader.load_filings(session, [parse_13f_submission(form13f_submission(KITE_13F))])
+        # A fund manager and a company held by funds, with no insider filings (13F, phase 2).
+        session.add(
+            Filer(
+                cik="0000999001",
+                name="Thomas Capital Management LLC",
+                name_as_of=date(2025, 1, 1),
+                kind="entity",
+            )
+        )
+        session.add(Issuer(cik="0000999002", name="Held Only Corp", name_as_of=date(2025, 1, 1)))
         session.commit()
     settings = Settings(
         _env_file=None,
@@ -430,13 +447,19 @@ def test_search_insiders_by_name_in_any_order(client: TestClient) -> None:
     assert hit["latest_issuer"]["name"] == "Woodward, Inc."
     assert hit["latest_roles"]["officer_title"] == "EVP and COO"
     names = [h["name"] for h in search(client, "thomas")["filers"]]
+    # The fund manager "Thomas Capital Management LLC" files no insider reports.
     assert set(names) == {"Cromwell Thomas G", "Knipper Thomas"}
 
 
 def test_search_needs_a_query(client: TestClient) -> None:
     assert client.get("/api/search", params={"q": ""}).status_code == 422
-    assert search(client, "   ") == {"query": "   ", "issuers": [], "filers": []}
-    assert search(client, "100%_") == {"query": "100%_", "issuers": [], "filers": []}
+    assert search(client, "   ") == {"query": "   ", "issuers": [], "filers": [], "managers": []}
+    assert search(client, "100%_") == {
+        "query": "100%_",
+        "issuers": [],
+        "filers": [],
+        "managers": [],
+    }
 
 
 # --- company and insider pages ----------------------------------------------------------------
@@ -639,21 +662,72 @@ def test_unknown_entities(client: TestClient, path: str) -> None:
 
 
 def test_freshness(client: TestClient) -> None:
-    source, prices = client.get("/api/freshness").json()
+    source, form13f, prices = client.get("/api/freshness").json()
     assert source["source"] == "sec-insider"
     assert source["latest_public_date"] == (TODAY - timedelta(days=5)).isoformat()
     assert source["running"] is False
+    assert (form13f["source"], form13f["latest_public_date"]) == ("sec-13f", "2026-08-14")
     assert (prices["source"], prices["label"]) == ("prices", "Daily prices")
 
 
-def test_status(client: TestClient) -> None:
-    [source] = client.get("/api/status").json()["sources"]
+def test_status(client: TestClient, engine: Engine) -> None:
+    source, form13f = client.get("/api/status").json()["sources"]
     assert source["counts"]["filings"] == 17
+    # Only companies and filers with insider filings: not "Held Only Corp" or the fund managers.
     assert source["counts"]["issuers"] == 12
+    with Session(engine) as session:
+        filers = session.scalar(select(func.count()).select_from(Filer))
+    assert source["counts"]["insiders"] == filers - 2
     assert source["errors"] == {"fetch": 1, "parse": 1}
     assert source["queue"] == {"pending": 2, "failed": 1}
     assert source["flags"] == {"price_equals_shares": 1}
     assert source["coverage"]["start_date"] == "2020-01-01"
+
+    assert form13f["label"] == "Institutional holdings (Form 13F)"
+    assert form13f["counts"] == {
+        "filings": 1,
+        "managers": 1,
+        "holdings": 16,
+        "quarters": 1,
+        # Loaded, not yet rebuilt (and the quarter after it, whose changes compare with it).
+        "quarters_to_rebuild": 2,
+    }
+    assert (form13f["errors"], form13f["queue"], form13f["flags"]) == ({}, {}, {})
+
+
+def test_cusip_status(client: TestClient, engine: Engine) -> None:
+    cusips = client.get("/api/status").json()["cusips"]
+    assert (cusips["counts"], cusips["coverage"], cusips["openfigi_key"]) == ({}, None, False)
+    with Session(engine) as session:
+        session.add_all(
+            [
+                CusipMap(cusip="12769G100", status="mapped", ticker="CZR", confidence="high"),
+                CusipMap(cusip="02156K103", status="mapped", ticker="OPTU", confidence="low"),
+                CusipMap(cusip="37940XAU6", status="unlisted"),
+            ]
+        )
+        put_state(
+            session,
+            "cusips",
+            "coverage",
+            {
+                "quarter": "2026-06-30",
+                "value": 100,
+                "mapped": 96,
+                "linked": 90,
+                "at": "2026-09-04T03:00:00-04:00",
+            },
+        )
+        session.commit()
+    try:
+        cusips = client.get("/api/status").json()["cusips"]
+        assert cusips["counts"] == {"mapped": 2, "unlisted": 1}
+        assert (cusips["low_confidence"], cusips["overrides"]) == (1, 0)
+        assert cusips["coverage"]["mapped"] == 96
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM cusip_map"))
+            conn.execute(text("DELETE FROM source_state WHERE source = 'cusips'"))
 
 
 def test_price_status(client: TestClient) -> None:
@@ -748,3 +822,80 @@ def test_queueing_and_cancelling_jobs(client: TestClient, engine: Engine) -> Non
     assert client.post("/api/jobs", json={"job": "make-coffee"}).status_code == 422
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+
+def test_queueing_13f_jobs(client: TestClient, engine: Engine) -> None:
+    calls = {
+        "form13f-latest": ("carney.sec.form13f_hourly", {}),
+        "form13f-catch-up": ("carney.sec.form13f_nightly", {}),
+        "form13f-bootstrap": ("carney.sec.form13f_bootstrap", {"months": 3}),
+        "form13f-backfill": (
+            "carney.sec.form13f_backfill",
+            {"since": "2024-01-01", "until": None, "force": False},
+        ),
+        "form13f-reparse": ("carney.sec.form13f_reparse", {"failed": False, "outdated": True}),
+        "cusips-map": ("carney.cusips.map", {"retry_not_found": True, "cusips": ["12769G100"]}),
+        "form13f-rebuild": (
+            "carney.sec.form13f_rebuild",
+            {"quarters": ["2026-03-31"], "everything": False},
+        ),
+    }
+    bodies = {
+        "form13f-bootstrap": {"months": 3},
+        "form13f-backfill": {"since": "2024-01-01"},
+        "form13f-reparse": {"failed": False, "outdated": True},
+        "cusips-map": {"retry_not_found": True, "cusips": ["12769g100 "]},
+        # Any day of a quarter names it.
+        "form13f-rebuild": {"quarters": ["2026-02-14", "2026-03-31"]},
+    }
+    queued = {}
+    for job in calls:
+        response = client.post("/api/jobs", json={"job": job, **bodies.get(job, {})})
+        assert response.status_code == 201, response.text
+        assert response.json()["job_ids"] == [response.json()["job_id"]]
+        queued[job] = response.json()["job_id"]
+    active = {j["id"]: j for j in client.get("/api/jobs", params={"active": True}).json()}
+    for job, (task, args) in calls.items():
+        assert active[queued[job]]["task_name"] == task
+        assert active[queued[job]]["args"] == {**args, "triggered_by": "ui"}
+    assert (
+        client.post("/api/jobs", json={"job": "form13f-bootstrap", "months": 0}).status_code == 422
+    )
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+
+def test_retry_queues_one_job_per_source(client: TestClient, engine: Engine) -> None:
+    with Session(engine) as session:
+        record_failure(
+            session, source="sec-13f", document_key="X-13F", stage="fetch", error="gone (404)"
+        )
+        session.commit()
+        ids = dict(session.execute(select(ParseError.document_key, ParseError.id)).all())
+    try:
+        both = client.post(
+            "/api/jobs", json={"job": "retry", "failure_ids": [ids["X-1"], ids["X-13F"]]}
+        )
+        assert both.status_code == 201, both.text
+        active = {j["id"]: j for j in client.get("/api/jobs", params={"active": True}).json()}
+        assert {
+            active[job_id]["task_name"]: active[job_id]["args"]["error_ids"]
+            for job_id in both.json()["job_ids"]
+        } == {
+            "carney.sec.insider_retry": [ids["X-1"]],
+            "carney.sec.form13f_retry": [ids["X-13F"]],
+        }
+        # Both are queued already.
+        assert client.post("/api/jobs", json={"job": "retry"}).status_code == 409
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+        every = client.post("/api/jobs", json={"job": "retry"}).json()
+        args = [a["args"]["error_ids"] for a in client.get("/api/jobs").json()]
+        assert (len(every["job_ids"]), args) == (2, [None, None])
+        nothing = client.post("/api/jobs", json={"job": "retry", "failure_ids": [999999]})
+        assert nothing.status_code == 422
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM procrastinate_jobs"))
+            conn.execute(text("DELETE FROM parse_error WHERE id = :id"), {"id": ids["X-13F"]})

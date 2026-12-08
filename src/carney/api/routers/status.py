@@ -12,6 +12,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Body, HTTPException, Path, Query, Request, Response
 from procrastinate.exceptions import AlreadyEnqueued
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 
 from carney.api.deps import DbSession, SettingsDep
 from carney.api.schemas import SourceFreshness
@@ -20,6 +21,7 @@ from carney.ingest.runs import request_cancel
 from carney.jobs.app import defer_in
 from carney.queries import status as queries
 from carney.sources.prices.tickers import sec_symbol
+from carney.sources.sec.form13f.model import quarter_end
 
 router = APIRouter(tags=["status"])
 
@@ -132,9 +134,39 @@ class PriceStatus(BaseModel):
     trades_off: int
 
 
+class CusipCoverage(BaseModel):
+    #: The latest quarter whose filing deadline has passed.
+    quarter: date
+    #: Its long value in dollars (shares and principal, no options) ...
+    value: int
+    #: ... the part whose CUSIP has a ticker ...
+    mapped: int
+    #: ... and the part linked to a priced security.
+    linked: int
+    #: When this was measured (the end of the last mapping run).
+    at: datetime
+
+
+class CusipStatus(BaseModel):
+    """CUSIP -> ticker mapping for 13F holdings (ID-1 to ID-4)."""
+
+    last_success: Run | None
+    last_run: Run | None
+    running: list[Run]
+    #: CUSIPs by status: pending | mapped | unlisted | not_found | invalid
+    counts: dict[str, int]
+    #: Mapped by name, or to a ticker whose company could not be confirmed.
+    low_confidence: int
+    overrides: int
+    coverage: CusipCoverage | None
+    #: Whether an OpenFIGI API key is configured (100 times the throughput).
+    openfigi_key: bool
+
+
 class Status(BaseModel):
     sources: list[SourceStatus]
     prices: PriceStatus
+    cusips: CusipStatus
     #: Registered job workers, most recent heartbeat first.
     workers: list[Worker]
     #: Queued and running jobs.
@@ -168,7 +200,18 @@ def status(db: DbSession, settings: SettingsDep) -> Status:
             )
         )
     p = queries.price_status(db)
+    c = queries.cusip_status(db)
     return Status(
+        cusips=CusipStatus(
+            last_success=Run.of(c.last_success) if c.last_success else None,
+            last_run=Run.of(c.last_run) if c.last_run else None,
+            running=[Run.of(run) for run in c.running],
+            counts=c.counts,
+            low_confidence=c.low_confidence,
+            overrides=c.overrides,
+            coverage=CusipCoverage(**c.coverage) if c.coverage else None,
+            openfigi_key=settings.openfigi.api_key is not None,
+        ),
         sources=sources,
         prices=PriceStatus(
             latest_date=p.latest_date,
@@ -357,6 +400,81 @@ class InsiderRetry(BaseModel):
     failure_ids: list[int] | None = None
 
 
+class Form13FLatest(BaseModel):
+    """Read EDGAR's latest-filings feed and load new 13F filings (the hourly job)."""
+
+    job: Literal["form13f-latest"]
+
+
+class Form13FCatchUp(BaseModel):
+    """Read the daily indexes since the last pass and load missing 13F filings (the nightly
+    job)."""
+
+    job: Literal["form13f-catch-up"]
+
+
+class Form13FBootstrap(BaseModel):
+    """Load the 13F filings of the last few months: the last two quarters (done automatically
+    on first start)."""
+
+    job: Literal["form13f-bootstrap"]
+    #: Months back; ``form13f.bootstrap_months`` when omitted.
+    months: Annotated[int, Field(ge=1, le=60)] | None = None
+
+
+class Form13FBackfill(BaseModel):
+    """Load 13F history from the SEC's data sets, then per filing after the latest one."""
+
+    job: Literal["form13f-backfill"]
+    since: date | None = None
+    until: date | None = None
+    #: Reload data sets already loaded, replacing their filings.
+    force: bool = False
+
+
+class Form13FReparse(BaseModel):
+    """Parse archived 13F filings again, without downloading them."""
+
+    job: Literal["form13f-reparse"]
+    failed: bool = True
+    outdated: bool = False
+
+
+class Form13FRetry(BaseModel):
+    """Retry 13F failures now: fetch again, or parse the archived copy again."""
+
+    job: Literal["form13f-retry"]
+    failure_ids: list[int] | None = None
+
+
+class Form13FRebuild(BaseModel):
+    """Rebuild the derived 13F tables (changes, unit checks, summaries): the quarters that
+    changed, the given ones, or every one (the 13F jobs do this after loading)."""
+
+    job: Literal["form13f-rebuild"]
+    #: Quarter ends (any day of a quarter works).
+    quarters: list[date] | None = None
+    everything: bool = False
+
+
+class CusipsMap(BaseModel):
+    """Map 13F CUSIPs to tickers: pending ones, most valuable first (the 13F jobs do this too)."""
+
+    job: Literal["cusips-map"]
+    #: Ask OpenFIGI again about CUSIPs it didn't know.
+    retry_not_found: bool = False
+    #: Only these CUSIPs, looked up again.
+    cusips: list[str] | None = None
+
+
+class Retry(BaseModel):
+    """Retry failures of any source now: one job per source the failures belong to."""
+
+    job: Literal["retry"]
+    #: Failure ids; all unresolved failures when omitted.
+    failure_ids: list[int] | None = None
+
+
 class PricesUpdate(BaseModel):
     """Fetch daily prices: every due security, or the given tickers (the nightly job)."""
 
@@ -373,9 +491,33 @@ JobRequest = Annotated[
     | InsiderBackfill
     | InsiderReparse
     | InsiderRetry
+    | Form13FLatest
+    | Form13FCatchUp
+    | Form13FBootstrap
+    | Form13FBackfill
+    | Form13FReparse
+    | Form13FRetry
+    | Form13FRebuild
+    | CusipsMap
+    | Retry
     | PricesUpdate,
     Field(discriminator="job"),
 ]
+
+
+#: The retry task of each source that records failures (``parse_error.source``).
+RETRY_TASKS = {
+    "sec-insider": "carney.sec.insider_retry",
+    "sec-13f": "carney.sec.form13f_retry",
+}
+
+
+def _backfill_args(since: date | None, until: date | None, force: bool) -> dict[str, Any]:
+    return {
+        "since": since.isoformat() if since else None,
+        "until": until.isoformat() if until else None,
+        "force": force,
+    }
 
 
 def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
@@ -387,40 +529,90 @@ def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
         case InsiderBootstrap():
             return "carney.sec.insider_bootstrap", {}
         case InsiderBackfill(since=since, until=until, force=force):
-            return "carney.sec.insider_backfill", {
-                "since": since.isoformat() if since else None,
-                "until": until.isoformat() if until else None,
-                "force": force,
-            }
+            return "carney.sec.insider_backfill", _backfill_args(since, until, force)
         case InsiderReparse(failed=failed, outdated=outdated):
             return "carney.sec.insider_reparse", {"failed": failed, "outdated": outdated}
         case InsiderRetry(failure_ids=ids):
             return "carney.sec.insider_retry", {"error_ids": ids}
+        case Form13FLatest():
+            return "carney.sec.form13f_hourly", {}
+        case Form13FCatchUp():
+            return "carney.sec.form13f_nightly", {}
+        case Form13FBootstrap(months=months):
+            return "carney.sec.form13f_bootstrap", {"months": months}
+        case Form13FBackfill(since=since, until=until, force=force):
+            return "carney.sec.form13f_backfill", _backfill_args(since, until, force)
+        case Form13FReparse(failed=failed, outdated=outdated):
+            return "carney.sec.form13f_reparse", {"failed": failed, "outdated": outdated}
+        case Form13FRetry(failure_ids=ids):
+            return "carney.sec.form13f_retry", {"error_ids": ids}
+        case Form13FRebuild(quarters=quarters, everything=everything):
+            return "carney.sec.form13f_rebuild", {
+                "quarters": sorted({quarter_end(q).isoformat() for q in quarters})
+                if quarters
+                else None,
+                "everything": everything,
+            }
+        case CusipsMap(retry_not_found=retry, cusips=cusips):
+            return "carney.cusips.map", {
+                "retry_not_found": retry,
+                "cusips": [c.strip().upper() for c in cusips] if cusips else None,
+            }
         case PricesUpdate(tickers=tickers, full=full):
             symbols = [sec_symbol(t) for t in tickers] if tickers else None
             return "carney.prices.update", {"tickers": symbols, "full": full}
     raise ValueError(f"unknown job request {request!r}")
 
 
+def _retry_calls(db: DbSession, ids: list[int] | None) -> list[tuple[str, dict[str, Any]]]:
+    """One retry job per source of the given unresolved failures (all of them when None)."""
+    stmt = select(ParseError.source, ParseError.id).where(ParseError.resolved_at.is_(None))
+    if ids is not None:
+        stmt = stmt.where(ParseError.id.in_(ids))
+    by_source: dict[str, list[int]] = {}
+    for source, error_id in db.execute(stmt.order_by(ParseError.id)):
+        by_source.setdefault(source, []).append(error_id)
+    return [
+        (RETRY_TASKS[source], {"error_ids": found if ids is not None else None})
+        for source, found in sorted(by_source.items())
+        if source in RETRY_TASKS
+    ]
+
+
 class JobQueued(BaseModel):
+    #: The first job queued.
     job_id: int
+    #: Every job queued: a retry queues one per source.
+    job_ids: list[int]
 
 
 @router.post(
     "/jobs",
     response_model=JobQueued,
     status_code=201,
-    responses={409: {"description": "The same job is already queued"}},
+    responses={
+        409: {"description": "The same job is already queued"},
+        422: {"description": "Nothing to retry"},
+    },
 )
 def queue_job(db: DbSession, request: Annotated[JobRequest, Body()]) -> JobQueued:
     """Queue an ingestion job (ING-11). A worker must be running to pick it up."""
-    task_name, kwargs = _task_call(request)
-    try:
-        job_id = defer_in(db, task_name, triggered_by="ui", **kwargs)
-    except AlreadyEnqueued as exc:
-        raise HTTPException(status_code=409, detail="This job is already queued") from exc
+    if isinstance(request, Retry):
+        calls = _retry_calls(db, request.failure_ids)
+        if not calls:
+            raise HTTPException(status_code=422, detail="No unresolved failures to retry")
+    else:
+        calls = [_task_call(request)]
+    job_ids = []
+    for task_name, kwargs in calls:
+        try:
+            job_ids.append(defer_in(db, task_name, triggered_by="ui", **kwargs))
+        except AlreadyEnqueued:
+            continue
+    if not job_ids:
+        raise HTTPException(status_code=409, detail="This job is already queued")
     db.commit()
-    return JobQueued(job_id=job_id)
+    return JobQueued(job_id=job_ids[0], job_ids=job_ids)
 
 
 @router.post("/jobs/{job_id}/cancel", status_code=204)

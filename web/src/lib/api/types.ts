@@ -31,6 +31,12 @@ export type FailureDetail = Schemas['FailureDetail'];
 export type Job = Schemas['Job'];
 export type SourceFreshness = Schemas['SourceFreshness'];
 export type Coverage = Schemas['Coverage'];
+export type CusipStatus = Schemas['CusipStatus'];
+export type CusipMapping = Schemas['CusipMapping'];
+export type CusipOverrideBody = Schemas['Override'];
+export type CusipQuery = NonNullable<
+	operations['list_cusips_api_cusips_get']['parameters']['query']
+>;
 export type JobRequest =
 	operations['queue_job_api_jobs_post']['requestBody']['content']['application/json'];
 export type TradeType = NonNullable<Transaction['trade_type']>;
@@ -43,3 +49,26 @@ export type FeedQuery = Omit<
 >;
 export type FeedSort = NonNullable<FeedQuery['sort']>;
 export type SortOrder = NonNullable<FeedQuery['order']>;
+export type ManagerDetail = Schemas['ManagerDetail'];
+export type FundQuarter = Schemas['FundQuarter'];
+export type FundHolding = Schemas['FundHolding'];
+export type FundFiling = Schemas['FundFiling'];
+export type HoldingsPage = Schemas['HoldingsPage'];
+export type SectorWeight = Schemas['SectorWeight'];
+export type PositionPoint = Schemas['PositionPoint'];
+export type HoldingsQuery = NonNullable<
+	operations['manager_holdings_api_managers__cik__holdings_get']['parameters']['query']
+>;
+export type ConsensusPage = Schemas['ConsensusPage'];
+export type ConsensusRow = Schemas['ConsensusRow'];
+export type ConsensusQuery = NonNullable<
+	operations['consensus_screener_api_screeners_13f_get']['parameters']['query']
+>;
+export type ManagerHit = Schemas['ManagerHit'];
+export type IssuerOwnership = Schemas['IssuerOwnership'];
+export type OwnershipQuarter = Schemas['OwnershipQuarter'];
+export type Holder = Schemas['Holder'];
+export type HoldersPage = Schemas['HoldersPage'];
+export type HoldersQuery = NonNullable<
+	operations['issuer_holders_api_issuers__cik__holders_get']['parameters']['query']
+>;

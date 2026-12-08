@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from carney.archive import RawArchive
 from carney.config import Settings
+from carney.net.openfigi import OpenFigiClient
 from carney.net.sec import SecClient
 from carney.sources.sec.edgar import EASTERN
 
@@ -26,6 +27,8 @@ class SecContext:
     archive: RawArchive
     #: Fixed "today" (tests); None means the real date.
     today_override: date | None = None
+    #: OpenFIGI client for CUSIP mapping (tests); None opens one from the settings.
+    figi: OpenFigiClient | None = None
 
     @property
     def tmp_dir(self) -> Path:

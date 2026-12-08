@@ -9,6 +9,7 @@
 		IssuerDetail
 	} from '#lib/api/types.js';
 	import Freshness from '#lib/components/Freshness.svelte';
+	import InstitutionalOwnership from '#lib/components/InstitutionalOwnership.svelte';
 	import PriceChart from '#lib/components/PriceChart.svelte';
 	import QuickFilters from '#lib/components/QuickFilters.svelte';
 	import RelationshipsTable from '#lib/components/RelationshipsTable.svelte';
@@ -121,6 +122,16 @@
 				show="insider"
 				filename="carney-{detail.ticker ?? detail.cik}-insiders.csv"
 			/>
+		</section>
+
+		<section class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">Institutional ownership (13F)</h2>
+				<Freshness source="sec-13f" noun="13F filings" />
+			</div>
+			{#key detail.cik}
+				<InstitutionalOwnership cik={detail.cik} ticker={detail.ticker} />
+			{/key}
 		</section>
 
 		<section class="space-y-3">

@@ -36,8 +36,18 @@ yahoo_requests_per_hour = 1800
 tiingo_requests_per_hour = 50  # Tiingo's free tier
 # tiingo_api_key = ""            # better kept in .env as CARNEY_PRICES__TIINGO_API_KEY
 
+[form13f]
+# Institutional holdings (Form 13F). On first start the worker loads the last two quarters
+# (filings from the last 6 months), after the insider filings; `carney ingest backfill` loads
+# history from start_date. The 2020+ history takes about 14 GB of database space.
+enabled = true
+bootstrap_months = 6
+
 [openfigi]
-# api_key = ""                   # optional; raises the free CUSIP-mapping rate limit
+# Maps 13F CUSIPs to tickers. Without a key: 250 CUSIPs a minute, so the first full mapping
+# (about 80,000 CUSIPs for 2020 onward) takes several nightly runs, most valuable first.
+# api_key = ""                   # optional free key (openfigi.com): 100x the throughput
+max_minutes_per_run = 60
 
 [server]
 # The UI listens on localhost only. To reach it from other machines (or set

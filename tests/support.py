@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import zipfile
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+import httpx
 from sqlalchemy import Engine, text
 
+from carney.net.openfigi import OpenFigiClient
 from carney.sources.sec.ownership.classify import classify
 from carney.sources.sec.ownership.model import OwnershipFiling, OwnershipRow, ReportingOwner
 
@@ -18,6 +21,11 @@ FIXTURES = Path(__file__).parent / "fixtures"
 SEC_FIXTURES = FIXTURES / "sec"
 SUBMISSIONS = SEC_FIXTURES / "submissions"
 DATASET_SUBSET = SEC_FIXTURES / "2024q4_form345_subset.zip"
+#: Real 13F filings: data set subsets from before and after values went to dollars (2023), and
+#: full submissions of some of the same filings.
+FORM13F = SEC_FIXTURES / "form13f"
+FORM13F_2022 = FORM13F / "2022q4_form13f_subset.zip"
+FORM13F_2026 = FORM13F / "01jun2026-31aug2026_form13f_subset.zip"
 VALID_UA = "carney-tests tests@carney.invalid"
 
 
@@ -27,6 +35,14 @@ def submission(accession: str) -> bytes:
 
 def submission_accessions() -> list[str]:
     return sorted(p.stem for p in SUBMISSIONS.glob("*.txt"))
+
+
+def form13f_submission(accession: str) -> bytes:
+    return (FORM13F / f"{accession}.txt").read_bytes()
+
+
+def form13f_submission_accessions() -> list[str]:
+    return sorted(p.stem for p in FORM13F.glob("*.txt"))
 
 
 def make_filing(
@@ -126,10 +142,10 @@ def _records(data: bytes) -> list[bytes]:
     return out
 
 
-def dataset_without(accessions: set[str]) -> bytes:
-    """The fixture data set zip minus some filings."""
+def dataset_without(accessions: set[str], path: Path = DATASET_SUBSET) -> bytes:
+    """A fixture data set zip (the Form 3/4/5 one by default) minus some filings."""
     out = io.BytesIO()
-    with zipfile.ZipFile(DATASET_SUBSET) as src, zipfile.ZipFile(out, "w") as dst:
+    with zipfile.ZipFile(path) as src, zipfile.ZipFile(out, "w") as dst:
         for name in src.namelist():
             header, *rows = _records(src.read(name))
             kept = [r for r in rows if r.split(b"\t", 1)[0].decode() not in accessions]
@@ -145,3 +161,58 @@ def truncate_all(engine: Engine) -> None:
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
         conn.execute(text("DELETE FROM procrastinate_jobs"))
+
+
+class _NoLimit:
+    def acquire(self) -> None:
+        pass
+
+    def penalize(self, seconds: float) -> None:
+        pass
+
+
+class FakeFigi:
+    """OpenFIGI's mapping API: listings by CUSIP; any other CUSIP is not found."""
+
+    def __init__(self, answers: dict[str, list[dict]] | None = None) -> None:
+        self.answers = answers or {}
+        #: CUSIPs of each request, in order.
+        self.requests: list[list[str]] = []
+        self.headers: list[httpx.Headers] = []
+        self.id_types: list[str] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        jobs = json.loads(request.content)
+        self.requests.append([job["idValue"] for job in jobs])
+        self.id_types.extend(job["idType"] for job in jobs)
+        self.headers.append(request.headers)
+        return httpx.Response(
+            200,
+            json=[
+                {"data": self.answers[job["idValue"]]}
+                if self.answers.get(job["idValue"])
+                else {"warning": "No identifier found."}
+                for job in jobs
+            ],
+        )
+
+    def client(self, api_key: str | None = None) -> OpenFigiClient:
+        return OpenFigiClient(
+            _NoLimit(), api_key=api_key, transport=httpx.MockTransport(self), sleep=lambda s: None
+        )
+
+
+def figi_listing(ticker: str, exch: str = "US", *, sector: str = "Equity", **extra) -> dict:
+    """One OpenFIGI listing, as the mapping API returns it."""
+    return {
+        "figi": f"BBG{abs(hash((ticker, exch))) % 10**9:09d}",
+        "name": extra.pop("name", f"{ticker} INC"),
+        "ticker": ticker,
+        "exchCode": exch,
+        "compositeFIGI": "BBG000000001",
+        "shareClassFIGI": "BBG000000002",
+        "securityType": extra.pop("security_type", "Common Stock"),
+        "marketSector": sector,
+        "securityType2": extra.pop("security_type2", "Common Stock"),
+        **extra,
+    }

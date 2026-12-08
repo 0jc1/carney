@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, unwrap } from '#lib/api/client.js';
 	import type { FeedQuery, FeedSort, SortOrder, FilerDetail } from '#lib/api/types.js';
@@ -21,7 +22,14 @@
 		api
 			.GET('/api/filers/{cik}', { params: { path: { cik } } })
 			.then(unwrap)
-			.then((found) => (detail = found))
+			.then((found) => {
+				// A fund manager without insider filings: its page is the fund page.
+				if (!found.has_insider_filings && found.is_manager) {
+					void goto(`/fund/${found.cik}`, { replaceState: true });
+					return;
+				}
+				detail = found;
+			})
 			.catch((e: unknown) => (error = e instanceof Error ? e.message : String(e)));
 	});
 
@@ -47,6 +55,9 @@
 				<a href={detail.sec_url} target="_blank" rel="noopener noreferrer" class="underline">
 					filings on EDGAR ↗
 				</a>
+				{#if detail.is_manager}
+					· <a href="/fund/{detail.cik}" class="underline">13F holdings (fund page)</a>
+				{/if}
 			</p>
 			<Freshness />
 		</header>

@@ -12,7 +12,7 @@ from sqlalchemy import Engine, func, select
 
 from carney.config import Settings
 from carney.db.models import Filing, IngestRun, InsiderTxn, ParseError, SecIndexEntry
-from carney.ingest.bookkeeping import get_state
+from carney.ingest.bookkeeping import get_state, record_failure
 from carney.ingest.runs import start_run
 from carney.net.sec import SecClient
 from carney.sources.sec.context import SecContext, open_sec
@@ -355,3 +355,48 @@ def test_queue_stops_when_the_sec_keeps_failing(ctx: SecContext, fake: FakeSec) 
     with ctx.sessions() as session:
         assert session.scalar(select(IngestRun.status)) == "failed"
         assert requeue_failed(session, handler=insider.HANDLER) == 5
+
+
+def test_reparse_and_retry_leave_other_sources_alone(ctx: SecContext, fake: FakeSec) -> None:
+    """Other SEC sources share ``filing`` and ``parse_error``: the insider pipeline must not
+    parse their documents with the Form 4 parser."""
+    fake.routes[current_feed_url("4", start=0)] = feed((WOODWARD, "4", "0000108312", "2024-11-15"))
+    serve_submissions(fake)
+    ctx.today_override = date(2024, 11, 15)
+    with run_for(ctx) as run:
+        insider.discover_current(ctx, run, handler=insider.HANDLER, feed_types=("4",), max_pages=1)
+        process_pending(ctx, run, handlers=[insider.HANDLER])
+    other = "0000000002-24-000001"
+    with ctx.sessions() as session:
+        raw_id = filings(ctx)[WOODWARD].raw_document_id
+        session.add(
+            Filing(
+                source="sec",
+                accession=other,
+                form_type="13F-HR",
+                filed_date=date(2024, 11, 14),
+                public_date=date(2024, 11, 14),
+                dataset="edgar",
+                raw_document_id=raw_id,
+                parser_version="someone-else-1",
+            )
+        )
+        record_failure(
+            session,
+            source="sec-13f",
+            document_key="0000000002-24-000002",
+            stage="parse",
+            error="not ours",
+            raw_document_id=raw_id,
+        )
+        session.commit()
+        other_failure = session.scalar(select(ParseError.id))
+
+    with run_for(ctx, "reparse") as run:
+        insider.reparse(ctx, run, accessions=[other], outdated=True)
+    assert run.stats["candidates"] == 0
+    with run_for(ctx, "retry") as run:
+        insider.retry_failures(ctx, run, error_ids=[other_failure])
+    assert run.stats == {"requeued": 0}
+    with ctx.sessions() as session:
+        assert session.scalar(select(ParseError.resolved_at)) is None

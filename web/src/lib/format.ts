@@ -134,6 +134,19 @@ export const FLAG_LABELS: Record<string, string> = {
 	off_market: 'Price more than 15% outside the day’s trading range'
 };
 
+/** Data-quality flags on 13F filings (13F-2, 13F-3, NF-R3). */
+export const FORM13F_FLAG_LABELS: Record<string, string> = {
+	total_mismatch: 'Holdings don’t add up to the cover page’s total value',
+	count_mismatch: 'Number of holdings differs from the cover page’s count',
+	missing_table: 'Cover page lists holdings, but no holdings table was filed',
+	amendment_type_guessed: 'Amendment type missing or contradicted by its rows, so guessed',
+	partial_restatement: 'Restatement much smaller than the report it replaces',
+	orphan_amendment: 'Amendment whose original report isn’t loaded',
+	empty_restatement: 'Restatement without holdings: amends the cover page only',
+	refiled: 'Report filed again as a new 13F-HR, replacing the earlier one',
+	units: 'Values about 1000 times off other filers’ for the same securities: corrected'
+};
+
 /** Flags that leave a transaction without a value: its price can't be trusted. The others are
  * warnings shown beside the value. */
 export const PRICE_FLAGS: ReadonlySet<string> = new Set([
@@ -148,4 +161,38 @@ export const PRICE_FLAG_LABELS: Record<string, string> = {
 	inconsistent: 'Close outside the day’s high and low',
 	jump: 'Move larger than the jump threshold',
 	gap: 'More than six days after the previous bar'
+};
+
+/** A quarter end (period of report) as "Q2 2026". */
+export function quarterLabel(value: string | null | undefined): string {
+	if (!value) return '—';
+	const month = Number(value.slice(5, 7));
+	return `Q${Math.ceil(month / 3)} ${value.slice(0, 4)}`;
+}
+
+/** Quarter-over-quarter changes of a 13F position (13F-5). */
+export const CHANGE_LABELS: Record<string, { label: string; title: string }> = {
+	new: { label: 'New', title: 'Not held the quarter before' },
+	added: { label: 'Added', title: 'More shares than the quarter before (after splits)' },
+	reduced: { label: 'Reduced', title: 'Fewer shares than the quarter before (after splits)' },
+	unchanged: { label: 'Unchanged', title: 'Within 0.1% of the quarter before (after splits)' },
+	sold_out: { label: 'Sold out', title: 'Held the quarter before, not now' },
+	first_report: {
+		label: 'First report',
+		title: 'No holdings report for the quarter before, so no change is known'
+	}
+};
+
+/** 13F row kinds: shares, principal amounts (bonds) and options. */
+export const KIND_LABELS: Record<string, string> = {
+	SH: 'Shares',
+	PRN: 'Principal',
+	CALL: 'Call',
+	PUT: 'Put'
+};
+
+/** Flags on a security's quarter (splits). */
+export const SPLIT_FLAG_LABELS: Record<string, string> = {
+	split_unconfirmed: 'A split in the price data that holders’ shares don’t show: not applied',
+	split_inferred: 'A split inferred from holders’ shares (not in the price data)'
 };

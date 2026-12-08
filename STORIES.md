@@ -22,10 +22,35 @@ Status: ✅ done · 🚧 partial · ⬜ planned
 | S-11 | As a user, a feed lists new insider disclosures, filterable by form, trade type, value and role. | UI-6, UI-8, UI-9 | ✅ |
 | S-12 | As a user, checks run after each ingest flag suspect rows (Form 4 share math, duplicate accessions, implausible prices), and the status page shows what they found. | NF-R3 | ✅ |
 
+## Phase 2: 13F holdings, CUSIP mapping, fund pages, consensus screener
+
+| # | Story | SRS | Status |
+|---|---|---|---|
+| S-13 | As a user, 13F filings (holdings reports, notices, combination reports and their amendments) are stored as reported, with amendments applied, puts and calls kept apart and totals checked against the cover page. | 13F-1 to 13F-4, 13F-6, ING-8, NF-M2, NF-R3 | ✅ |
+| S-14 | As the operator, 13F filings are backfilled from 2020 with the quarterly data sets, the last two quarters load on first start, and new filings arrive hourly. | ING-1 to ING-3, ING-9, NF-U1 | ✅ |
+| S-15 | As a user, the securities in 13F filings are mapped to tickers and companies from free sources, with history. | ID-1 to ID-3 | ✅ |
+| S-16 | As the operator, I review unresolved and low-confidence CUSIP mappings and override them. | ID-4 | ✅ |
+| S-17 | As a user, each manager's positions show their quarter-over-quarter change (new, added, reduced, sold out), adjusted for splits, with filings whose values are a thousand times off corrected. | 13F-2, 13F-5, NF-R2 | ✅ |
+| S-18 | As a user, a fund page shows a manager's holdings, changes, history and sectors. | UI-4 | ✅ |
+| S-19 | As a user, a consensus screener shows what funds bought, sold and held most this quarter. | AN-3, UI-7 | ✅ |
+| S-20 | As a user, search finds funds, and a company page shows its institutional holders. | UI-1, UI-2 | ✅ |
+
+Phase 2 checked by hand on the dev database (13F filings of March to August 2026), December 2026:
+
+- Eight filings' information tables, fetched from EDGAR and totaled with a separate parser, match
+  what carney stored: row count, dollar value and shares. They were Berkshire Hathaway's and
+  Renaissance's Q2 2026 reports; Oaktree's Q1 original and both restatements; and Vanguard
+  Capital Management's Q1 original, restatement and "new holdings" amendment.
+- Amendments applied: Oaktree's Q1 counts only its last restatement ($6.56B, 147 rows).
+  Vanguard's counts its restatement plus the new holdings ($4.04T), matching EDGAR to the dollar.
+- Splits: none in the price data for Q2 2026, so the eight largest were inferred from holders'
+  shares (VUG 6:1, KLAC 10:1, BKNG 25:1, HON 1:2, …). NVDA's June 2024 split falls outside the
+  loaded quarters.
+- Pages respond within NF-P1's 1 s: fund page, screener, company holders and search (see S-18
+  to S-20). They were clicked through in the browser and render at 390 px wide.
+
 ## Later phases (SRS Appendix A)
 
-- **Phase 2:** 13F bulk and incremental ingest, CUSIP→ticker mapping (OpenFIGI, SEC 13(f) list), fund
-  pages, quarter-over-quarter changes, consensus screener (13F-1 to 13F-5, ID-1 to ID-4, UI-4, AN-3).
 - **Phase 3:** backtest engine with no-look-ahead tests, insider and 13F templates, attempt log, bias
   report (BT-1 to BT-13, AN-5, NF-M3).
 - **Phase 4:** Congress PTRs (House, then Senate), member pages and templates (CG-1 to CG-8, UI-5).
@@ -359,6 +384,322 @@ show them.
 - `share_math` and `off_market` are warnings: the value stays, with a ⚠ beside it.
 - Duplicate accessions: prevented by construction. Filings are unique by accession number, and
   loading replaces in place.
-- Still to come: 13F totals against the cover page (phase 2). Holdings across filings (the first
+- 13F totals against the cover page: see S-13. Holdings across filings (the first
   row against the insider's previous filing) aren't compared: gifts, splits and unreported
   changes break that chain too often to tell errors apart.
+
+### S-13 13F filings
+
+Each 13F filing is a `filing` row (no issuer) plus a `filing_13f` row for its cover and summary
+pages. Its information table goes to `holding_13f` as reported. Code is in
+`carney/sources/sec/form13f/`; S-14 fetches them.
+
+- Two parsers, one result (`Form13F`):
+  - the quarterly data sets (`bulk.py`);
+  - EDGAR full submissions (`xml_parser.py`).
+  - Tests check that both give the same filing, row for row, for five real filings: before and
+    after 2023, a notice, a combination report, and a "new holdings" amendment.
+- What is stored (13F-1, 13F-4, 13F-6):
+  - from the cover and summary pages: manager, quarter (period of report), report type
+    (holdings, notice or combination), amendment number and type, entry and value totals, and
+    whether confidential holdings were left out;
+  - the other managers included in the report;
+  - for notices and combination reports, the managers that report for this one;
+  - every row as filed. Puts and calls are separate rows (`put_call`), never added to shares.
+- Values stay in the units filed: `value_unit` is 1000 for filings before 2023-01-03, else 1
+  (13F-2). The ×1000 unit check needs prices across managers, so it comes with S-17.
+- CUSIPs (`carney/sources/identifiers/cusip.py`): check digits are validated. Lost leading zeros
+  and missing check digits are repaired when the check digit confirms the fix; the filed value is
+  kept in `cusip_reported`. Unfixable CUSIPs and placeholders (`000000000`) are flagged, not
+  dropped.
+- Unreadable numbers and codes become null, with a row flag (`bad_value`, `bad_code`, ...).
+- Checks (NF-R3), recomputed whenever rows change:
+  - `total_mismatch`: the rows' sum is off the cover total by more than rounding (one unit per row,
+    or 0.5%);
+  - `count_mismatch`: the row count differs from a non-zero entry total;
+  - `missing_table`: no rows, but an entry total above zero.
+  - An entry total of 0 with rows present is common filing-agent output and is not flagged.
+- Amendments (13F-3, ING-8) are resolved per manager and quarter (`amendments.py`), whatever order
+  the filings arrive in:
+  - the first 13F-HR is the report; a restatement replaces everything so far; a "new holdings"
+    amendment adds to it; a 13F-HR filed again replaces it (flag `refiled`);
+  - the label is checked: a "new holdings" amendment most of whose rows repeat positions already
+    reported (same CUSIP, amount and put/call) is a restatement, and an unlabeled amendment is
+    whichever its rows say (flag `amendment_type_guessed`). Amounts count because some "new
+    holdings" add rows in a security the report already lists;
+  - a restatement without rows amends the cover only (`empty_restatement`); one much smaller than
+    what it replaces is flagged `partial_restatement`;
+  - an amendment whose original isn't loaded stands alone (`orphan_amendment`) until it arrives;
+  - superseded filings point at the current version, and `effective_from`/`effective_to` record
+    when each filing's holdings were current, for phase 3's as-of-date views.
+  - Notices take no part.
+- Loading (`loader.py`): rows go in with COPY. A filing already loaded is skipped; an EDGAR
+  document replaces a data set row in place. Each write holds an advisory lock on its managers
+  (hashed into 64 buckets) before it reads anything, so a backfill and the hourly pass can't
+  resolve one manager's amendments from partial views. Loads mark their quarter and the next
+  dirty for S-17's rebuild (`quarter_13f`).
+- The data set reader streams the 400 MB information table. A filing's rows are contiguous but not
+  in document order, so they are sorted by `INFOTABLE_SK`. Quoted fields are unquoted per field,
+  so a stray quote can't swallow the rest of the file.
+- Measured on the Jun–Aug 2026 data set (11,852 filings, 3.83M rows):
+  - reading takes 24 s; loading takes 112 s in batches of 2,000 filings or 50,000 rows, with a peak
+    of 165 MB;
+  - it takes 700 MB in the database, so 2020 to now will be about 14 GB;
+  - a second load skips everything in 33 s;
+  - flags raised: 207 orphan amendments (originals in an earlier window), 131 count and 101 total
+    mismatches, 20 guessed amendment types, 5 partial restatements.
+- Fixtures (`tests/fixtures/sec/form13f/`): real data set subsets from 2022 Q4 (values in
+  thousands) and Jun–Aug 2026 (dollars), and five full submissions.
+
+### S-14 13F backfill, bootstrap, hourly and nightly
+
+The 13F pipelines (`carney/sources/sec/form13f/ingest.py`) run like the Form 3/4/5 ones (S-04, S-05)
+under their own source, `sec-13f`: their own runs, cursors, failures and jobs.
+
+- Backfill (ING-2, ING-9): `carney ingest backfill` loads 13F alongside Forms 3/4/5 (`--source 13f`
+  for 13F alone), or the `carney.sec.form13f_backfill` job.
+  - The data set page lists quarterly zips through 2023, then windows named by filing date
+    (`01jun2026-31aug2026`). Both are read from the link, and each loads only the filings filed
+    in the requested range, so a window can be loaded in parts.
+  - Batches of 2,000 filings or 50,000 rows, a commit and a heartbeat after each. An interrupted
+    window loads again from the archived zip, skipping what is already in (tested by failing the
+    second batch).
+  - After the latest data set: the daily indexes, then filing by filing. An amendment fetched this
+    way joins the data set's filings of the same report.
+  - Loading code shared with Forms 3/4/5: `carney/sources/sec/datasets.py` downloads, archives and
+    remembers each zip.
+- First start (NF-U1): once the Form 3/4/5 bootstrap finishes, the worker queues a 13F bootstrap:
+  a backfill of the last `form13f.bootstrap_months` months (6), which holds the last two
+  quarters. It is queued again on each start until it finishes once.
+- Hourly: EDGAR's latest-filings feed for 13F-HR and 13F-NT, then filings from the last 3 days.
+  Amendments the feed doesn't list under those types arrive with the nightly pass.
+- Nightly: the daily indexes since the start of coverage, skipping days the data sets cover, and
+  failed fetches again.
+- `reparse` and `retry` work for 13F as for Forms 3/4/5. Every `carney ingest` command but
+  `bootstrap` takes `--source insider|13f|all` (default all); `bootstrap` takes `--source` and
+  `--months`.
+- `[form13f] enabled = false` stops the scheduled 13F jobs and the bootstrap, and leaves 13F out of
+  `--source all`. Jobs queued by hand still run.
+- Status page:
+  - a 13F card: filings, managers, holdings, quarters, failures, queue, and filings by flag;
+  - a selector picks which filings the job buttons and the backfill form work on;
+  - retrying failures queues one job per source the failures belong to (`{"job": "retry"}`);
+  - failures and runs show their source.
+- API: job kinds `form13f-latest`, `-catch-up`, `-bootstrap` (`months`), `-backfill`, `-reparse`,
+  `-retry`, and `retry`. `POST /api/jobs` returns every job it queued (`job_ids`).
+- Tests (`tests/integration/test_form13f_pipeline.py`) use a fake SEC serving the listing, both zip
+  styles, daily indexes, the feed and full submissions.
+  - Backfill with the tail; a rerun downloads no zips.
+  - Interrupted and partial windows completed later without duplicates.
+  - Bootstrap range; hourly feed; parse failures recorded under `sec-13f`.
+  - The bootstrap ordering (`tests/integration/test_jobs.py`).
+  - The CLI's source choice (`tests/unit/test_cli.py`).
+
+### S-15 CUSIP to ticker mapping
+
+13F filings name securities by CUSIP. `carney/sources/identifiers/mapping.py` maps each to a
+ticker and a company, and keeps what it found in `cusip_map`: one row per CUSIP, with its
+source, its confidence and a note on why (ID-1). A run:
+
+- Collects the CUSIPs of quarters whose filings changed. It records the name and class filers
+  most often gave, and the long value and holders in the CUSIP's latest quarter.
+- Reads SEC's Official List of 13(f) Securities (`list13f.py`). The text files are fixed width
+  (since 2020); the page is checked weekly for a new quarter. Its names are a second spelling for
+  the checks below.
+- Asks OpenFIGI (`net/openfigi.py`) about pending CUSIPs, most valuable first:
+  - 10 CUSIPs a request at 25 requests a minute without a key, 100 at 25 every 6 seconds with
+    one. The pace is shared through the database, and a 429 holds every process back.
+  - Requests carry a generic `carney` User-Agent and nothing but CUSIPs. Responses are archived.
+  - The run stops after `openfigi.max_minutes_per_run` (60) and the next one continues (SRS Q-3).
+- Takes the US composite listing's ticker (`figi.py`), or another US exchange's. Bonds,
+  foreign-only and delisted securities (Bloomberg's `1234567D` placeholders) are `unlisted`.
+  Preferreds count as listed.
+- Finds the company: the ticker's owner in SEC's ticker list when the names agree. Otherwise a
+  company whose Form 3/4/5 filings used the ticker and whose name agrees (a ticker may have been
+  reused: ID-2). A ticker owned by a company with another name is kept at low confidence, with no
+  company. Names are compared loosely (`names.py`): first words, 13F abbreviations allowed.
+- Matches what OpenFIGI doesn't know, and invalid CUSIPs, by name against SEC's ticker list and the
+  companies in the database: low confidence, never for a company with more than 3 tickers.
+- Creates companies for new CIKs, so the nightly price job prices them (ID-3).
+- Links each mapping to its priced security when the security belongs to the same company. Links
+  are recomputed after each mapping run and each price run; a stale link is cleared.
+- Marks the quarters whose mappings or links changed for rebuilding (S-17).
+- Records how much of the latest complete quarter's long value has a ticker and a priced security
+  (SRS acceptance #3). "Complete" means 50 days past the quarter end, with holdings reports in
+  numbers.
+- Runs at the end of every 13F backfill, bootstrap and nightly job; also `carney ingest cusips`
+  (`--cusip`, `--retry-not-found`, `--minutes`), the `carney.cusips.map` job and a status-page
+  button. An OpenFIGI or SEC failure doesn't fail the load. One run at a time (advisory lock).
+- `ticker_as_of(issuer, date)` (`tickers.py`) resolves a company's ticker on a day from
+  `issuer_ticker` (ID-2).
+- Status page: a CUSIP card with the coverage against the 95% target, counts by status, low
+  confidence, overrides, and whether an OpenFIGI key is set.
+- Live run on the dev database (Jun–Aug 2026 window, no OpenFIGI key, 20-minute limit):
+  - collected 143,320 CUSIPs from 101 quarters (late and amended filings reach back years), and
+    12,462 names from SEC's 2026 Q3 list;
+  - 470 OpenFIGI requests (about 2.5 s each, the odd 429 absorbed): 4,087 mapped, 304 unlisted,
+    309 not found; 6,306 matched by name (mostly CUSIPs with bad check digits: filer typos);
+  - 6,471 security links; 100 quarters marked for rebuilding; 230 MB peak memory;
+  - **96.9% of Q2 2026's long value has a ticker** (target 95%), with the rest of the queue left
+    for later runs.
+  - Non-US CUSIPs (CINS, first character a letter) are only found as OpenFIGI's `ID_CINS`; asked
+    as `ID_CUSIP` they came back "not found" and fell to name matching. Fixed after this run:
+    G54950103 → LIN, G0593M107 → AZN and N07059210 → ASML now map through OpenFIGI.
+- Deferred: SIC codes for companies only held by funds (S-18 needs them for sectors), and mapping
+  by CUSIP-6 issuer prefix (unsafe for fund trusts with many series).
+- Tests: a fake OpenFIGI with real CUSIPs from a filing; the name checks; listing choice; the
+  13(f) list parser on real lines from 2020 and 2026; 429 handling; overrides; time limit; links
+  following securities; coverage.
+
+### S-16 Mapping review
+
+- `/status/cusips` (linked from the CUSIP card): mappings that need review are the ones not found,
+  invalid, low confidence or delisted, without an override, most valuable first. Other views:
+  all, and overrides. Search by CUSIP, ticker or name, sort, page.
+- Each row shows what filers, SEC's 13(f) list and OpenFIGI call the security, the quarters it was
+  held, its value and holders, and the mapping with its source, confidence and note.
+- An override sets a ticker, a company CIK, or "not a listed security", with a note (ID-4).
+  It is stored in `cusip_override` and applied at once: the mapping changes, the security is
+  relinked and the quarters holding it are marked for rebuilding. Mapping runs never look an
+  overridden CUSIP up again and reapply overrides each run. Removing an override sends the CUSIP
+  back to the queue.
+- API: `GET /api/cusips` (`view`, `status`, `confidence`, `q`, `sort`, `order`, `offset`,
+  `limit`), `GET /api/cusips/{cusip}`, `PUT` and `DELETE /api/cusips/{cusip}/override`.
+
+### S-17 Changes quarter over quarter
+
+`carney/sources/sec/form13f/derive.py` turns each quarter's holdings into positions and their
+changes, and summarizes them per manager and per security (13F-5, NF-R2).
+
+- A position is a manager's rows for one security and one kind (SH, PRN, CALL, PUT) in its current
+  report. CUSIPs linked to one priced security are one security, so a CUSIP that changed (a reverse
+  split, say) doesn't look like a sale and a purchase; unlinked CUSIPs stand alone.
+- Changes: `new`, `added`, `reduced`, `unchanged` (within 0.1%, for cash in lieu of fractional
+  shares), `sold_out`, and `first_report` when the manager filed no holdings report the quarter
+  before. A manager that hasn't filed this quarter yet sells nothing.
+- Splits: previous shares are adjusted by the splits in the price data with ex-dates between the
+  quarter ends, unless holders' shares don't show it (`split_unconfirmed`). A split missing from
+  the price data is inferred when at least 10 holders' median share ratio is within 2% of a split
+  ratio (2 to 50, their inverses, 3:2, 5:4): `split_inferred`.
+- Units (13F-2): each filing's implied prices are compared with other filers' for the same CUSIPs
+  (CUSIPs held by at least 5 filings, at least 3 such rows). A median ratio of about 1000 or
+  1/1000 sets `unit_fix` (×0.001 or ×1000) and the flag `units`; the reported values are kept.
+- `manager_quarter_13f`: the filings in the report, reported and long value, positions, options,
+  top-10 weight, counts of each change, bought and sold at the manager's own implied prices (a
+  sale capped at the position's value the quarter before, so one wrong share count can't make it
+  bigger than the position was), and turnover (min(bought, sold) over the average long value).
+- `security_quarter_13f`: holders, holders the quarter before (of managers that filed both), new,
+  added, reduced, unchanged and sold-out holders, shares, value, bought, sold, and the split
+  applied.
+- The same SQL serves the rebuild (all managers) and the pages (one manager, or one company's
+  CUSIPs), so pages show what the summaries counted.
+- Rebuilds: quarters whose filings, unit fixes, mappings or splits changed are rebuilt oldest
+  first, one transaction each, under an advisory lock. The 13F backfill, bootstrap and nightly jobs
+  rebuild after mapping CUSIPs; also `carney rebuild 13f` (`--quarter`, `--all`, `--queue`), the
+  `carney.sec.form13f_rebuild` job and a status-page button. The status page counts quarters
+  waiting to be rebuilt.
+- Live, on the dev database (13F filings of March to August 2026: Q1 and Q2 2026 complete):
+  - Q1 2026 (3.8M rows) rebuilds in 31 s and Q2 2026 (3.5M rows) in 42–45 s; all 101 quarters
+    in 143 s. The database does the work: the process stays under 100 MB.
+  - Unit fixes: 340 filings in Q1 and 336 in Q2 (about 4%), all but one reported in thousands
+    after 2023 (T. Rowe Price's $999M is $999B). The other one reported dollars ×1000.
+  - Splits inferred: 64 in Q2 (VUG 6, KLAC 10, BKNG 25, HON 1:2, …) and 17 in Q1, because the dev
+    database has prices for few securities. Without them KLAC showed $329B of net buying.
+  - Q2 2026: 8,734 of 8,857 managers also reported Q1; median turnover 4.8% (BlackRock 1.6%,
+    JPMorgan 8.9%).
+- Tests (`tests/integration/test_form13f_derive.py`): two synthetic quarters with a recorded
+  split, an unconfirmed one, an inferred one, a CUSIP change, puts and calls, first reports, a
+  manager that hasn't filed yet, a filing in thousands; the turnover and top-10 arithmetic; page
+  queries equal the rebuild; an incremental rebuild equals a full one; a new split marks its
+  quarter dirty.
+
+### S-18 Fund page
+
+- `/fund/<CIK>`: the manager's name, CIK, file number, EDGAR link, the other managers its reports
+  include, and its latest notice (13F-NT: whose reports hold its positions) on one line. Filers
+  that also file Forms 3/4/5 link to their insider page; the insider page links back, and sends
+  a filer with only 13F reports to its fund page.
+- A quarter picker (period of report) and tiles for the quarter: long value and its change, positions
+  and options, top-10 weight, turnover, new and sold-out positions, and the public date. Filing
+  flags (totals, amendments, units) are listed; a notice says when the quarter awaits a rebuild.
+- Holdings, paged and sorted on the server: shares, value, weight, change, change in shares and
+  percent (after splits; a split applied is named), and the value the quarter before. Filters:
+  kind (long, options, shares, principal, calls, puts), change, and a search by ticker, name or
+  CUSIP. CSV of every matching row (up to 100,000). Each row opens to the position's history, as
+  reported each quarter. The quarter's filings link to EDGAR (UI-9) with their amendment type and
+  unit correction.
+- Long value by quarter (columns, one hue, the latest labeled, every value on hover and focus) and
+  the quarters table (sortable, CSV); sectors as ranked bars by SIC major group.
+- SIC codes: companies only held by funds get theirs from SEC's submissions API during mapping
+  runs, most valuable first, 500 a run (`sources/identifiers/sic.py`); a company without one is
+  marked so it isn't asked again.
+- API: `GET /api/managers/{cik}`, `/holdings` (`quarter`, `kind`, `change`, `q`, `sort`, `order`,
+  `offset`, `limit`), `/holdings.csv`, `/positions?key=`, `/sectors`; `GET /api/filers/{cik}`
+  says `is_manager` and `has_insider_filings`.
+- Live, on the dev database: BlackRock (6,007 positions) loads in 0.5 s, its CSV in 1.4 s;
+  State Street's holdings in 0.1 s; a position's history in 0.2 s (NF-P1).
+- Deferred: "as-held" versus "copy" performance (phase 3, BT-9); the page says so.
+- Tests (`tests/integration/test_funds_api.py`): paging past the end, sorting, filters, CSV, unit
+  corrections shown, a position held under two CUSIPs, sectors; the SIC parser and sectors; SIC
+  filled during a mapping run.
+
+### S-19 Consensus screener
+
+- `/screeners`: the 13F consensus screener (AN-3) in four views: most held (by holders), most
+  bought and most sold (net dollars, bought minus sold, by managers that reported both quarters)
+  and new positions (by managers opening one). Filters: quarter, kind (shares, principal, calls,
+  puts) and a minimum number of holders (of new holders, in the new view). Paged; CSV of every
+  match (up to 100,000). Each row: holders, new, added, reduced and sold-out holders, value and net
+  bought, the split applied and split flags; companies link to their page.
+- The quarter defaults to the latest complete one: past the 45-day deadline (with 5 days' grace)
+  and with reports in numbers. Picking a more recent quarter shows how many managers have filed,
+  against the quarter before, and that the numbers will change. Managers reporting for the first
+  time count as holders, not buyers.
+- Reads the rebuilt `security_quarter_13f` (`carney/queries/consensus.py`). Insider clusters
+  (AN-1) and the other UI-7 screeners are not built yet; the page says so.
+- API: `GET /api/screeners/13f` (`quarter`, `view` = held | bought | sold | new, `kind`,
+  `min_holders`, `offset`, `limit`) with completeness, and `/api/screeners/13f.csv`.
+- Found on live data and fixed in the rebuild: GFS Advisors reported 55 shares of Cardinal Health
+  worth $76.8M ($1.4M a share), so its sale of 275,664 shares counted as $385B; and LM Advisors'
+  Berkshire class A fell from 7,181 shares worth $10 to 9. Sales are now capped at the position's
+  value the quarter before.
+- Live, on the dev database (Q2 2026, 8,857 managers; 9,822 securities held by 10 or more): each view in
+  0.04–0.09 s, the CSV of all held in 2.5 s (NF-P1). Most held: MSFT (6,215 holders), AMZN, AAPL,
+  NVDA. Most bought: SpaceX (SPCX, 1,708 new holders), NVDA, IVV. Most
+  sold are mostly companies acquired in the quarter (Hologic, Coterra, Air Lease) and CUSIPs
+  without a ticker: holders moving from Thomson Reuters' old CUSIP (884903709, which OpenFIGI
+  doesn't know) to its new one look like sellers until the old one is overridden on the mapping
+  review page.
+- Tests (`tests/integration/test_screeners_api.py`): each view's order and filters, paging past
+  the end, the completeness counts, an older quarter, the CSV, no quarters yet, and a misreported
+  share count that can't swamp the totals.
+
+### S-20 Company ownership and fund search
+
+- Company page, "Institutional ownership (13F)": holders by quarter (columns for the last 12
+  quarters) and tiles for the latest complete quarter (holders, new and sold out, value held,
+  holders adding and reducing, net bought). A table of quarters (the last 12, or all) with
+  managers reporting, holders, new, sold out, shares and their change, value and net bought;
+  quarters still being filed are marked. A company with several classes or unlinked CUSIPs gets
+  a security picker; kind picks shares, principal, calls or puts.
+- The chosen quarter's holders, paged and sorted on the server: shares, value, weight in the
+  manager's portfolio, change, change in shares and percent (after splits), and the value the
+  quarter before. Filters: change and manager name. CSV of every match (up to 100,000). Each
+  manager links to its fund page.
+- Search has a third column, Funds (13F managers), with each one's latest quarter, long value and
+  positions; larger managers first among equally good matches. Filers that only file 13F reports
+  stay out of Insiders.
+- API: `GET /api/issuers/{cik}/ownership` (`kind`), `/api/issuers/{cik}/holders` and
+  `/holders.csv` (`key`, `quarter`, `kind`, `change`, `q`, `sort`, `order`, `offset`, `limit`);
+  `GET /api/search` returns `managers`.
+- Holders come from the same positions SQL as the fund pages and the rebuild, for the company's
+  CUSIPs. Postgres guesses one position where a security has thousands and then joins by nested
+  loop (12 s for Apple); that query runs with nested loops and JIT off, in 0.13 s.
+- Live, on the dev database: Apple's ownership history in 0.07 s, its 6,214 Q2 2026 holders in
+  0.13 s (any page, sort or filter), their CSV in 0.9 s; search in 0.02–0.03 s (NF-P1). Hand
+  checks: BlackRock, Vanguard and State Street are Apple's largest holders; Berkshire Hathaway's
+  227.9M shares are unchanged from Q1 and 22% of its portfolio.
+- Tests (`tests/integration/test_ownership_api.py`): ownership by quarter (a manager yet to file
+  isn't a seller; a company under two CUSIPs is one security; calls), holders' order, changes,
+  filters, sorting, paging past the end and CSV, another company's CUSIP refused, and funds in
+  search by name and CIK, larger first.

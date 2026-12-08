@@ -1,0 +1,143 @@
+<SEC-DOCUMENT>0000017283-26-000007.txt : 20260812
+<SEC-HEADER>0000017283-26-000007.hdr.sgml : 20260812
+<ACCEPTANCE-DATETIME>20260812101215
+ACCESSION NUMBER:		0000017283-26-000007
+CONFORMED SUBMISSION TYPE:	13F-NT
+PUBLIC DOCUMENT COUNT:		1
+CONFORMED PERIOD OF REPORT:	20260630
+FILED AS OF DATE:		20260812
+DATE AS OF CHANGE:		20260812
+EFFECTIVENESS DATE:		20260812
+
+FILER:
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			CAPITAL RESEARCH & MANAGEMENT CO
+		CENTRAL INDEX KEY:			0000017283
+		ORGANIZATION NAME:           	
+		EIN:				951411037
+		STATE OF INCORPORATION:			DE
+		FISCAL YEAR END:			0630
+
+	FILING VALUES:
+		FORM TYPE:		13F-NT
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	028-00157
+		FILM NUMBER:		261265713
+
+	BUSINESS ADDRESS:	
+		STREET 1:		333 SOUTH HOPE ST
+		STREET 2:		55TH FLOOR
+		CITY:			LOS ANGELES
+		STATE:			CA
+		ZIP:			90071
+		BUSINESS PHONE:		2134869200
+
+	MAIL ADDRESS:	
+		STREET 1:		333 SOUTH HOPE STREET
+		STREET 2:		55TH FL
+		CITY:			LOS ANGELES
+		STATE:			CA
+		ZIP:			90071
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>13F-NT
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?>
+<edgarSubmission xsi:schemaLocation="http://www.sec.gov/edgar/thirteenffiler eis_13F_Filer.xsd" xmlns="http://www.sec.gov/edgar/thirteenffiler" xmlns:ns1="http://www.sec.gov/edgar/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <schemaVersion>X0202</schemaVersion>
+  <headerData>
+    <submissionType>13F-NT</submissionType>
+    <filerInfo>
+      <liveTestFlag>LIVE</liveTestFlag>
+      <flags>
+        <confirmingCopyFlag>false</confirmingCopyFlag>
+        <returnCopyFlag>false</returnCopyFlag>
+        <overrideInternetFlag>true</overrideInternetFlag>
+      </flags>
+      <filer>
+        <credentials>
+          <cik>0000017283</cik>
+          <ccc>XXXXXXXX</ccc>
+        </credentials>
+      </filer>
+      <periodOfReport>06-30-2026</periodOfReport>
+    </filerInfo>
+  </headerData>
+  <formData>
+    <coverPage>
+      <reportCalendarOrQuarter>06-30-2026</reportCalendarOrQuarter>
+      <filingManager>
+        <name>CAPITAL RESEARCH &amp; MANAGEMENT CO</name>
+        <address>
+          <ns1:street1>333 South Hope Street</ns1:street1>
+          <ns1:street2>55th Fl</ns1:street2>
+          <ns1:city>Los Angeles</ns1:city>
+          <ns1:stateOrCountry>CA</ns1:stateOrCountry>
+          <ns1:zipCode>90071</ns1:zipCode>
+        </address>
+      </filingManager>
+      <reportType>13F NOTICE</reportType>
+      <form13FFileNumber>028-00157</form13FFileNumber>
+      <crdNumber>000110885</crdNumber>
+      <secFileNumber>801-8055</secFileNumber>
+      <otherManagersInfo>
+        <otherManager>
+          <form13FFileNumber>028-12785</form13FFileNumber>
+          <name>Capital Research Global Investors</name>
+        </otherManager>
+        <otherManager>
+          <form13FFileNumber>028-12786</form13FFileNumber>
+          <name>Capital World Investors</name>
+        </otherManager>
+        <otherManager>
+          <form13FFileNumber>028-15076</form13FFileNumber>
+          <name>Capital International Investors</name>
+        </otherManager>
+        <otherManager>
+          <form13FFileNumber>028-04457</form13FFileNumber>
+          <crdNumber>000110682</crdNumber>
+          <secFileNumber>801-32104</secFileNumber>
+          <name>CAPITAL INTERNATIONAL INC /CA/</name>
+        </otherManager>
+        <otherManager>
+          <form13FFileNumber>028-04461</form13FFileNumber>
+          <crdNumber>000162640</crdNumber>
+          <secFileNumber>802-75723</secFileNumber>
+          <name>CAPITAL INTERNATIONAL SARL</name>
+        </otherManager>
+        <otherManager>
+          <form13FFileNumber>028-04459</form13FFileNumber>
+          <name>CAPITAL INTERNATIONAL LTD /CA/</name>
+        </otherManager>
+        <otherManager>
+          <form13FFileNumber>028-00218</form13FFileNumber>
+          <crdNumber>000312837</crdNumber>
+          <secFileNumber>801-121267</secFileNumber>
+          <name>CAPITAL GROUP PRIVATE CLIENT SERVICES INC</name>
+        </otherManager>
+        <otherManager>
+          <form13FFileNumber>028-23031</form13FFileNumber>
+          <name>CAPITAL GROUP INVESTMENT MANAGEMENT PRIVATE LIMITED</name>
+        </otherManager>
+      </otherManagersInfo>
+      <provideInfoForInstruction5>N</provideInfoForInstruction5>
+    </coverPage>
+    <signatureBlock>
+      <name>Martin Romo</name>
+      <title>Chief Investment Officer</title>
+      <phone>213-486-9200</phone>
+      <signature>Martin Romo, Chief Investment Officer</signature>
+      <city>Los Angeles</city>
+      <stateOrCountry>CA</stateOrCountry>
+      <signatureDate>08-07-2026</signatureDate>
+    </signatureBlock>
+  </formData>
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>
