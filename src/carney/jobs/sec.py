@@ -198,9 +198,10 @@ def insider_retry(
 
 def on_worker_start(engine: Engine) -> None:
     """Queue the first-run bootstraps until they have completed once (NF-U1): Forms 3/4/5
-    first, then (queued when that finishes) 13F."""
-    from carney.jobs import form13f
+    first, then (queued when that finishes) 13F. Congress loads on its own (other sites)."""
+    from carney.jobs import congress, form13f
 
+    congress.queue_bootstrap(engine)
     with session_scope(engine) as session:
         if insider.is_bootstrapped(session):
             form13f.queue_bootstrap(engine)

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -36,6 +36,9 @@ class CongressContext:
     def today(self) -> date:
         """Today in Washington."""
         return self.today_override or datetime.now(EASTERN).date()
+
+    def now(self) -> datetime:
+        return datetime.now(UTC)
 
 
 @contextmanager

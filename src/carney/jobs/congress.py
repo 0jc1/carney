@@ -8,18 +8,21 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from datetime import date
 from typing import Any
 
 from procrastinate import JobContext
-from procrastinate.exceptions import JobAborted
+from procrastinate.exceptions import AlreadyEnqueued, JobAborted
+from sqlalchemy import Engine
 
 from carney.config import get_settings
-from carney.db.engine import get_engine
+from carney.db.engine import get_engine, session_scope
 from carney.ingest.runs import Run, RunCancelled, start_run
-from carney.jobs.app import QUEUE_INGEST, app
-from carney.jobs.sec import job_lock
+from carney.jobs.app import QUEUE_INGEST, app, scheduled
+from carney.jobs.sec import RESUME_AFTER_SHUTDOWN, job_lock
 from carney.sources.congress import members
 from carney.sources.congress.context import CongressContext, open_congress
+from carney.sources.congress.house import ingest as house
 
 logger = logging.getLogger(__name__)
 
@@ -70,3 +73,145 @@ def members_refresh(context: JobContext, triggered_by: str = "ui") -> None:
         params={},
         body=lambda ctx, run: members.refresh(ctx, run),
     )
+
+
+def _off(triggered_by: str, chamber: str) -> bool:
+    """Scheduled runs skip a chamber that is turned off; jobs queued by hand always run."""
+    settings = get_settings().congress
+    enabled = settings.enabled and getattr(settings, chamber)
+    if triggered_by == "schedule" and not enabled:
+        logger.info("congress.%s is off; skipping the scheduled run", chamber)
+        return True
+    return False
+
+
+def _house(
+    context: JobContext,
+    *,
+    kind: str,
+    triggered_by: str,
+    params: dict[str, Any],
+    body: Callable[[CongressContext, Run], None],
+) -> None:
+    run_congress_job(
+        context,
+        source=house.SOURCE,
+        kind=kind,
+        triggered_by=triggered_by,
+        params=params,
+        body=body,
+    )
+
+
+@scheduled(lambda s: s.schedules.congress_daily, "congress-house-daily")
+@app.task(
+    name="carney.congress.house_daily",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **job_lock("carney.congress.house_daily"),
+)
+def house_daily(
+    context: JobContext, timestamp: int | None = None, triggered_by: str = "schedule"
+) -> None:
+    """New House PTRs: this year's index, then every report not loaded yet."""
+    if _off(triggered_by, "house"):
+        return
+    _house(context, kind="daily", triggered_by=triggered_by, params={}, body=house.daily)
+
+
+@app.task(
+    name="carney.congress.house_backfill",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    retry=RESUME_AFTER_SHUTDOWN,
+    **job_lock("carney.congress.house_backfill"),
+)
+def house_backfill(
+    context: JobContext,
+    since: str | None = None,
+    until: str | None = None,
+    force: bool = False,
+    triggered_by: str = "ui",
+) -> None:
+    """House PTR history: every year's index from the start date, then each report."""
+    start = date.fromisoformat(since) if since else None
+    end = date.fromisoformat(until) if until else None
+    _house(
+        context,
+        kind="backfill",
+        triggered_by=triggered_by,
+        params={"since": since, "until": until, "force": force},
+        body=lambda ctx, run: house.backfill(ctx, run, start=start, end=end, force=force),
+    )
+
+
+@app.task(
+    name="carney.congress.house_bootstrap",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    retry=RESUME_AFTER_SHUTDOWN,
+    **job_lock("carney.congress.house_bootstrap"),
+)
+def house_bootstrap(context: JobContext, triggered_by: str = "startup") -> None:
+    """First run: members, then this year's House PTRs."""
+    _house(context, kind="bootstrap", triggered_by=triggered_by, params={}, body=house.bootstrap)
+
+
+@app.task(
+    name="carney.congress.house_reparse",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **job_lock("carney.congress.house_reparse"),
+)
+def house_reparse(
+    context: JobContext,
+    accessions: list[str] | None = None,
+    failed: bool = True,
+    outdated: bool = False,
+    triggered_by: str = "ui",
+) -> None:
+    """Read archived House PTRs again (failed ones, outdated ones, or given document IDs)."""
+    _house(
+        context,
+        kind="reparse",
+        triggered_by=triggered_by,
+        params={"accessions": accessions, "failed": failed, "outdated": outdated},
+        body=lambda ctx, run: house.reparse(
+            ctx, run, accessions=accessions, failed=failed, outdated=outdated
+        ),
+    )
+
+
+@app.task(
+    name="carney.congress.house_retry",
+    queue=QUEUE_INGEST,
+    pass_context=True,
+    **job_lock("carney.congress.house_retry"),
+)
+def house_retry(
+    context: JobContext, error_ids: list[int] | None = None, triggered_by: str = "ui"
+) -> None:
+    """Retry failed House PTRs now: fetch them again, or read the archived copy again."""
+    _house(
+        context,
+        kind="retry",
+        triggered_by=triggered_by,
+        params={"error_ids": error_ids},
+        body=lambda ctx, run: house.retry_failures(ctx, run, error_ids=error_ids),
+    )
+
+
+def queue_bootstrap(engine: Engine) -> None:
+    """Queue the first-run Congress load until it has completed once (NF-U1)."""
+    settings = get_settings().congress
+    if not (settings.enabled and settings.house):
+        return
+    with session_scope(engine) as session:
+        if house.is_bootstrapped(session):
+            return
+    try:
+        with app.open():
+            house_bootstrap.defer()
+        logger.info("first run: queued members and this year's House PTRs")
+    except AlreadyEnqueued:
+        pass

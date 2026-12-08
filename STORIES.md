@@ -92,7 +92,7 @@ Phase 3 checked by hand on the dev database, December 2026:
 | # | Story | SRS | Status |
 |---|---|---|---|
 | S-29 | As a user, members of Congress are known with their chamber, state, district, party, terms and current committees, and every report's filer is matched to one. | CG-7 | ✅ |
-| S-30 | As a user, House trade reports (PTRs) since 2020 are loaded daily: each transaction's member, owner, asset, type, dates and amount range, with its reporting lag and late filings flagged; scanned reports are listed as unparsed. | CG-1 to CG-4, CG-8, ING-6 | ⬜ |
+| S-30 | As a user, House trade reports (PTRs) since 2020 are loaded daily: each transaction's member, owner, asset, type, dates and amount range, with its reporting lag and late filings flagged; scanned reports are listed as unparsed. | CG-1 to CG-4, CG-8, ING-6 | ✅ |
 | S-31 | As a user, the assets members traded are linked to companies and priced securities by ticker or name, and I review and override the ones that aren't. | ID-3, ID-4 | ⬜ |
 | S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ⬜ |
 | S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ⬜ |
@@ -1076,3 +1076,51 @@ typed in the API (`BiasReport`).
   before it left out, committees without subcommittees, names, matching by seat, by state, by
   first name and within a term's grace; loading, refreshing again, refreshing when stale, and
   filers matched or given their own row.
+
+### S-30 House PTRs
+
+- The House Clerk's yearly index (`financial-pdfs/{YEAR}FD.zip`, read with `xmlsafe`) lists every
+  filing; the periodic transaction reports (type `P`) are queued in `congress_index_entry`.
+  Every PTR, typed or scanned, is at `ptr-pdfs/{YEAR}/{DocID}.pdf`. Electronic ones have 8-digit
+  IDs starting with 2 and a text layer; paper ones (7 digits) are scans.
+- Each report is a `filing` row (source `house`, accession the DocID, form `PTR`) whose public
+  date is its filing date, with no time (ING-6, BT-1), plus a `congress_document` (filer as
+  filed, matched member, electronic or paper, parsed / unparsed / failed, pages) and its
+  `congress_txn` rows. Migration `0011`.
+- The parser (`house/pdf.py`, pdfplumber, MIT) reads word positions under each document's own
+  column headers, not pdfplumber's tables, which merge rows on these PDFs. A row is a line with a
+  type (P, S, S (partial), E) and a date; the asset text around it, and the labelled lines under
+  it (filing status, subholding of, location, description, comments) belong to it, across page
+  breaks. Limits: 20 MB, 200 pages (NF-S4).
+- Each row keeps (CG-2, CG-3) the owner (self, spouse, joint, dependent), the asset as written,
+  its stated ticker (`(BRK.B)` is `BRK-B`; `NYSEARCA: DIA`; never a crypto or CUSIP), the
+  Clerk's asset code and a class (stock, ETF, option, fund, bond, government, crypto, other),
+  the type, trade and notification dates, and the amount as a range (`amount_low`,
+  `amount_high`, NULL for "Over $X"), never one number.
+- Lag (CG-8) is the filing date minus the trade date; over `congress.late_days` (45) is late. A
+  trade dated after its filing, or notified before it happened, is flagged (NF-R3).
+- An amending row supersedes the earlier row it restates (same member, owner, asset, type and
+  trade date); `loader.current_rows()` gives the rows as they stand. Re-reading a report
+  replaces only its parsed rows: rows entered by hand stay (CG-6; their pages come in S-32).
+- Scans are loaded as unparsed with their page count and link, without rows (CG-4; no OCR,
+  CG-5 is deferred). An electronic report that can't be read is failed, with its error in the
+  failures list; retrying reads the archived copy again, and a forced backfill fetches it again.
+  A report listed but not posted yet is fetched again on later runs, and given up after five
+  tries.
+- Jobs: `carney.congress.house_daily` (this year's index, and last year's in January, scheduled by
+  `schedules.congress_daily`), `house_backfill`, `house_bootstrap` (members, then this year, on
+  first start), `house_reparse`, `house_retry`. CLI: `carney ingest {latest,backfill,bootstrap}
+  --source house`; `all` includes the House when `congress.enabled` and `congress.house` are on.
+  Settings: `[congress]` in `carney.example.toml`.
+- Status page: a House card with reports read, scans, failures, rows, late rows, members and
+  unmatched filers, and the share of electronic reports read (acceptance #1); its queue and
+  flags; job buttons for latest reports, members, parse again and backfill.
+- Checked live on the dev database: this year's 495 PTRs (437 electronic, 58 scans). Every
+  electronic report parsed (4,100 rows), the 58 scans are listed, and nothing failed. On 119
+  sampled PDFs the parser's row counts matched a hand count (1,072 rows).
+- Tests (`tests/unit/test_house_ptr.py`, `tests/integration/test_house_pipeline.py`, real PDFs
+  and a subset of the real 2026 index, described in `tests/fixtures/congress/house/README.md`):
+  amounts, tickers, classes, the index, every field of the fixture rows (multi-page, amended,
+  spouse, dependent, joint, options, exchanges, crypto, "Over $X"), scans, broken and oversized
+  documents, lag and flags; end to end: loading, running again, give-up and retry, failed and
+  fixed, manual rows surviving, amendments, status counts; API job requests and CLI sources.

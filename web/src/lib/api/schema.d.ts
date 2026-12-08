@@ -1071,6 +1071,17 @@ export interface components {
 			/** Previous Managers */
 			previous_managers: number;
 		};
+		/**
+		 * CongressMembers
+		 * @description Load members of Congress, their terms and committees (the daily jobs do it weekly).
+		 */
+		CongressMembers: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'congress-members';
+		};
 		/** ConsensusPage */
 		ConsensusPage: {
 			completeness: components['schemas']['Completeness'];
@@ -1919,6 +1930,82 @@ export interface components {
 			ret: number | null;
 			/** Status */
 			status: string;
+		};
+		/**
+		 * HouseBackfill
+		 * @description Load House PTRs from every year's index since the start date.
+		 */
+		HouseBackfill: {
+			/**
+			 * Force
+			 * @default false
+			 */
+			force: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'house-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * HouseBootstrap
+		 * @description Load members and this year's House PTRs (done automatically on first start).
+		 */
+		HouseBootstrap: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'house-bootstrap';
+		};
+		/**
+		 * HouseLatest
+		 * @description Read this year's House index and load new PTRs (the daily job).
+		 */
+		HouseLatest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'house-latest';
+		};
+		/**
+		 * HouseReparse
+		 * @description Read archived House PTRs again, without downloading them.
+		 */
+		HouseReparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'house-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * HouseRetry
+		 * @description Retry House PTR failures now: fetch again, or read the archived copy again.
+		 */
+		HouseRetry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'house-retry';
 		};
 		/**
 		 * InsiderBackfill
@@ -4139,6 +4226,12 @@ export interface operations {
 					| components['schemas']['Form13FRetry']
 					| components['schemas']['Form13FRebuild']
 					| components['schemas']['CusipsMap']
+					| components['schemas']['HouseLatest']
+					| components['schemas']['HouseBootstrap']
+					| components['schemas']['HouseBackfill']
+					| components['schemas']['HouseReparse']
+					| components['schemas']['HouseRetry']
+					| components['schemas']['CongressMembers']
 					| components['schemas']['Retry']
 					| components['schemas']['PricesUpdate'];
 			};

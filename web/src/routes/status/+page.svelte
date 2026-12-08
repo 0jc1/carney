@@ -41,6 +41,12 @@
 		'carney.sec.form13f_retry': '13F: retry failures',
 		'carney.sec.form13f_rebuild': '13F: rebuild changes',
 		'carney.cusips.map': '13F: map CUSIPs',
+		'carney.congress.members': 'Congress: members',
+		'carney.congress.house_daily': 'House: latest reports',
+		'carney.congress.house_backfill': 'House: backfill',
+		'carney.congress.house_bootstrap': 'House: this year',
+		'carney.congress.house_reparse': 'House: parse again',
+		'carney.congress.house_retry': 'House: retry failures',
 		'carney.prices.update': 'Prices: update',
 		'carney.retry_stalled_jobs': 'Requeue stalled jobs',
 		'carney.prune_jobs': 'Prune old jobs'
@@ -53,11 +59,26 @@
 		insiders: 'Insiders',
 		managers: 'Managers',
 		quarters: 'Quarters',
-		quarters_to_rebuild: 'Quarters to rebuild'
+		quarters_to_rebuild: 'Quarters to rebuild',
+		parsed: 'Reports read',
+		unparsed: 'Unparsed (scans)',
+		failed: 'Failed to read',
+		late: 'Reported late',
+		manual_rows: 'Rows entered by hand',
+		members: 'Members',
+		unmatched_filers: 'Unmatched filers',
+		electronic_parsed_permille: 'Electronic reports read'
+	};
+	/** Counts given in thousandths, shown as a percentage. */
+	const PERMILLE = new Set(['electronic_parsed_permille']);
+	const CONGRESS_FLAG_LABELS: Record<string, string> = {
+		trade_after_filing: 'Trade dated after the report was filed',
+		notified_before_trade: 'Notified before the trade date'
 	};
 	const SOURCE_FLAG_LABELS: Record<string, Record<string, string>> = {
 		'sec-insider': FLAG_LABELS,
-		'sec-13f': FORM13F_FLAG_LABELS
+		'sec-13f': FORM13F_FLAG_LABELS,
+		'congress-house': CONGRESS_FLAG_LABELS
 	};
 	const PRICE_COUNTS: Record<string, { label: string; title: string }> = {
 		securities: {
@@ -80,13 +101,16 @@
 	const RUN_SOURCES: Record<string, string> = {
 		'sec-insider': 'Insider',
 		'sec-13f': '13F',
+		'congress-house': 'House',
+		'congress-members': 'Members',
 		cusips: 'CUSIPs',
 		prices: 'Prices'
 	};
 	/** Filing sources jobs can be queued for, by the prefix of their job names. */
 	const JOB_SOURCES = {
 		insider: 'insider filings (Forms 3, 4, 5)',
-		form13f: '13F holdings'
+		form13f: '13F holdings',
+		house: 'House trade reports (PTRs)'
 	} as const;
 	type JobSource = keyof typeof JOB_SOURCES;
 	const WORKER_STALE_MS = 60_000;
@@ -282,7 +306,9 @@
 			{#each Object.entries(s.counts) as [key, value] (key)}
 				<div>
 					<dt class="text-xs text-muted-foreground">{COUNTS[key] ?? key}</dt>
-					<dd class="tabular text-base font-semibold">{integer(value)}</dd>
+					<dd class="tabular text-base font-semibold">
+						{PERMILLE.has(key) ? percent(value / 1000) : integer(value)}
+					</dd>
 				</div>
 			{/each}
 		</dl>
@@ -495,18 +521,31 @@
 					type="button"
 					class={button}
 					onclick={() => queue(sourceJob('latest'), 'Latest filings')}
-					title="Read EDGAR's latest-filings feed and load new filings (the hourly job)"
+					title={jobSource === 'house'
+						? "Read this year's House index and load new reports (the daily job)"
+						: "Read EDGAR's latest-filings feed and load new filings (the hourly job)"}
 				>
-					Fetch latest filings
+					{jobSource === 'house' ? 'Fetch latest reports' : 'Fetch latest filings'}
 				</button>
-				<button
-					type="button"
-					class={button}
-					onclick={() => queue(sourceJob('catch-up'), 'Catch up')}
-					title="Read the daily indexes since the last pass and load anything missing (the nightly job)"
-				>
-					Catch up from daily indexes
-				</button>
+				{#if jobSource === 'house'}
+					<button
+						type="button"
+						class={button}
+						onclick={() => queue({ job: 'congress-members' }, 'Members')}
+						title="Load members of Congress, their terms and committees (the daily job does this weekly)"
+					>
+						Load members
+					</button>
+				{:else}
+					<button
+						type="button"
+						class={button}
+						onclick={() => queue(sourceJob('catch-up'), 'Catch up')}
+						title="Read the daily indexes since the last pass and load anything missing (the nightly job)"
+					>
+						Catch up from daily indexes
+					</button>
+				{/if}
 				<button
 					type="button"
 					class={button}

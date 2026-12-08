@@ -81,7 +81,8 @@ class SourceStatus(BaseModel):
     last_run: Run | None
     running: list[Run]
     coverage: Coverage
-    #: filings, transactions, holdings, issuers, insiders
+    #: filings, transactions, holdings, issuers, insiders; for Congress also parsed, unparsed,
+    #: failed, late, manual_rows, members, unmatched_filers and electronic_parsed_permille
     counts: dict[str, int]
     #: Unresolved failures by stage: fetch | parse | load
     errors: dict[str, int]
@@ -467,6 +468,49 @@ class CusipsMap(BaseModel):
     cusips: list[str] | None = None
 
 
+class HouseLatest(BaseModel):
+    """Read this year's House index and load new PTRs (the daily job)."""
+
+    job: Literal["house-latest"]
+
+
+class HouseBootstrap(BaseModel):
+    """Load members and this year's House PTRs (done automatically on first start)."""
+
+    job: Literal["house-bootstrap"]
+
+
+class HouseBackfill(BaseModel):
+    """Load House PTRs from every year's index since the start date."""
+
+    job: Literal["house-backfill"]
+    since: date | None = None
+    until: date | None = None
+    #: Fetch reports already loaded again.
+    force: bool = False
+
+
+class HouseReparse(BaseModel):
+    """Read archived House PTRs again, without downloading them."""
+
+    job: Literal["house-reparse"]
+    failed: bool = True
+    outdated: bool = False
+
+
+class HouseRetry(BaseModel):
+    """Retry House PTR failures now: fetch again, or read the archived copy again."""
+
+    job: Literal["house-retry"]
+    failure_ids: list[int] | None = None
+
+
+class CongressMembers(BaseModel):
+    """Load members of Congress, their terms and committees (the daily jobs do it weekly)."""
+
+    job: Literal["congress-members"]
+
+
 class Retry(BaseModel):
     """Retry failures of any source now: one job per source the failures belong to."""
 
@@ -499,6 +543,12 @@ JobRequest = Annotated[
     | Form13FRetry
     | Form13FRebuild
     | CusipsMap
+    | HouseLatest
+    | HouseBootstrap
+    | HouseBackfill
+    | HouseReparse
+    | HouseRetry
+    | CongressMembers
     | Retry
     | PricesUpdate,
     Field(discriminator="job"),
@@ -509,6 +559,7 @@ JobRequest = Annotated[
 RETRY_TASKS = {
     "sec-insider": "carney.sec.insider_retry",
     "sec-13f": "carney.sec.form13f_retry",
+    "congress-house": "carney.congress.house_retry",
 }
 
 
@@ -558,6 +609,18 @@ def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
                 "retry_not_found": retry,
                 "cusips": [c.strip().upper() for c in cusips] if cusips else None,
             }
+        case HouseLatest():
+            return "carney.congress.house_daily", {}
+        case HouseBootstrap():
+            return "carney.congress.house_bootstrap", {}
+        case HouseBackfill(since=since, until=until, force=force):
+            return "carney.congress.house_backfill", _backfill_args(since, until, force)
+        case HouseReparse(failed=failed, outdated=outdated):
+            return "carney.congress.house_reparse", {"failed": failed, "outdated": outdated}
+        case HouseRetry(failure_ids=ids):
+            return "carney.congress.house_retry", {"error_ids": ids}
+        case CongressMembers():
+            return "carney.congress.members", {}
         case PricesUpdate(tickers=tickers, full=full):
             symbols = [sec_symbol(t) for t in tickers] if tickers else None
             return "carney.prices.update", {"tickers": symbols, "full": full}
