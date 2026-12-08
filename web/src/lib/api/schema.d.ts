@@ -883,6 +883,13 @@ export interface components {
 			/** Variants */
 			variants: number;
 		};
+		/** BacktestPage */
+		BacktestPage: {
+			/** Items */
+			items: components['schemas']['RunSummary'][];
+			/** Total */
+			total: number;
+		};
 		/** BenchmarkStats */
 		BenchmarkStats: {
 			/** Cagr */
@@ -2584,6 +2591,13 @@ export interface components {
 				[key: string]: number | null;
 			}[];
 		};
+		/** RunPage */
+		RunPage: {
+			/** Items */
+			items: components['schemas']['Run'][];
+			/** Next Before Id */
+			next_before_id: number | null;
+		};
 		/** RunQueued */
 		RunQueued: {
 			/** Id */
@@ -2832,6 +2846,13 @@ export interface components {
 			/** Value */
 			value: number;
 		};
+		/** TradeFiling */
+		TradeFiling: {
+			/** Accession */
+			accession: string;
+			/** Url */
+			url: string | null;
+		};
 		/** TradePage */
 		TradePage: {
 			/** Items */
@@ -2904,6 +2925,11 @@ export interface components {
 			exit_date: string | null;
 			/** Exit Reason */
 			exit_reason: string;
+			/**
+			 * Filings
+			 * @default []
+			 */
+			filings: components['schemas']['TradeFiling'][];
 			/** Invested */
 			invested: number;
 			/** Label */
@@ -3036,20 +3062,6 @@ export interface components {
 			 * Format: date-time
 			 */
 			last_heartbeat: string;
-		};
-		/** RunPage */
-		carney__api__routers__backtests__RunPage: {
-			/** Items */
-			items: components['schemas']['RunSummary'][];
-			/** Total */
-			total: number;
-		};
-		/** RunPage */
-		carney__api__routers__status__RunPage: {
-			/** Items */
-			items: components['schemas']['Run'][];
-			/** Next Before Id */
-			next_before_id: number | null;
 		};
 	};
 	responses: never;
@@ -3211,7 +3223,7 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content: {
-					'application/json': components['schemas']['carney__api__routers__backtests__RunPage'];
+					'application/json': components['schemas']['BacktestPage'];
 				};
 			};
 			/** @description Validation Error */
@@ -4385,7 +4397,7 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content: {
-					'application/json': components['schemas']['carney__api__routers__status__RunPage'];
+					'application/json': components['schemas']['RunPage'];
 				};
 			};
 			/** @description Validation Error */

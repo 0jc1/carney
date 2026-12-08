@@ -154,7 +154,7 @@
 				{#if types.length === 0}
 					<p class="text-sm text-muted-foreground">No priced events to average.</p>
 				{/if}
-				<div class="grid gap-4 lg:grid-cols-2">
+				<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 					{#each types as type (type ?? '')}
 						{@const rows = rowsFor(type)}
 						<div class="overflow-x-auto rounded-lg border">

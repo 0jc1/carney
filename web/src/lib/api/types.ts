@@ -79,3 +79,14 @@ export type ClusterQuery = NonNullable<
 >;
 export type EventReturns = Schemas['EventReturns'];
 export type EventSummary = Schemas['EventSummary'];
+export type StrategyInfo = Schemas['StrategyInfo'];
+export type RunSummary = Schemas['RunSummary'];
+export type RunDetail = Schemas['RunDetail'];
+export type BacktestPage = Schemas['BacktestPage'];
+export type BacktestReport = Schemas['Report'];
+export type PeriodReport = Schemas['PeriodReport'];
+export type CurveStats = Schemas['CurveStats'];
+export type BiasReport = Schemas['BiasReport'];
+export type EquityCurves = Schemas['EquityCurves'];
+export type TradeRow = Schemas['TradeRow'];
+export type TradePage = Schemas['TradePage'];

@@ -9,6 +9,7 @@
 		TradeReturns
 	} from '#lib/api/types.js';
 	import DataTable from '#lib/components/DataTable.svelte';
+	import Disclaimer from '#lib/components/Disclaimer.svelte';
 	import type { Column } from '#lib/components/data-table.js';
 	import { day, money, moneyExact, percent, price, share, signedPercent } from '#lib/format.js';
 
@@ -358,6 +359,8 @@
 				next one, least of all from a handful of trades.
 			</p>
 		{/if}
+
+		<Disclaimer />
 
 		<DataTable
 			rows={events}

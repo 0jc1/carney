@@ -196,3 +196,8 @@ export const SPLIT_FLAG_LABELS: Record<string, string> = {
 	split_unconfirmed: 'A split in the price data that holders’ shares don’t show: not applied',
 	split_inferred: 'A split inferred from holders’ shares (not in the price data)'
 };
+
+/** A ratio such as Sharpe or beta, to two decimals. */
+export function ratioText(value: number | null | undefined): string {
+	return value === null || value === undefined ? '—' : value.toFixed(2);
+}

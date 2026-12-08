@@ -225,6 +225,9 @@ def test_backtesting_insider_clusters(loaded: Engine, settings: Settings) -> Non
     cluster_day = START + timedelta(days=20)
     assert trade["entry_date"] == (cluster_day + timedelta(days=1)).isoformat()
     assert trade["ref"].split() == [acc(5), acc(1), acc(2)]
+    # The filings are linked to EDGAR (UI-9).
+    assert [f["accession"] for f in trade["filings"]] == [acc(5), acc(1), acc(2)]
+    assert all(f["url"] for f in trade["filings"])
     assert trade["ticker"] == "TST"
     assert trade["days"] == 5
 

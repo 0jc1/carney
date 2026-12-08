@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from collections.abc import Iterator
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
@@ -19,7 +20,7 @@ from sqlalchemy import func, select
 from carney.api.deps import DbSession, SettingsDep
 from carney.api.routers.insider import _text
 from carney.backtest import runner
-from carney.db.models import RunEquityPoint, RunTrade, StrategyRun
+from carney.db.models import Filing, RunEquityPoint, RunTrade, StrategyRun
 from carney.jobs.app import defer_in
 
 router = APIRouter(tags=["backtests"])
@@ -211,7 +212,7 @@ class RunQueued(BaseModel):
     job_id: int
 
 
-class RunPage(BaseModel):
+class BacktestPage(BaseModel):
     total: int
     items: list[RunSummary]
 
@@ -282,7 +283,7 @@ def queue_run(
     return RunQueued(id=run.id, job_id=run.job_id)
 
 
-@router.get("/backtests", response_model=RunPage)
+@router.get("/backtests", response_model=BacktestPage)
 def list_runs(
     db: DbSession,
     settings: SettingsDep,
@@ -290,7 +291,7 @@ def list_runs(
     status: str | None = None,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
-) -> RunPage:
+) -> BacktestPage:
     """The attempt log (BT-7): every run, newest first."""
     stmt = select(StrategyRun)
     if strategy:
@@ -301,7 +302,7 @@ def list_runs(
     runs = list(db.scalars(stmt.order_by(StrategyRun.id.desc()).offset(offset).limit(limit)))
     tried = runner.attempts(db, [r.id for r in runs]) if runs else {}
     titles = _titles(settings)
-    return RunPage(total=total, items=[_summary(r, titles, tried) for r in runs])
+    return BacktestPage(total=total, items=[_summary(r, titles, tried) for r in runs])
 
 
 def _run(db: DbSession, run_id: int) -> StrategyRun:
@@ -377,6 +378,24 @@ def run_equity(db: DbSession, run_id: int) -> EquityCurves:
     )
 
 
+class TradeFiling(BaseModel):
+    accession: str
+    url: str | None
+
+
+#: An EDGAR accession number.
+_ACCESSION = re.compile(r"\b\d{10}-\d{2}-\d{6}\b")
+
+
+def _filing_links(db: DbSession, refs: list[str | None]) -> dict[str, str | None]:
+    wanted = {a for ref in refs if ref for a in _ACCESSION.findall(ref)}
+    if not wanted:
+        return {}
+    return dict(
+        db.execute(select(Filing.accession, Filing.url).where(Filing.accession.in_(wanted))).all()
+    )
+
+
 class TradeRow(BaseModel):
     """A position from its first purchase until sold out, or still held at the end."""
 
@@ -398,6 +417,8 @@ class TradeRow(BaseModel):
     exit_reason: str
     #: Trading days held, counting the entry day.
     days: int
+    #: The filings among ``ref`` that carney has, with their EDGAR links (UI-9).
+    filings: list[TradeFiling] = []
 
 
 class TradePage(BaseModel):
@@ -443,10 +464,18 @@ def run_trades(
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     column = _TRADE_SORTS[sort]
     ordered = column.desc().nulls_last() if order == "desc" else column.asc().nulls_last()
-    rows = db.scalars(stmt.order_by(ordered, RunTrade.seq).offset(offset).limit(limit))
-    return TradePage(
-        total=total, items=[TradeRow.model_validate(r, from_attributes=True) for r in rows]
-    )
+    rows = list(db.scalars(stmt.order_by(ordered, RunTrade.seq).offset(offset).limit(limit)))
+    links = _filing_links(db, [r.ref for r in rows])
+    items = []
+    for r in rows:
+        row = TradeRow.model_validate(r, from_attributes=True)
+        row.filings = [
+            TradeFiling(accession=a, url=links[a])
+            for a in _ACCESSION.findall(r.ref or "")
+            if a in links
+        ]
+        items.append(row)
+    return TradePage(total=total, items=items)
 
 
 _TRADE_COLUMNS = [

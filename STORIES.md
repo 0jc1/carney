@@ -60,7 +60,7 @@ Phase 2 checked by hand on the dev database (13F filings of March to August 2026
 | S-25 | As a user, insider clusters (several insiders, or the CEO or CFO, buying within a window) are listed in a screener and can be backtested. | AN-1, BT-2, UI-7 | ✅ |
 | S-26 | As a user, I backtest copying one fund or several, or the funds' consensus top holdings, from each 13F's filing date, next to the "as-held" result no copier could get. | BT-2, BT-9, BT-1 | ✅ |
 | S-27 | As a user, any filtered set of insider trades shows its forward returns against a benchmark, and can be backtested with a fixed hold. | AN-5, BT-2 | ✅ |
-| S-28 | As a user, I start, follow, read and compare backtests in the UI, with the notice that backtests don't predict future results. | BT-5 to BT-7, BT-12, BT-13, NF-C3, NF-U2 | ⬜ |
+| S-28 | As a user, I start, follow, read and compare backtests in the UI, with the notice that backtests don't predict future results. | BT-5 to BT-7, BT-12, BT-13, NF-C3, NF-U2 | ✅ |
 
 ## Later phases (SRS Appendix A)
 
@@ -975,3 +975,39 @@ typed in the API (`BiasReport`).
   benchmark with a hole, a long gap); hand-computed averages and excess; one event per filing;
   the same events as the feed's rows; trade types apart; the cap keeping the latest; bad
   benchmarks, horizons and dates; a backtest entering the day after each event.
+
+### S-28 Backtests UI
+
+- `/backtests`, the attempt log (BT-7): every run, newest first, with its strategy, status (and
+  progress while running), period, variants tried (highlighted above one), return, excess, Sharpe,
+  drawdown and holdout return. Filter by strategy; sortable; CSV. Tick up to five finished runs
+  to compare.
+- `/backtests/new` (BT-3, BT-11): a strategy picker and a form made from the strategy's parameter
+  JSON Schema (`web/src/lib/backtests.ts`): numbers, dates, choices, multiple choices, lists and
+  switches, each with the parameter's description. The strategy's own parameters come first,
+  then the period, money and costs every run takes. The address fills it in
+  (`?strategy=…&name=value`), which the cluster screener, the fund page and the feed use.
+  Validation errors are shown at their fields.
+- `/backtests/[id]` (BT-5, BT-6, BT-8, BT-9, BT-13):
+  - While queued or running, the stage, a progress bar and Cancel, refreshed every 2 s; a failed
+    run shows its error.
+  - When done: the equity curve against the benchmarks and as-held (ECharts' first use in carney,
+    `EquityChart.svelte`, zoomable), with the holdout shaded and labelled "the only out-of-sample
+    evidence".
+  - Metrics in training, holdout and whole-period columns, each with a tooltip saying what it is
+    and which days it uses (NF-U2); as-held and the benchmarks side by side; year by year.
+  - The trade log (`RunTrades.svelte`), paged and sorted on the server, filtered by exit reason
+    or ticker, with CSV and each trade's filings linked to EDGAR (UI-9: the API now returns
+    `filings` with their URLs).
+  - The bias report; the parameters and the data the run saw.
+  - A warning when several variants were tried: "the best of many tries is likely luck".
+- `/backtests/compare?ids=` (BT-12): up to five runs' equity rebased to 1 on one chart, and
+  their metrics side by side, for the whole period or the holdout.
+- The NF-C3 notice (`Disclaimer.svelte`) is on every backtest page, the screeners, the event
+  returns panel and the insider page's returns.
+- The API's backtest list model is now `BacktestPage` (it clashed with the status page's
+  `RunPage` in the generated types).
+- Checked by hand in headless Chrome against the dev database: the pages at 1280 px, and at a
+  real 390 px mobile viewport (device emulation; Chrome won't open a window that narrow). There
+  the run page, the attempt log, the form and the status page scroll only down: page width 390,
+  nothing past the edge but table scrollers.
