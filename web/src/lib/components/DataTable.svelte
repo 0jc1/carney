@@ -10,7 +10,8 @@
 		filename,
 		empty = 'Nothing to show.',
 		sort: initialSort = null,
-		filterPlaceholder = 'Filter…'
+		filterPlaceholder = 'Filter…',
+		limit = null
 	}: {
 		rows: T[];
 		columns: Column<T>[];
@@ -18,7 +19,11 @@
 		empty?: string;
 		sort?: { id: string; descending: boolean } | null;
 		filterPlaceholder?: string;
+		/** Show this many rows until "Show all" (sorting, filtering and CSV still use every row). */
+		limit?: number | null;
 	} = $props();
+
+	let all = $state(false);
 
 	let filter = $state('');
 	// The initial sort is only a starting point; the user's choice wins afterwards.
@@ -42,6 +47,7 @@
 		if (column) list.sort((a, b) => compareValues(column.value(a), column.value(b), descending));
 		return list;
 	});
+	const shown = $derived(limit !== null && !all ? visible.slice(0, limit) : visible);
 
 	function sortBy(column: Column<T>) {
 		if (column.id === sortId) descending = !descending;
@@ -96,7 +102,7 @@
 			</Table.Row>
 		</Table.Header>
 		<Table.Body>
-			{#each visible as row, index (index)}
+			{#each shown as row, index (index)}
 				<Table.Row>
 					{#each columns as column (column.id)}
 						<Table.Cell
@@ -121,7 +127,14 @@
 	</Table.Root>
 	{#if rows.length}
 		<div class="flex items-center gap-3 text-sm text-muted-foreground">
-			<span>{visible.length} of {rows.length}</span>
+			<span>
+				{shown.length < visible.length ? `${shown.length} shown of ` : ''}{visible.length} of {rows.length}
+			</span>
+			{#if shown.length < visible.length}
+				<button type="button" class="underline hover:text-foreground" onclick={() => (all = true)}>
+					Show all
+				</button>
+			{/if}
 			<button type="button" class="ml-auto underline hover:text-foreground" onclick={exportCsv}>
 				Download CSV
 			</button>

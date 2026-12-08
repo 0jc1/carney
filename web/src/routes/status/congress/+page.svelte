@@ -2,9 +2,14 @@
 	import { page } from '$app/state';
 	import Assets from './Assets.svelte';
 	import Documents from './Documents.svelte';
+	import Filers from './Filers.svelte';
 
 	/** Review tabs. */
-	const TABS = { documents: 'Unparsed reports', assets: 'Assets to map' } as const;
+	const TABS = {
+		documents: 'Unparsed reports',
+		assets: 'Assets to map',
+		filers: 'Unmatched filers'
+	} as const;
 	type Tab = keyof typeof TABS;
 
 	const requested = $derived(page.url.searchParams.get('tab'));
@@ -35,5 +40,5 @@
 		{/each}
 	</nav>
 
-	{#if tab === 'documents'}<Documents />{:else if tab === 'assets'}<Assets />{/if}
+	{#if tab === 'documents'}<Documents />{:else if tab === 'assets'}<Assets />{:else}<Filers />{/if}
 </div>

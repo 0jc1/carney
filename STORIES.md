@@ -96,7 +96,7 @@ Phase 3 checked by hand on the dev database, December 2026:
 | S-31 | As a user, the assets members traded are linked to companies and priced securities by ticker or name, and I review and override the ones that aren't. | ID-3, ID-4 | ✅ |
 | S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ✅ |
 | S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ✅ |
-| S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ⬜ |
+| S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ✅ |
 | S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ⬜ |
 | S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ⬜ |
 
@@ -1228,3 +1228,45 @@ typed in the API (`BiasReport`).
   loading and matching the senator, lag, searching again from the last search, a refusal at
   each step turning the source off with no retry, asking again the next day, off in settings,
   re-reading without requests; job schedule, API job requests and CLI sources.
+
+### S-34 Member page and search
+
+- The member page `/member/{bioguide id}` (carney's id works too and redirects) shows:
+  - who they are: chamber, seat, party, their terms since the start date, and committees (current
+    membership only, the only list freely available; CG-7);
+  - reports carney couldn't read and nobody has entered rows for, since their trades are
+    missing from the rest of the page;
+  - how late they report (CG-8): median, average, 90th percentile, rows past `late_days`, and a
+    chart of rows by days from trade to report;
+  - trades as they stand (amendments, hidden and corrected rows applied), paged on the server,
+    filtered by type, owner, asset class and late, sorted by trade date, report date, amount or
+    lag, with amounts as ranges and a CSV of the filtered rows;
+  - holdings implied by trades: per asset, purchases less sales as a cost range. A partial sale
+    takes away between its low and high amount, a full sale closes the position, an open-ended
+    purchase leaves the top open. Sales of things bought before the start date are left out.
+    These are cost ranges, not market values, and the page says so;
+  - returns after trades: each report's purchases (or sales) of one priced security count once,
+    from the first open after the filing date (what copying the report could get) and from the
+    first open on or after the trade date (labelled not achievable). The summary averages both
+    on the same trades at each horizon and shows the difference as the delay's cost, against a
+    chosen benchmark or plain.
+- API: `GET /api/members/{ref}`, `.../trades`, `.../trades.csv`, `.../holdings`, `.../returns`.
+- Search (UI-1) finds members by name (every word, nickname included), Bioguide ID or House seat
+  ("MO-4", "MO04"), serving members first, in a fourth column on `/search`. The header box's
+  placeholder says so.
+- Unmatched filers: `/status/congress` ("Unmatched filers") lists report filers matched to no
+  member. Linking one to a member (found by name) moves their reports and rows to the member and
+  records the link (`politician.merged_into_id`, migration 0013), so their later reports go to
+  the member as well. API: `GET /api/congress/filers`, `POST /api/congress/filers/{id}/link`.
+- Report and review pages link member names to their pages. The labels for owners, types and
+  asset classes are shared (`web/src/lib/congress.ts`). `DataTable` can show its first rows with
+  a "Show all" button; the member page shows 25 holdings and 25 returns rows that way.
+- Checked in Chrome against the dev database (a member with 1,005 rows: median lag 24 days, 55
+  late): the page renders at 1280 px and at a 390 px viewport. On a phone the trade type, owner
+  and lag move under the asset and date so the amount stays in view. Every 2026 filer matched a
+  member, so the unmatched tab is empty there. Only 260 securities have prices on the dev
+  database so far, so most returns show no prices until the price job runs (phase check).
+- Tests (`tests/integration/test_member_api.py`, `tests/integration/test_api.py`): the member
+  and lag statistics, unknown members, trade filters, sorting and CSV, implied holdings and the
+  range arithmetic, returns from both entries and their paired summary, search by name, ID and
+  seat, linking a filer (and their next report following the link), a member without trades.

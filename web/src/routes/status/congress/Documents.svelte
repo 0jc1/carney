@@ -2,6 +2,7 @@
 	import { api, unwrap } from '#lib/api/client.js';
 	import type { CongressDocument, CongressDocumentQuery } from '#lib/api/types.js';
 	import * as Table from '#lib/components/ui/table/index.js';
+	import { memberHref } from '#lib/congress.js';
 	import { day, integer } from '#lib/format.js';
 
 	type View = NonNullable<CongressDocumentQuery['view']>;
@@ -111,7 +112,7 @@
 				<Table.Row class="align-top">
 					<Table.Cell class="tabular whitespace-nowrap">{day(item.filed_date)}</Table.Cell>
 					<Table.Cell>
-						<div>{item.politician.name}</div>
+						<a href={memberHref(item.politician)} class="hover:underline">{item.politician.name}</a>
 						<div class="text-xs text-muted-foreground">
 							{item.source === 'house' ? 'House' : 'Senate'}{item.state_dst
 								? ` · ${item.state_dst}`

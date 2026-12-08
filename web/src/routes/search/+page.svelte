@@ -4,6 +4,7 @@
 	import { api, unwrap } from '#lib/api/client.js';
 	import type { SearchResults } from '#lib/api/types.js';
 	import Freshness from '#lib/components/Freshness.svelte';
+	import { chamberLabel, memberHref, seat } from '#lib/congress.js';
 	import { day, integer, money, quarterLabel, roleText } from '#lib/format.js';
 
 	const q = $derived(page.url.searchParams.get('q') ?? '');
@@ -70,8 +71,8 @@
 		bind:value={text}
 		oninput={typed}
 		type="search"
-		placeholder="Company name, ticker or CIK; insider or fund name (any order)"
-		aria-label="Search companies, insiders and funds"
+		placeholder="Company name, ticker or CIK; insider, fund or member of Congress (any order)"
+		aria-label="Search companies, insiders, funds and members of Congress"
 		class="h-10 w-full max-w-xl rounded-md border bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 	/>
 
@@ -132,6 +133,32 @@
 					</a>
 				{:else}
 					<p class="text-sm text-muted-foreground">No insiders found.</p>
+				{/each}
+			</section>
+			<section class="space-y-2">
+				<h2 class="text-sm font-medium text-muted-foreground">Members of Congress</h2>
+				{#each results.members as hit (hit.id)}
+					<a
+						href={memberHref(hit)}
+						class="block rounded-md border p-3 transition-colors hover:bg-muted"
+					>
+						<div class="flex items-baseline gap-2">
+							<span class="font-medium">{hit.name}</span>
+							{#if seat(hit)}<span class="text-sm text-muted-foreground">{seat(hit)}</span>{/if}
+						</div>
+						<div class="text-xs text-muted-foreground">
+							{hit.bioguide_id
+								? `${hit.current ? '' : 'Former '}${chamberLabel(hit.chamber)}`
+								: 'Unmatched report filer'}
+							{#if hit.reports}
+								· {integer(hit.reports)} trade report{hit.reports === 1 ? '' : 's'}, latest {day(
+									hit.last_filed
+								)}
+							{/if}
+						</div>
+					</a>
+				{:else}
+					<p class="text-sm text-muted-foreground">No members of Congress found.</p>
 				{/each}
 			</section>
 			<section class="space-y-2">

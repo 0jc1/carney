@@ -442,13 +442,13 @@ class MemberIndex:
 
 def resolve_filer(session: Session, index: MemberIndex, filer: Filer) -> int:
     """The member who filed: matched, or a member row of the filer's own (no Bioguide ID),
-    reused for their later reports."""
+    reused for their later reports (or the member it was linked to by hand)."""
     found = index.match(filer)
     if found is not None:
         return found
     key = person_key(filer.last_name)
-    for pid, first in session.execute(
-        select(Politician.id, Politician.first_name).where(
+    for pid, first, merged_into in session.execute(
+        select(Politician.id, Politician.first_name, Politician.merged_into_id).where(
             Politician.bioguide_id.is_(None),
             Politician.last_name_key == key,
             Politician.chamber == filer.chamber,
@@ -456,7 +456,8 @@ def resolve_filer(session: Session, index: MemberIndex, filer: Filer) -> int:
         )
     ).all():
         if first_names_agree(filer.first_name, first):
-            return pid
+            # Linked by hand to a member: their later reports are the member's too.
+            return merged_into or pid
     politician = Politician(
         bioguide_id=None,
         first_name=filer.first_name.strip(),

@@ -4,20 +4,9 @@
 	import type { CongressDocumentDetail, CongressRow, CongressRowBody } from '#lib/api/types.js';
 	import RowForm from '#lib/components/congress/RowForm.svelte';
 	import * as Table from '#lib/components/ui/table/index.js';
+	import { OWNERS, TXN_TYPES as TYPES, memberHref } from '#lib/congress.js';
 	import { day, integer, range, rangeExact } from '#lib/format.js';
 
-	const OWNERS: Record<string, string> = {
-		self: 'Self',
-		spouse: 'Spouse',
-		joint: 'Joint',
-		dependent: 'Child'
-	};
-	const TYPES: Record<string, string> = {
-		purchase: 'Purchase',
-		sale: 'Sale',
-		partial_sale: 'Partial sale',
-		exchange: 'Exchange'
-	};
 	const STATUS: Record<string, string> = {
 		parsed: 'Read from the document',
 		unparsed: 'Not read',
@@ -127,7 +116,8 @@
 				</a>
 			</p>
 			<h1 class="text-2xl font-semibold tracking-tight">
-				{d.politician.name}: periodic transaction report
+				<a href={memberHref(d.politician)} class="hover:underline">{d.politician.name}</a>: periodic
+				transaction report
 			</h1>
 			<p class="text-sm text-muted-foreground">
 				{d.source === 'house' ? 'House' : 'Senate'} report {d.doc_id} · filed {day(d.filed_date)}

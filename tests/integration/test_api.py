@@ -453,12 +453,19 @@ def test_search_insiders_by_name_in_any_order(client: TestClient) -> None:
 
 def test_search_needs_a_query(client: TestClient) -> None:
     assert client.get("/api/search", params={"q": ""}).status_code == 422
-    assert search(client, "   ") == {"query": "   ", "issuers": [], "filers": [], "managers": []}
+    assert search(client, "   ") == {
+        "query": "   ",
+        "issuers": [],
+        "filers": [],
+        "managers": [],
+        "members": [],
+    }
     assert search(client, "100%_") == {
         "query": "100%_",
         "issuers": [],
         "filers": [],
         "managers": [],
+        "members": [],
     }
 
 

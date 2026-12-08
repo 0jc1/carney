@@ -71,6 +71,11 @@ class Politician(Base):
     term_end: Mapped[date | None] = mapped_column(Date)
     #: Serving now (in congress-legislators' current list).
     current: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    #: An unmatched filer linked by hand to a member: their reports moved there, and later ones
+    #: follow.
+    merged_into_id: Mapped[int | None] = mapped_column(
+        ForeignKey("politician.id", ondelete="SET NULL")
+    )
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
 

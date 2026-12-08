@@ -381,6 +381,47 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/congress/filers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Unmatched Filers
+		 * @description Report filers matched to no member, the most reports first: link each to a member.
+		 */
+		get: operations['unmatched_filers_api_congress_filers_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/filers/{filer_id}/link': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Link Filer
+		 * @description Say who an unmatched filer is: their reports and rows move to that member, and later
+		 *     reports filed under this name go there too.
+		 */
+		post: operations['link_filer_api_congress_filers__filer_id__link_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/cusips': {
 		parameters: {
 			query?: never;
@@ -845,6 +886,104 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/members/{ref}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get Member
+		 * @description A member of Congress by Bioguide ID or id.
+		 */
+		get: operations['get_member_api_members__ref__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/members/{ref}/holdings': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Member Holdings */
+		get: operations['member_holdings_api_members__ref__holdings_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/members/{ref}/returns': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Member Returns
+		 * @description Returns after the member's purchases and sales of priced securities, from the filing
+		 *     date and (not achievable) from the trade date.
+		 */
+		get: operations['member_returns_api_members__ref__returns_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/members/{ref}/trades': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Member Trades
+		 * @description The member's trades as they stand, the latest first.
+		 */
+		get: operations['member_trades_api_members__ref__trades_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/members/{ref}/trades.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Member Trades Csv
+		 * @description The member's trades as CSV; an open-ended amount ("Over $X") has no amount_high.
+		 */
+		get: operations['member_trades_csv_api_members__ref__trades_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/runs': {
 		parameters: {
 			query?: never;
@@ -992,7 +1131,8 @@ export interface paths {
 		};
 		/**
 		 * Search Entities
-		 * @description Companies, insiders and 13F managers by name (every word, any order), ticker or CIK.
+		 * @description Companies, insiders, 13F managers and members of Congress by name (every word, any
+		 *     order), ticker, CIK, Bioguide ID or House seat ("MO-4").
 		 */
 		get: operations['search_entities_api_search_get'];
 		put?: never;
@@ -1253,6 +1393,22 @@ export interface components {
 			min_value: number;
 			/** Window Days */
 			window_days: number;
+		};
+		/** Committee */
+		Committee: {
+			/**
+			 * As Of
+			 * Format: date
+			 */
+			as_of: string;
+			/** Chamber */
+			chamber: string;
+			/** Code */
+			code: string;
+			/** Name */
+			name: string;
+			/** Title */
+			title: string | null;
 		};
 		/**
 		 * Completeness
@@ -1658,6 +1814,17 @@ export interface components {
 			items: components['schemas']['CongressDocumentInfo'][];
 			/** Total */
 			total: number;
+		};
+		/** EntryReturns */
+		EntryReturns: {
+			/** Entry Date */
+			entry_date: string | null;
+			/** Entry Price */
+			entry_price: number | null;
+			/** Returns */
+			returns: components['schemas']['HorizonReturn'][];
+			/** Status */
+			status: string;
 		};
 		/**
 		 * EquityCurves
@@ -2226,6 +2393,36 @@ export interface components {
 			/** Total */
 			total: number;
 		};
+		/** Holding */
+		Holding: {
+			/** Asset Class */
+			asset_class: string;
+			/** Asset Key */
+			asset_key: string;
+			/** Asset Text */
+			asset_text: string;
+			/** Buys */
+			buys: number;
+			/**
+			 * First Txn
+			 * Format: date
+			 */
+			first_txn: string;
+			/** High */
+			high: number | null;
+			issuer: components['schemas']['IssuerRef'] | null;
+			/**
+			 * Last Txn
+			 * Format: date
+			 */
+			last_txn: string;
+			/** Low */
+			low: number;
+			/** Sells */
+			sells: number;
+			/** Ticker */
+			ticker: string | null;
+		};
 		/**
 		 * HoldingSort
 		 * @enum {string}
@@ -2239,6 +2436,22 @@ export interface components {
 			| 'prev_value'
 			| 'name'
 			| 'ticker';
+		/**
+		 * Holdings
+		 * @description Positions implied by the member's purchases and sales since carney's start date: cost
+		 *     ranges, not market values, and blind to anything held before then.
+		 */
+		Holdings: {
+			/** Closed */
+			closed: number;
+			/** Items */
+			items: components['schemas']['Holding'][];
+			/**
+			 * Since
+			 * Format: date
+			 */
+			since: string;
+		};
 		/** HoldingsPage */
 		HoldingsPage: {
 			/** Filings */
@@ -2557,6 +2770,46 @@ export interface components {
 		 * @enum {string}
 		 */
 		Kind: 'long' | 'options' | 'SH' | 'PRN' | 'CALL' | 'PUT';
+		/** LagBucket */
+		LagBucket: {
+			/** Label */
+			label: string;
+			/** Rows */
+			rows: number;
+		};
+		/**
+		 * LagStats
+		 * @description Days from each trade to the report that disclosed it, one per row (CG-8).
+		 */
+		LagStats: {
+			/** Buckets */
+			buckets: components['schemas']['LagBucket'][];
+			/** Count */
+			count: number;
+			/** Late */
+			late: number;
+			/** Late Days */
+			late_days: number;
+			/** Late Share */
+			late_share: number | null;
+			/** Mean */
+			mean: number | null;
+			/** Median */
+			median: number | null;
+			/** P90 */
+			p90: number | null;
+		};
+		/** LinkBody */
+		LinkBody: {
+			/** Member */
+			member: string;
+		};
+		/** LinkResult */
+		LinkResult: {
+			member: components['schemas']['PoliticianRef'];
+			/** Moved */
+			moved: number;
+		};
 		/** LoginRequest */
 		LoginRequest: {
 			/** Password */
@@ -2604,6 +2857,202 @@ export interface components {
 			positions: number | null;
 			/** Quarter */
 			quarter: string | null;
+		};
+		/** MemberDetail */
+		MemberDetail: {
+			/** Committees */
+			committees: components['schemas']['Committee'][];
+			/** Current */
+			current: boolean;
+			lag: components['schemas']['LagStats'];
+			/** Latest Filed */
+			latest_filed: string | null;
+			/** Nickname */
+			nickname: string | null;
+			politician: components['schemas']['PoliticianRef'];
+			/** Reports */
+			reports: number;
+			/** Terms */
+			terms: components['schemas']['Term'][];
+			/** Transactions */
+			transactions: number;
+			/** Unparsed */
+			unparsed: components['schemas']['CongressDocumentInfo'][];
+		};
+		/** MemberHit */
+		MemberHit: {
+			/** Bioguide Id */
+			bioguide_id: string | null;
+			/** Chamber */
+			chamber: string | null;
+			/** Current */
+			current: boolean;
+			/** District */
+			district: number | null;
+			/** Id */
+			id: number;
+			/** Last Filed */
+			last_filed: string | null;
+			/** Name */
+			name: string;
+			/** Party */
+			party: string | null;
+			/** Reports */
+			reports: number;
+			/** State */
+			state: string | null;
+		};
+		/**
+		 * MemberReturnSummary
+		 * @description Returns at one horizon after one side's events that have both returns there.
+		 */
+		MemberReturnSummary: {
+			/** Days */
+			days: number;
+			filed: components['schemas']['ReturnStats'];
+			filed_excess: components['schemas']['ReturnStats'];
+			/**
+			 * Side
+			 * @enum {string}
+			 */
+			side: 'buy' | 'sell';
+			traded: components['schemas']['ReturnStats'];
+			traded_excess: components['schemas']['ReturnStats'];
+		};
+		/** MemberReturns */
+		MemberReturns: {
+			/** Benchmark */
+			benchmark: string | null;
+			/** Benchmarks */
+			benchmarks: string[];
+			/** Events */
+			events: components['schemas']['MemberTradeReturns'][];
+			/** Horizons */
+			horizons: number[];
+			/** Summary */
+			summary: components['schemas']['MemberReturnSummary'][];
+		};
+		/** MemberTrade */
+		MemberTrade: {
+			/** Amount High */
+			amount_high: number | null;
+			/** Amount Low */
+			amount_low: number;
+			/** Amount Text */
+			amount_text: string;
+			/** Asset Class */
+			asset_class: string;
+			/** Asset Key */
+			asset_key: string;
+			/** Asset Text */
+			asset_text: string;
+			/** Comment */
+			comment: string | null;
+			/** Corrects Row No */
+			corrects_row_no: number | null;
+			/** Current */
+			current: boolean;
+			/** Description */
+			description: string | null;
+			/** Doc Id */
+			doc_id: string;
+			/**
+			 * Filed Date
+			 * Format: date
+			 */
+			filed_date: string;
+			/** Filing Status */
+			filing_status: string | null;
+			/** Flags */
+			flags: string[];
+			/** Hidden */
+			hidden: boolean;
+			/** Id */
+			id: number;
+			issuer: components['schemas']['IssuerRef'] | null;
+			/** Lag Days */
+			lag_days: number;
+			/** Late */
+			late: boolean;
+			/** Location */
+			location: string | null;
+			/** Method */
+			method: string;
+			/** Notification Date */
+			notification_date: string | null;
+			/** Owner */
+			owner: string;
+			/** Row No */
+			row_no: number;
+			/** Source */
+			source: string;
+			/** Stated Ticker */
+			stated_ticker: string | null;
+			/** Subholding Of */
+			subholding_of: string | null;
+			/** Superseded By Id */
+			superseded_by_id: number | null;
+			/** Ticker */
+			ticker: string | null;
+			/**
+			 * Txn Date
+			 * Format: date
+			 */
+			txn_date: string;
+			/** Txn Type */
+			txn_type: string;
+			/** Url */
+			url: string | null;
+		};
+		/** MemberTradePage */
+		MemberTradePage: {
+			/** Items */
+			items: components['schemas']['MemberTrade'][];
+			/** Total */
+			total: number;
+		};
+		/**
+		 * MemberTradeReturns
+		 * @description One report's purchases (or sales) of one security, and the returns after them.
+		 */
+		MemberTradeReturns: {
+			/** Amount High */
+			amount_high: number | null;
+			/** Amount Low */
+			amount_low: number;
+			/** Doc Id */
+			doc_id: string;
+			filed: components['schemas']['EntryReturns'];
+			/**
+			 * Filed Date
+			 * Format: date
+			 */
+			filed_date: string;
+			/**
+			 * First Txn Date
+			 * Format: date
+			 */
+			first_txn_date: string;
+			issuer: components['schemas']['IssuerRef'] | null;
+			/**
+			 * Last Txn Date
+			 * Format: date
+			 */
+			last_txn_date: string;
+			/** Rows */
+			rows: number;
+			/**
+			 * Side
+			 * @enum {string}
+			 */
+			side: 'buy' | 'sell';
+			/** Source */
+			source: string;
+			/** Ticker */
+			ticker: string | null;
+			traded: components['schemas']['EntryReturns'];
+			/** Url */
+			url: string | null;
 		};
 		/**
 		 * Notice
@@ -3159,6 +3608,8 @@ export interface components {
 			issuers: components['schemas']['IssuerHit'][];
 			/** Managers */
 			managers: components['schemas']['ManagerHit'][];
+			/** Members */
+			members: components['schemas']['MemberHit'][];
 			/** Query */
 			query: string;
 		};
@@ -3370,6 +3821,27 @@ export interface components {
 			count: number;
 			/** Value */
 			value: number;
+		};
+		/** Term */
+		Term: {
+			/** Chamber */
+			chamber: string;
+			/** District */
+			district: number | null;
+			/**
+			 * End
+			 * Format: date
+			 */
+			end: string;
+			/** Party */
+			party: string | null;
+			/**
+			 * Start
+			 * Format: date
+			 */
+			start: string;
+			/** State */
+			state: string;
 		};
 		/** TickerSpan */
 		TickerSpan: {
@@ -3607,6 +4079,14 @@ export interface components {
 			items: components['schemas']['Transaction'][];
 			/** Next Cursor */
 			next_cursor: string | null;
+		};
+		/** UnmatchedFiler */
+		UnmatchedFiler: {
+			/** Latest Filed */
+			latest_filed: string | null;
+			politician: components['schemas']['PoliticianRef'];
+			/** Reports */
+			reports: number;
 		};
 		/** ValidationError */
 		ValidationError: {
@@ -4360,6 +4840,61 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['CongressDocumentDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	unmatched_filers_api_congress_filers_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['UnmatchedFiler'][];
+				};
+			};
+		};
+	};
+	link_filer_api_congress_filers__filer_id__link_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				filer_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['LinkBody'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LinkResult'];
 				};
 			};
 			/** @description Validation Error */
@@ -5302,6 +5837,181 @@ export interface operations {
 			};
 		};
 	};
+	get_member_api_members__ref__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				ref: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemberDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	member_holdings_api_members__ref__holdings_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				ref: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['Holdings'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	member_returns_api_members__ref__returns_get: {
+		parameters: {
+			query?: {
+				/** @description One of the configured benchmarks */
+				benchmark?: string | null;
+			};
+			header?: never;
+			path: {
+				ref: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemberReturns'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	member_trades_api_members__ref__trades_get: {
+		parameters: {
+			query?: {
+				/** @description sale includes partial sales */
+				txn_type?: ('purchase' | 'sale' | 'partial_sale' | 'exchange') | null;
+				owner?: ('self' | 'spouse' | 'joint' | 'dependent') | null;
+				asset_class?:
+					('stock' | 'etf' | 'option' | 'fund' | 'bond' | 'government' | 'crypto' | 'other') | null;
+				late?: boolean;
+				sort?: 'txn_date' | 'filed_date' | 'amount' | 'lag';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				ref: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemberTradePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	member_trades_csv_api_members__ref__trades_csv_get: {
+		parameters: {
+			query?: {
+				txn_type?: ('purchase' | 'sale' | 'partial_sale' | 'exchange') | null;
+				owner?: ('self' | 'spouse' | 'joint' | 'dependent') | null;
+				asset_class?:
+					('stock' | 'etf' | 'option' | 'fund' | 'bond' | 'government' | 'crypto' | 'other') | null;
+				late?: boolean;
+			};
+			header?: never;
+			path: {
+				ref: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	runs_api_runs_get: {
 		parameters: {
 			query?: {
@@ -5565,7 +6275,7 @@ export interface operations {
 	search_entities_api_search_get: {
 		parameters: {
 			query: {
-				/** @description Name, ticker or CIK */
+				/** @description Name, ticker, CIK or Bioguide ID */
 				q: string;
 				limit?: number;
 			};

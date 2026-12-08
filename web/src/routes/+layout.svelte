@@ -69,7 +69,7 @@
 					<input
 						bind:value={query}
 						type="search"
-						placeholder="Company, ticker, CIK, insider, fund…"
+						placeholder="Company, ticker, insider, fund, member…"
 						class="h-8 w-64 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 						aria-label="Search"
 					/>
