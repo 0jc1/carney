@@ -216,7 +216,7 @@
 			<select
 				class={select}
 				aria-label="Minimum stake"
-				value={filters.min_percent ?? ''}
+				value={String(filters.min_percent ?? '')}
 				onchange={(e) =>
 					set('min_percent', e.currentTarget.value ? Number(e.currentTarget.value) : '')}
 			>

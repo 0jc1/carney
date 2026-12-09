@@ -9,9 +9,10 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from carney.api.deps import DbSession
-from carney.queries import entities, members, stakes
+from carney.queries import entities, members, notices, stakes
 from carney.queries import prices as queries
 from carney.sources.prices.base import round_price
+from carney.sources.sec.edgar import EASTERN
 
 router = APIRouter(tags=["prices"])
 
@@ -96,10 +97,11 @@ class TradeDay(BaseModel):
 
 class ChartEvent(BaseModel):
     """Another disclosure about the company, marked on the chart: a member of Congress's trade
-    report, or a 5% holder's Schedule 13D or 13G (and, in a later story, Form 144 notices)."""
+    report, a 5% holder's Schedule 13D or 13G, or an affiliate's Form 144 notice of a proposed
+    sale."""
 
-    #: congress | stake
-    kind: Literal["congress", "stake"]
+    #: congress | stake | notice
+    kind: Literal["congress", "stake", "notice"]
     #: When it happened (the trade date; a stake's event date, else its filing date).
     date: date
     #: When it became public (the report's filing date).
@@ -119,6 +121,11 @@ class ChartEvent(BaseModel):
     schedule: str | None = None
     percent: float | None = None
     prev_percent: float | None = None
+    #: Form 144: shares and value to be sold, and whether a Form 4 sale followed (matched,
+    #: partial, open or expired).
+    shares: float | None = None
+    value: float | None = None
+    status: str | None = None
 
 
 class IssuerChart(BaseModel):
@@ -204,7 +211,32 @@ def issuer_chart(
             )
             for e in (members.issuer_congress_events(db, issuer.id) if trades else [])
         ]
-        + [_stake_event(e) for e in (stakes.issuer_stake_events(db, issuer.id) if trades else [])],
+        + [_stake_event(e) for e in (stakes.issuer_stake_events(db, issuer.id) if trades else [])]
+        + [
+            _notice_event(r)
+            for r in (notices.issuer_notice_events(db, issuer.id, _today()) if trades else [])
+        ],
+    )
+
+
+def _today() -> date:
+    return datetime.now(EASTERN).date()
+
+
+def _notice_event(r: notices.NoticeRow) -> ChartEvent:
+    """A notice is plotted at its approximate sale date (or filing date), as a proposed sale."""
+    n = r.notice
+    return ChartEvent(
+        kind="notice",
+        date=min(n.approx_sale_date or n.public_date, n.public_date),
+        public_date=n.public_date,
+        side="sell",
+        who=n.seller_name or (r.seller.name if r.seller else "Unknown seller"),
+        ref=r.seller.cik if r.seller else None,
+        url=r.filing.url,
+        shares=None if n.shares is None else float(n.shares),
+        value=None if n.value is None else float(n.value),
+        status=r.status,
     )
 
 

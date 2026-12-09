@@ -14,6 +14,7 @@
 	import PriceChart from '#lib/components/PriceChart.svelte';
 	import QuickFilters from '#lib/components/QuickFilters.svelte';
 	import RelationshipsTable from '#lib/components/RelationshipsTable.svelte';
+	import NoticesTable from '#lib/components/NoticesTable.svelte';
 	import StakesTable from '#lib/components/StakesTable.svelte';
 	import type { StakeFilters } from '#lib/stakes.js';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
@@ -147,6 +148,25 @@
 					showIssuer={false}
 					pageSize={25}
 					empty="No 13D or 13G filings about this company are loaded"
+				/>
+			{/key}
+		</section>
+
+		<section class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">Proposed sales (Form 144)</h2>
+				<Freshness source="sec-144" noun="Form 144 notices" />
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Notices that an insider or other affiliate means to sell, and whether their Form 4s show the
+				sale in the three months after.
+			</p>
+			{#key detail.cik}
+				<NoticesTable
+					issuer={detail.cik}
+					showIssuer={false}
+					pageSize={10}
+					empty="No Form 144 notices about this company are loaded"
 				/>
 			{/key}
 		</section>

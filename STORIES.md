@@ -120,7 +120,7 @@ Phase 4 checked by hand on the dev database (this year's House reports), Decembe
 | S-37 | As a user, Schedules 13D and 13G are loaded hourly and nightly: each holder's stake (shares, percent, class, CUSIP, purpose) from the XML forms, and best-effort with a confidence from older text filings, chained per holder and company. | 13D-1 to 13D-3, ING-1 to ING-3 | ✅ |
 | S-38 | As a user, a company page lists its 5% holders and their stake history, a holder page lists their stakes, and the feed, search and a screener of new activist stakes show them. | UI-1, UI-2, UI-6, UI-7, NF-U3 | ✅ |
 | S-39 | As a user, Form 144 notices of proposed sales are loaded and matched to the Form 4 sales that followed them. | 144-1, 144-2 | ✅ |
-| S-40 | As a user, a company page, insider page, the feed and a screener show Form 144 notices and whether a sale followed. | UI-2, UI-6, UI-7 | ⬜ |
+| S-40 | As a user, a company page, insider page, the feed and a screener show Form 144 notices and whether a sale followed. | UI-2, UI-6, UI-7 | ✅ |
 | S-41 | As a user, I backtest following 13D activist stakes, exiting on a fixed hold or when the stake falls. | BT-2 | ⬜ |
 | S-42 | As a user, I sweep a strategy over a grid of parameters and see the variants ranked on the training period, with the holdout beside them and a warning about luck. | BT-10, BT-7 | ⬜ |
 | S-43 | As a user, I keep watchlists of companies, insiders, funds, holders and members, and filter the feed to them. | AL-1, UI-6 | ⬜ |
@@ -1434,3 +1434,27 @@ typed in the API (`BiasReport`).
   without a reference, the window, allocation across notices, status over time, name matching,
   Form 4s loaded after the notice, and the hourly, backfill and failure paths against a fake
   SEC).
+
+
+### S-40 Form 144 in the UI
+
+- API (`api/routers/form144.py`, `queries/notices.py`): `/api/notices` lists current notices (an
+  amended notice as its latest amendment) with the shares and number of matched Form 4 sales,
+  the last sale date, how the seller was matched and the status as of today; filtered by
+  company, seller, status (`unmatched` is open or expired), minimum value, minimum age and
+  filing dates; sorted by filing date or value; with CSV. `/api/notices/{accession}` adds every
+  line of Table 1, the past three months' sales and each matched Form 4 sale (how many of its
+  shares count against the notice).
+- Company page: "Proposed sales (Form 144)". Price chart: notices as amber down-arrows at the
+  approximate sale date (or the filing date), with a toggle, legend and tooltip giving the value
+  and status. Insider page: the person's notices. Feed: a "Form 144" tab, filters kept in the
+  address. Screener: "Form 144s with no Form 4 yet": open notices filed 5 or more days ago in
+  the last 90 days, largest first.
+- A row with sales opens them: date, shares counted (of the sale's shares), price, 10b5-1 and
+  the Form 4. Matches by name show "≈".
+- Fixed while there: number selects (minimum stake, value, age) showed blank when their value
+  came from the address or a default.
+- Checked on the dev database (the 8 fixture notices) in Chrome at 1280 px and a 390 px
+  viewport: feed tab, screener, company page and chart (US Antimony), insider page.
+- Tests: `tests/integration/test_form144_api.py` (a company's notices and their status, status,
+  age, value and seller filters, CSV, detail with matched sales, chart markers).

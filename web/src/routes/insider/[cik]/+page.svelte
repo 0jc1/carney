@@ -5,6 +5,7 @@
 	import type { FeedQuery, FeedSort, SortOrder, FilerDetail } from '#lib/api/types.js';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import InsiderReturns from '#lib/components/InsiderReturns.svelte';
+	import NoticesTable from '#lib/components/NoticesTable.svelte';
 	import QuickFilters from '#lib/components/QuickFilters.svelte';
 	import RelationshipsTable from '#lib/components/RelationshipsTable.svelte';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
@@ -81,6 +82,21 @@
 				showOwners={false}
 				onSort={(sort: FeedSort, order: SortOrder) => (filters = { ...filters, sort, order })}
 			/>
+		</section>
+
+		<section class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">Proposed sales (Form 144)</h2>
+				<Freshness source="sec-144" noun="Form 144 notices" />
+			</div>
+			{#key detail.cik}
+				<NoticesTable
+					seller={detail.cik}
+					showSeller={false}
+					pageSize={10}
+					empty="No Form 144 notices by this insider are loaded"
+				/>
+			{/key}
 		</section>
 	</div>
 {/if}

@@ -1046,6 +1046,67 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/notices': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Notices
+		 * @description Current Form 144 notices (amended ones as their latest amendment), the latest first or
+		 *     the largest (``sort=value``) first.
+		 */
+		get: operations['list_notices_api_notices_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/notices.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Notices Csv
+		 * @description The matching notices as CSV (at most 20,000 rows).
+		 */
+		get: operations['notices_csv_api_notices_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/notices/{accession}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Notice Detail
+		 * @description One notice with every line and the Form 4 sales matched to it.
+		 */
+		get: operations['notice_detail_api_notices__accession__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/runs': {
 		parameters: {
 			query?: never;
@@ -1419,7 +1480,8 @@ export interface components {
 		/**
 		 * ChartEvent
 		 * @description Another disclosure about the company, marked on the chart: a member of Congress's trade
-		 *     report, or a 5% holder's Schedule 13D or 13G (and, in a later story, Form 144 notices).
+		 *     report, a 5% holder's Schedule 13D or 13G, or an affiliate's Form 144 notice of a proposed
+		 *     sale.
 		 */
 		ChartEvent: {
 			/** Amount High */
@@ -1435,7 +1497,7 @@ export interface components {
 			 * Kind
 			 * @enum {string}
 			 */
-			kind: 'congress' | 'stake';
+			kind: 'congress' | 'stake' | 'notice';
 			/** Percent */
 			percent?: number | null;
 			/** Prev Percent */
@@ -1454,10 +1516,16 @@ export interface components {
 			rows: number;
 			/** Schedule */
 			schedule?: string | null;
+			/** Shares */
+			shares?: number | null;
 			/** Side */
 			side: ('buy' | 'sell') | null;
+			/** Status */
+			status?: string | null;
 			/** Url */
 			url: string | null;
+			/** Value */
+			value?: number | null;
 			/** Who */
 			who: string;
 		};
@@ -2396,6 +2464,130 @@ export interface components {
 			 */
 			job: 'form144-latest';
 		};
+		/** Form144Notice */
+		Form144Notice: {
+			/** Accession */
+			accession: string;
+			/** Approx Sale Date */
+			approx_sale_date: string | null;
+			/** Broker */
+			broker: string | null;
+			/** Class Title */
+			class_title: string | null;
+			/** Exchange */
+			exchange: string | null;
+			/** Form Type */
+			form_type: string;
+			issuer: components['schemas']['IssuerRef'];
+			/** Last Sale */
+			last_sale: string | null;
+			/** Match Method */
+			match_method: string | null;
+			/** Matched Shares */
+			matched_shares: number;
+			/** Plan Adoption Date */
+			plan_adoption_date: string | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Relationships */
+			relationships: string[];
+			/** Sales */
+			sales: number;
+			seller: components['schemas']['FilerRef'] | null;
+			/** Seller Name */
+			seller_name: string | null;
+			/** Shares */
+			shares: number | null;
+			/**
+			 * Status
+			 * @enum {string}
+			 */
+			status: 'matched' | 'partial' | 'open' | 'expired';
+			/** Url */
+			url: string | null;
+			/** Value */
+			value: number | null;
+			/**
+			 * Window End
+			 * Format: date
+			 */
+			window_end: string;
+			/**
+			 * Window Start
+			 * Format: date
+			 */
+			window_start: string;
+		};
+		/** Form144NoticeDetail */
+		Form144NoticeDetail: {
+			/** Accession */
+			accession: string;
+			/** Approx Sale Date */
+			approx_sale_date: string | null;
+			/** Broker */
+			broker: string | null;
+			/** Class Title */
+			class_title: string | null;
+			/** Exchange */
+			exchange: string | null;
+			/** Form Type */
+			form_type: string;
+			issuer: components['schemas']['IssuerRef'];
+			/** Last Sale */
+			last_sale: string | null;
+			/** Lines */
+			lines: components['schemas']['NoticeLine'][];
+			/** Match Method */
+			match_method: string | null;
+			/** Matched Sales */
+			matched_sales: components['schemas']['MatchedSale'][];
+			/** Matched Shares */
+			matched_shares: number;
+			/** Notice Date */
+			notice_date: string | null;
+			/** Plan Adoption Date */
+			plan_adoption_date: string | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Relationships */
+			relationships: string[];
+			/** Sales */
+			sales: number;
+			seller: components['schemas']['FilerRef'] | null;
+			/** Seller Name */
+			seller_name: string | null;
+			/** Shares */
+			shares: number | null;
+			/** Sold Past 3 Months */
+			sold_past_3_months: {
+				[key: string]: unknown;
+			}[];
+			/**
+			 * Status
+			 * @enum {string}
+			 */
+			status: 'matched' | 'partial' | 'open' | 'expired';
+			/** Url */
+			url: string | null;
+			/** Value */
+			value: number | null;
+			/**
+			 * Window End
+			 * Format: date
+			 */
+			window_end: string;
+			/**
+			 * Window Start
+			 * Format: date
+			 */
+			window_start: string;
+		};
 		/**
 		 * Form144Reparse
 		 * @description Parse archived Form 144 notices again, without downloading them.
@@ -3155,6 +3347,33 @@ export interface components {
 			/** Quarter */
 			quarter: string | null;
 		};
+		/**
+		 * MatchedSale
+		 * @description A Form 4 sale counted against the notice.
+		 */
+		MatchedSale: {
+			/** Accession */
+			accession: string;
+			/** Counted */
+			counted: number;
+			/** Is 10B5 1 */
+			is_10b5_1: boolean;
+			/** Method */
+			method: string;
+			/** Price */
+			price: number | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Shares */
+			shares: number | null;
+			/** Txn Date */
+			txn_date: string | null;
+			/** Url */
+			url: string | null;
+		};
 		/** MemberDetail */
 		MemberDetail: {
 			/** Committees */
@@ -3369,6 +3588,33 @@ export interface components {
 			quarter: string;
 			/** Reported By */
 			reported_by: components['schemas']['OtherManager'][];
+		};
+		/**
+		 * NoticeLine
+		 * @description One class of securities to be sold (Table 1).
+		 */
+		NoticeLine: {
+			/** Approx Sale Date */
+			approx_sale_date: string | null;
+			/** Broker */
+			broker: string | null;
+			/** Class Title */
+			class_title: string | null;
+			/** Exchange */
+			exchange: string | null;
+			/** Outstanding */
+			outstanding: number | null;
+			/** Shares */
+			shares: number | null;
+			/** Value */
+			value: number | null;
+		};
+		/** NoticePage */
+		NoticePage: {
+			/** Items */
+			items: components['schemas']['Form144Notice'][];
+			/** Total */
+			total: number;
 		};
 		/**
 		 * OtherManager
@@ -6686,6 +6932,131 @@ export interface operations {
 				};
 				content: {
 					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	list_notices_api_notices_get: {
+		parameters: {
+			query?: {
+				/** @description A company's CIK */
+				issuer?: string | null;
+				/** @description The seller's CIK */
+				seller?: string | null;
+				/** @description matched, partial, open (no sale yet, window open), expired (no sale in the window) or unmatched (open or expired) */
+				status?: ('matched' | 'partial' | 'open' | 'expired' | 'unmatched') | null;
+				/** @description Aggregate market value, in dollars */
+				min_value?: number | null;
+				/** @description Filed at least this many days ago */
+				min_age_days?: number | null;
+				/** @description Filed on or after (the public date) */
+				since?: string | null;
+				/** @description Filed on or before */
+				until?: string | null;
+				sort?: 'public_date' | 'value';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['NoticePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	notices_csv_api_notices_csv_get: {
+		parameters: {
+			query?: {
+				/** @description A company's CIK */
+				issuer?: string | null;
+				/** @description The seller's CIK */
+				seller?: string | null;
+				/** @description matched, partial, open (no sale yet, window open), expired (no sale in the window) or unmatched (open or expired) */
+				status?: ('matched' | 'partial' | 'open' | 'expired' | 'unmatched') | null;
+				/** @description Aggregate market value, in dollars */
+				min_value?: number | null;
+				/** @description Filed at least this many days ago */
+				min_age_days?: number | null;
+				/** @description Filed on or after (the public date) */
+				since?: string | null;
+				/** @description Filed on or before */
+				until?: string | null;
+				sort?: 'public_date' | 'value';
+				order?: 'asc' | 'desc';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	notice_detail_api_notices__accession__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				accession: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['Form144NoticeDetail'];
 				};
 			};
 			/** @description Validation Error */

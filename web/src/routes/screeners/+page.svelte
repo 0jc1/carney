@@ -1,23 +1,26 @@
 <script lang="ts">
 	/** Screeners (UI-7): the 13F consensus (AN-3), insider clusters (AN-1), the largest Congress
-	 * trades and new activist stakes. */
+	 * trades, new activist stakes and Form 144 notices with no Form 4 sale yet. */
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ConsensusScreener from '#lib/components/ConsensusScreener.svelte';
 	import Disclaimer from '#lib/components/Disclaimer.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import InsiderClusters from '#lib/components/InsiderClusters.svelte';
+	import NoticesTable from '#lib/components/NoticesTable.svelte';
 	import StakesTable from '#lib/components/StakesTable.svelte';
 	import CongressTrades from '#lib/components/congress/CongressTrades.svelte';
 	import type { TradeFilters } from '#lib/congress.js';
+	import type { NoticeFilters } from '#lib/notices.js';
 	import type { StakeFilters } from '#lib/stakes.js';
 
-	type Screener = '13f' | 'clusters' | 'congress' | 'activist';
+	type Screener = '13f' | 'clusters' | 'congress' | 'activist' | 'form144';
 	const SCREENERS: { value: Screener; label: string }[] = [
 		{ value: '13f', label: '13F consensus' },
 		{ value: 'clusters', label: 'Insider clusters' },
 		{ value: 'congress', label: 'Largest Congress trades' },
-		{ value: 'activist', label: 'New activist stakes' }
+		{ value: 'activist', label: 'New activist stakes' },
+		{ value: 'form144', label: 'Form 144s with no Form 4 yet' }
 	];
 
 	const screener = $derived<Screener>(
@@ -30,6 +33,11 @@
 	}
 	let congressFilters = $state<TradeFilters>({ since: daysAgo(90), txn_type: 'purchase' });
 	let activistFilters = $state<StakeFilters>({ since: daysAgo(90), kind: 'activist' });
+	let noticeFilters = $state<NoticeFilters>({
+		since: daysAgo(90),
+		status: 'open',
+		min_age_days: 5
+	});
 
 	function choose(value: Screener) {
 		void goto(value === '13f' ? '/screeners' : `/screeners?screener=${value}`, { replace: true });
@@ -77,6 +85,14 @@
 				Filed in the last 90 days by default.
 			</p>
 			<Freshness source="sec-13dg" noun="13D/G filings" />
+		{:else if screener === 'form144'}
+			<p class="text-sm text-muted-foreground">
+				Affiliates who filed a Form 144 notice of a proposed sale, but whose Form 4s show no
+				matching open-market sale yet, though a Form 4 is due two business days after a sale.
+				Largest first; filed 5 or more days ago in the last 90 days by default. The sale may still
+				come, be made another way (a gift, a private sale), or not happen.
+			</p>
+			<Freshness source="sec-144" noun="Form 144 notices" />
 		{:else}
 			<p class="text-sm text-muted-foreground">
 				Companies where several insiders bought in the open market within a few weeks, or the CEO or
@@ -94,6 +110,8 @@
 		<CongressTrades bind:filters={congressFilters} sort="amount" showMember wide />
 	{:else if screener === 'activist'}
 		<StakesTable bind:filters={activistFilters} wide showPurpose />
+	{:else if screener === 'form144'}
+		<NoticesTable bind:filters={noticeFilters} sort="value" wide />
 	{:else}
 		<InsiderClusters />
 	{/if}

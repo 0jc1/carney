@@ -32,6 +32,7 @@
 	} from '#lib/chart.js';
 	import { download, toCsv } from '#lib/csv.js';
 	import { day, integer, money, price, range as amountRange } from '#lib/format.js';
+	import { STATUS as NOTICE_STATUS } from '#lib/notices.js';
 
 	let { cik }: { cik: string } = $props();
 
@@ -46,6 +47,7 @@
 	let includePlanned = $state(true);
 	let showCongress = $state(true);
 	let showStakes = $state(true);
+	let showNotices = $state(true);
 	let container = $state<HTMLDivElement>();
 	let hover = $state<{ date: string; close: number | null; x: number } | null>(null);
 	let width = $state(0);
@@ -55,7 +57,7 @@
 	let chart: IChartApi | null = null;
 	let series: ISeriesApi<'Line'> | null = null;
 	let markers: ISeriesMarkersPluginApi<Time> | null = null;
-	let colors = { buy: '', sell: '', split: '' };
+	let colors = { buy: '', sell: '', split: '', notice: '' };
 	let request = 0;
 
 	async function load(c: string, t: string | null) {
@@ -93,7 +95,9 @@
 		data
 			? chartEvents(
 					data.bars,
-					data.events.filter((e) => (e.kind === 'stake' ? showStakes : showCongress)),
+					data.events.filter((e) =>
+						e.kind === 'stake' ? showStakes : e.kind === 'notice' ? showNotices : showCongress
+					),
 					plotBy
 				)
 			: []
@@ -105,6 +109,7 @@
 	});
 	const congressCount = $derived(data?.events.filter((e) => e.kind === 'congress').length ?? 0);
 	const stakeCount = $derived(data?.events.filter((e) => e.kind === 'stake').length ?? 0);
+	const noticeCount = $derived(data?.events.filter((e) => e.kind === 'notice').length ?? 0);
 
 	function pct(value: number | null | undefined): string {
 		return value === null || value === undefined ? '—' : `${+value.toFixed(2)}%`;
@@ -138,7 +143,8 @@
 		colors = {
 			buy: cssColor('--chart-buy', 'rgb(6, 113, 50)'),
 			sell: cssColor('--chart-sell', 'rgb(243, 100, 81)'),
-			split: muted
+			split: muted,
+			notice: cssColor('--estimate', 'rgb(180, 120, 0)')
 		};
 		const c = createChart(el, {
 			autoSize: true,
@@ -199,6 +205,19 @@
 			}
 		}));
 		for (const e of others) {
+			if (e.kind === 'notice') {
+				dated.push({
+					date: e.at,
+					marker: {
+						time: e.at,
+						position: 'aboveBar',
+						shape: 'arrowDown',
+						color: colors.notice,
+						size: 0.8
+					}
+				});
+				continue;
+			}
 			const buy = e.side === 'buy';
 			dated.push({
 				date: e.at,
@@ -324,6 +343,12 @@
 				5% holders
 			</label>
 		{/if}
+		{#if noticeCount}
+			<label class="flex items-center gap-1.5">
+				<input type="checkbox" bind:checked={showNotices} />
+				Form 144 notices
+			</label>
+		{/if}
 		{#if bars.length}
 			<button type="button" class="ml-auto text-xs underline" onclick={exportCsv}>
 				Prices CSV
@@ -395,9 +420,24 @@
 					{#each other.slice(0, 4) as e, i (i)}
 						<div class="mt-1.5 flex gap-2">
 							<span
-								class="mt-1 size-2 shrink-0 {e.side === 'buy' ? 'bg-chart-buy' : 'bg-chart-sell'}"
+								class="mt-1 size-2 shrink-0 {e.kind === 'notice'
+									? 'bg-estimate'
+									: e.side === 'buy'
+										? 'bg-chart-buy'
+										: 'bg-chart-sell'}"
 							></span>
-							{#if e.kind === 'stake'}
+							{#if e.kind === 'notice'}
+								<div>
+									<p class="font-medium text-foreground">
+										{e.who} proposes to sell {money(e.value)}
+									</p>
+									<p class="text-muted-foreground">
+										Form 144 · sale {day(e.date)}, filed {day(e.public_date)}
+										{#if e.status}· {NOTICE_STATUS[e.status as keyof typeof NOTICE_STATUS]?.label ??
+												e.status}{/if}
+									</p>
+								</div>
+							{:else if e.kind === 'stake'}
 								<div>
 									<p class="font-medium text-foreground">
 										{e.who}: {pct(e.percent)}
@@ -464,6 +504,14 @@
 						<circle cx="5" cy="5" r="4" class="fill-chart-sell" />
 					</svg>
 					5% holder: new or larger stake / smaller
+				</span>
+			{/if}
+			{#if noticeCount}
+				<span class="flex items-center gap-1">
+					<svg width="10" height="10" viewBox="0 0 10 10" class="text-estimate" aria-hidden="true">
+						<path d="M1 1 L9 1 L5 9 Z" fill="currentColor" />
+					</svg>
+					Form 144: proposed sale
 				</span>
 			{/if}
 			<span>

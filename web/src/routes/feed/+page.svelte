@@ -5,6 +5,7 @@
 	import EventReturns from '#lib/components/EventReturns.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
+	import NoticesTable from '#lib/components/NoticesTable.svelte';
 	import StakesTable from '#lib/components/StakesTable.svelte';
 	import CongressTrades from '#lib/components/congress/CongressTrades.svelte';
 	import {
@@ -14,13 +15,19 @@
 	} from '#lib/congress.js';
 	import { paramsFromQuery, queryFromParams, toggle } from '#lib/feed.js';
 	import { TRADE_TYPES } from '#lib/format.js';
+	import {
+		noticeFiltersFromParams,
+		noticeFiltersToParams,
+		type NoticeFilters
+	} from '#lib/notices.js';
 	import { stakeFiltersFromParams, stakeFiltersToParams, type StakeFilters } from '#lib/stakes.js';
 
 	/** Each source has its own tab and filters; insider filings are the default. */
 	const SOURCES = [
 		{ value: 'insider', label: 'Insiders' },
 		{ value: 'congress', label: 'Congress' },
-		{ value: 'stakes', label: '5% holders' }
+		{ value: 'stakes', label: '5% holders' },
+		{ value: 'notices', label: 'Form 144' }
 	] as const;
 	type Source = (typeof SOURCES)[number]['value'];
 	const source = $derived<Source>(
@@ -34,6 +41,16 @@
 	function setStakeFilters(next: StakeFilters) {
 		const params = new URLSearchParams({ source: 'stakes' });
 		stakeFiltersToParams(next, params);
+		void goto(`/feed?${params}`, { replace: true, reset: false });
+	}
+
+	function noticeFilters(): NoticeFilters {
+		return noticeFiltersFromParams(page.url.searchParams);
+	}
+
+	function setNoticeFilters(next: NoticeFilters) {
+		const params = new URLSearchParams({ source: 'notices' });
+		noticeFiltersToParams(next, params);
 		void goto(`/feed?${params}`, { replace: true, reset: false });
 	}
 
@@ -101,6 +118,8 @@
 			<Freshness source="congress-house" noun="House reports" />
 		{:else if source === 'stakes'}
 			<Freshness source="sec-13dg" noun="13D/G filings" />
+		{:else if source === 'notices'}
+			<Freshness source="sec-144" noun="Form 144 notices" />
 		{:else}
 			<Freshness />
 		{/if}
@@ -142,6 +161,15 @@
 		</p>
 		{#key source}
 			<StakesTable bind:filters={stakeFilters, setStakeFilters} wide showPurpose />
+		{/key}
+	{:else if source === 'notices'}
+		<p class="text-sm text-muted-foreground">
+			Form 144 notices, the latest first: an officer, director or other affiliate telling the SEC
+			they mean to sell restricted or control shares, usually that day. The Form 4 column shows
+			whether their Form 4s report open-market sales in the three months after.
+		</p>
+		{#key source}
+			<NoticesTable bind:filters={noticeFilters, setNoticeFilters} wide />
 		{/key}
 	{:else}
 		<div class="flex flex-wrap gap-2 text-sm">

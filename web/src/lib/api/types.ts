@@ -59,6 +59,11 @@ export type StakeDetail = Schemas['StakeDetail'];
 export type StakeQuery = NonNullable<
 	operations['list_stakes_api_stakes_get']['parameters']['query']
 >;
+export type Notice = Schemas['Form144Notice'];
+export type NoticeDetail = Schemas['Form144NoticeDetail'];
+export type NoticeQuery = NonNullable<
+	operations['list_notices_api_notices_get']['parameters']['query']
+>;
 export type HolderDetail = Schemas['HolderDetail'];
 export type HolderHit = Schemas['HolderHit'];
 export type MemberTradeQuery = NonNullable<
