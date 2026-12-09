@@ -422,6 +422,47 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/congress/trades': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Congress Trades
+		 * @description Trades as they stand, by every member: the latest reports first, or the largest amounts
+		 *     first (``sort=amount``: by the range's high end, an open-ended range above a bounded one).
+		 */
+		get: operations['congress_trades_api_congress_trades_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/congress/trades.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Congress Trades Csv
+		 * @description The matching trades as CSV (at most 20,000 rows).
+		 */
+		get: operations['congress_trades_csv_api_congress_trades_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/cusips': {
 		parameters: {
 			query?: never;
@@ -601,6 +642,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/holders/{cik}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Holder Detail
+		 * @description A 5% holder: their 13D and 13G filings in summary (the stakes come from ``/stakes``).
+		 */
+		get: operations['holder_detail_api_holders__cik__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/insider/transactions': {
 		parameters: {
 			query?: never;
@@ -670,7 +731,8 @@ export interface paths {
 		};
 		/**
 		 * Issuer Chart
-		 * @description Daily prices, split-adjusted, with the company's open-market insider trades (UI-2).
+		 * @description Daily prices, split-adjusted, with the company's open-market insider trades and members'
+		 *     trade reports (UI-2).
 		 */
 		get: operations['issuer_chart_api_issuers__cik__chart_get'];
 		put?: never;
@@ -984,6 +1046,67 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/notices': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Notices
+		 * @description Current Form 144 notices (amended ones as their latest amendment), the latest first or
+		 *     the largest (``sort=value``) first.
+		 */
+		get: operations['list_notices_api_notices_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/notices.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Notices Csv
+		 * @description The matching notices as CSV (at most 20,000 rows).
+		 */
+		get: operations['notices_csv_api_notices_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/notices/{accession}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Notice Detail
+		 * @description One notice with every line and the Form 4 sales matched to it.
+		 */
+		get: operations['notice_detail_api_notices__accession__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/runs': {
 		parameters: {
 			query?: never;
@@ -1131,10 +1254,71 @@ export interface paths {
 		};
 		/**
 		 * Search Entities
-		 * @description Companies, insiders, 13F managers and members of Congress by name (every word, any
-		 *     order), ticker, CIK, Bioguide ID or House seat ("MO-4").
+		 * @description Companies, insiders, 13F managers, 5% holders and members of Congress by name (every word,
+		 *     any order), ticker, CIK, Bioguide ID or House seat ("MO-4").
 		 */
 		get: operations['search_entities_api_search_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/stakes': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Stakes
+		 * @description 13D and 13G filings: the latest first, or the largest stakes (``sort=percent``) or
+		 *     increases (``sort=change``) first.
+		 */
+		get: operations['list_stakes_api_stakes_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/stakes.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stakes Csv
+		 * @description The matching filings as CSV (at most 20,000 rows).
+		 */
+		get: operations['stakes_csv_api_stakes_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/stakes/{accession}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stake Detail
+		 * @description One filing with every reporting person's cover page.
+		 */
+		get: operations['stake_detail_api_stakes__accession__get'];
 		put?: never;
 		post?: never;
 		delete?: never;
@@ -1292,6 +1476,58 @@ export interface components {
 			open: number | null;
 			/** Volume */
 			volume: number | null;
+		};
+		/**
+		 * ChartEvent
+		 * @description Another disclosure about the company, marked on the chart: a member of Congress's trade
+		 *     report, a 5% holder's Schedule 13D or 13G, or an affiliate's Form 144 notice of a proposed
+		 *     sale.
+		 */
+		ChartEvent: {
+			/** Amount High */
+			amount_high?: number | null;
+			/** Amount Low */
+			amount_low?: number | null;
+			/**
+			 * Date
+			 * Format: date
+			 */
+			date: string;
+			/**
+			 * Kind
+			 * @enum {string}
+			 */
+			kind: 'congress' | 'stake' | 'notice';
+			/** Percent */
+			percent?: number | null;
+			/** Prev Percent */
+			prev_percent?: number | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Ref */
+			ref: string | null;
+			/**
+			 * Rows
+			 * @default 1
+			 */
+			rows: number;
+			/** Schedule */
+			schedule?: string | null;
+			/** Shares */
+			shares?: number | null;
+			/** Side */
+			side: ('buy' | 'sell') | null;
+			/** Status */
+			status?: string | null;
+			/** Url */
+			url: string | null;
+			/** Value */
+			value?: number | null;
+			/** Who */
+			who: string;
 		};
 		/** ChartSplit */
 		ChartSplit: {
@@ -2176,6 +2412,216 @@ export interface components {
 			 */
 			job: 'form13f-retry';
 		};
+		/**
+		 * Form144Backfill
+		 * @description Load Form 144 history (electronic since April 2023) from the daily indexes, notice by
+		 *     notice: about 30,000 a year, so hours of fetching.
+		 */
+		Form144Backfill: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * Form144Bootstrap
+		 * @description Load the Form 144 notices of the last few months (done automatically on first start).
+		 */
+		Form144Bootstrap: {
+			/** Days */
+			days?: number | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-bootstrap';
+		};
+		/**
+		 * Form144CatchUp
+		 * @description Read the daily indexes since the last pass and load missing Form 144 notices (the
+		 *     nightly job).
+		 */
+		Form144CatchUp: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-catch-up';
+		};
+		/**
+		 * Form144Latest
+		 * @description Read EDGAR's latest-filings feed and load new Form 144 notices (the hourly job).
+		 */
+		Form144Latest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-latest';
+		};
+		/** Form144Notice */
+		Form144Notice: {
+			/** Accession */
+			accession: string;
+			/** Approx Sale Date */
+			approx_sale_date: string | null;
+			/** Broker */
+			broker: string | null;
+			/** Class Title */
+			class_title: string | null;
+			/** Exchange */
+			exchange: string | null;
+			/** Form Type */
+			form_type: string;
+			issuer: components['schemas']['IssuerRef'];
+			/** Last Sale */
+			last_sale: string | null;
+			/** Match Method */
+			match_method: string | null;
+			/** Matched Shares */
+			matched_shares: number;
+			/** Plan Adoption Date */
+			plan_adoption_date: string | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Relationships */
+			relationships: string[];
+			/** Sales */
+			sales: number;
+			seller: components['schemas']['FilerRef'] | null;
+			/** Seller Name */
+			seller_name: string | null;
+			/** Shares */
+			shares: number | null;
+			/**
+			 * Status
+			 * @enum {string}
+			 */
+			status: 'matched' | 'partial' | 'open' | 'expired';
+			/** Url */
+			url: string | null;
+			/** Value */
+			value: number | null;
+			/**
+			 * Window End
+			 * Format: date
+			 */
+			window_end: string;
+			/**
+			 * Window Start
+			 * Format: date
+			 */
+			window_start: string;
+		};
+		/** Form144NoticeDetail */
+		Form144NoticeDetail: {
+			/** Accession */
+			accession: string;
+			/** Approx Sale Date */
+			approx_sale_date: string | null;
+			/** Broker */
+			broker: string | null;
+			/** Class Title */
+			class_title: string | null;
+			/** Exchange */
+			exchange: string | null;
+			/** Form Type */
+			form_type: string;
+			issuer: components['schemas']['IssuerRef'];
+			/** Last Sale */
+			last_sale: string | null;
+			/** Lines */
+			lines: components['schemas']['NoticeLine'][];
+			/** Match Method */
+			match_method: string | null;
+			/** Matched Sales */
+			matched_sales: components['schemas']['MatchedSale'][];
+			/** Matched Shares */
+			matched_shares: number;
+			/** Notice Date */
+			notice_date: string | null;
+			/** Plan Adoption Date */
+			plan_adoption_date: string | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Relationships */
+			relationships: string[];
+			/** Sales */
+			sales: number;
+			seller: components['schemas']['FilerRef'] | null;
+			/** Seller Name */
+			seller_name: string | null;
+			/** Shares */
+			shares: number | null;
+			/** Sold Past 3 Months */
+			sold_past_3_months: {
+				[key: string]: unknown;
+			}[];
+			/**
+			 * Status
+			 * @enum {string}
+			 */
+			status: 'matched' | 'partial' | 'open' | 'expired';
+			/** Url */
+			url: string | null;
+			/** Value */
+			value: number | null;
+			/**
+			 * Window End
+			 * Format: date
+			 */
+			window_end: string;
+			/**
+			 * Window Start
+			 * Format: date
+			 */
+			window_start: string;
+		};
+		/**
+		 * Form144Reparse
+		 * @description Parse archived Form 144 notices again, without downloading them.
+		 */
+		Form144Reparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * Form144Retry
+		 * @description Retry Form 144 failures now: fetch again, or parse the archived copy again.
+		 */
+		Form144Retry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-retry';
+		};
 		/** FundFiling */
 		FundFiling: {
 			/** Accession */
@@ -2365,6 +2811,46 @@ export interface components {
 			value: number;
 			/** Weight */
 			weight: number | null;
+		};
+		/** HolderDetail */
+		HolderDetail: {
+			/** Cik */
+			cik: string;
+			/** Companies */
+			companies: number;
+			/** Filings */
+			filings: number;
+			/** First Public */
+			first_public: string | null;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Last Public */
+			last_public: string | null;
+			/** Name */
+			name: string;
+			/** Schedule 13D */
+			schedule_13d: number;
+			/** Sec Url */
+			sec_url: string;
+		};
+		/** HolderHit */
+		HolderHit: {
+			/** Cik */
+			cik: string;
+			/** Companies */
+			companies: number;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Last Public Date */
+			last_public_date: string | null;
+			/** Match */
+			match: string;
+			/** Name */
+			name: string;
 		};
 		/**
 		 * HolderSort
@@ -2651,11 +3137,14 @@ export interface components {
 		};
 		/**
 		 * IssuerChart
-		 * @description The company's securities, the bars of the one shown and its open-market insider trades.
+		 * @description The company's securities, the bars of the one shown, its open-market insider trades and
+		 *     other disclosures (Congress trades).
 		 */
 		IssuerChart: {
 			/** Bars */
 			bars: components['schemas']['ChartBar'][];
+			/** Events */
+			events: components['schemas']['ChartEvent'][];
 			/** Securities */
 			securities: components['schemas']['SecurityPrices'][];
 			security: components['schemas']['SecurityPrices'] | null;
@@ -2858,6 +3347,33 @@ export interface components {
 			/** Quarter */
 			quarter: string | null;
 		};
+		/**
+		 * MatchedSale
+		 * @description A Form 4 sale counted against the notice.
+		 */
+		MatchedSale: {
+			/** Accession */
+			accession: string;
+			/** Counted */
+			counted: number;
+			/** Is 10B5 1 */
+			is_10b5_1: boolean;
+			/** Method */
+			method: string;
+			/** Price */
+			price: number | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Shares */
+			shares: number | null;
+			/** Txn Date */
+			txn_date: string | null;
+			/** Url */
+			url: string | null;
+		};
 		/** MemberDetail */
 		MemberDetail: {
 			/** Committees */
@@ -2982,6 +3498,7 @@ export interface components {
 			notification_date: string | null;
 			/** Owner */
 			owner: string;
+			politician: components['schemas']['PoliticianRef'];
 			/** Row No */
 			row_no: number;
 			/** Source */
@@ -3071,6 +3588,33 @@ export interface components {
 			quarter: string;
 			/** Reported By */
 			reported_by: components['schemas']['OtherManager'][];
+		};
+		/**
+		 * NoticeLine
+		 * @description One class of securities to be sold (Table 1).
+		 */
+		NoticeLine: {
+			/** Approx Sale Date */
+			approx_sale_date: string | null;
+			/** Broker */
+			broker: string | null;
+			/** Class Title */
+			class_title: string | null;
+			/** Exchange */
+			exchange: string | null;
+			/** Outstanding */
+			outstanding: number | null;
+			/** Shares */
+			shares: number | null;
+			/** Value */
+			value: number | null;
+		};
+		/** NoticePage */
+		NoticePage: {
+			/** Items */
+			items: components['schemas']['Form144Notice'][];
+			/** Total */
+			total: number;
 		};
 		/**
 		 * OtherManager
@@ -3485,6 +4029,10 @@ export interface components {
 		};
 		/** RunDetail */
 		RunDetail: {
+			/** As Held Label */
+			as_held_label: string;
+			/** As Held Note */
+			as_held_note: string;
 			attempts: components['schemas']['Attempts'];
 			bias: components['schemas']['BiasReport'] | null;
 			/**
@@ -3600,10 +4148,99 @@ export interface components {
 			/** Variant */
 			variant: string;
 		};
+		/**
+		 * Schedule13Backfill
+		 * @description Load 13D and 13G history from the daily indexes, filing by filing: about 25,000 filings
+		 *     a year, so hours of fetching.
+		 */
+		Schedule13Backfill: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * Schedule13Bootstrap
+		 * @description Load the 13D and 13G filings of the last few months (done automatically on first
+		 *     start).
+		 */
+		Schedule13Bootstrap: {
+			/** Days */
+			days?: number | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-bootstrap';
+		};
+		/**
+		 * Schedule13CatchUp
+		 * @description Read the daily indexes since the last pass and load missing 13D and 13G filings (the
+		 *     nightly job).
+		 */
+		Schedule13CatchUp: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-catch-up';
+		};
+		/**
+		 * Schedule13Latest
+		 * @description Read EDGAR's latest-filings feed and load new 13D and 13G filings (the hourly job).
+		 */
+		Schedule13Latest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-latest';
+		};
+		/**
+		 * Schedule13Reparse
+		 * @description Parse archived 13D and 13G filings again, without downloading them.
+		 */
+		Schedule13Reparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * Schedule13Retry
+		 * @description Retry 13D and 13G failures now: fetch again, or parse the archived copy again.
+		 */
+		Schedule13Retry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'schedule13-retry';
+		};
 		/** SearchResults */
 		SearchResults: {
 			/** Filers */
 			filers: components['schemas']['FilerHit'][];
+			/** Holders */
+			holders: components['schemas']['HolderHit'][];
 			/** Issuers */
 			issuers: components['schemas']['IssuerHit'][];
 			/** Managers */
@@ -3791,6 +4428,150 @@ export interface components {
 			/** Source */
 			source: string;
 		};
+		/** Stake */
+		Stake: {
+			/** Accession */
+			accession: string;
+			/** Amendment No */
+			amendment_no: number | null;
+			/** Chain Key */
+			chain_key: string;
+			/** Chain Length */
+			chain_length: number;
+			/** Class Title */
+			class_title: string | null;
+			/** Confidence */
+			confidence: string;
+			/** Cusip */
+			cusip: string | null;
+			/** Event Date */
+			event_date: string | null;
+			/** Form Type */
+			form_type: string;
+			holder: components['schemas']['FilerRef'] | null;
+			issuer: components['schemas']['IssuerRef'];
+			/** Lead Person */
+			lead_person: string | null;
+			/** Method */
+			method: string;
+			/** Percent */
+			percent: number | null;
+			/** Persons */
+			persons: number;
+			/** Prev Date */
+			prev_date: string | null;
+			/** Prev Percent */
+			prev_percent: number | null;
+			/** Prev Schedule */
+			prev_schedule: string | null;
+			/** Prev Shares */
+			prev_shares: number | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Purpose */
+			purpose: string | null;
+			/** Schedule */
+			schedule: string;
+			/** Seq */
+			seq: number;
+			/** Shares */
+			shares: number | null;
+			/** Url */
+			url: string | null;
+		};
+		/** StakeDetail */
+		StakeDetail: {
+			/** Accession */
+			accession: string;
+			/** Amendment No */
+			amendment_no: number | null;
+			/** Chain Key */
+			chain_key: string;
+			/** Chain Length */
+			chain_length: number;
+			/** Class Title */
+			class_title: string | null;
+			/** Confidence */
+			confidence: string;
+			/** Cusip */
+			cusip: string | null;
+			/** Event Date */
+			event_date: string | null;
+			/** Form Type */
+			form_type: string;
+			holder: components['schemas']['FilerRef'] | null;
+			issuer: components['schemas']['IssuerRef'];
+			/** Lead Person */
+			lead_person: string | null;
+			/** Method */
+			method: string;
+			/** Percent */
+			percent: number | null;
+			/** Persons */
+			persons: number;
+			/** Prev Date */
+			prev_date: string | null;
+			/** Prev Percent */
+			prev_percent: number | null;
+			/** Prev Schedule */
+			prev_schedule: string | null;
+			/** Prev Shares */
+			prev_shares: number | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Purpose */
+			purpose: string | null;
+			/** Purpose Full */
+			purpose_full: string | null;
+			/** Reporting Persons */
+			reporting_persons: components['schemas']['StakePerson'][];
+			/** Rule */
+			rule: string | null;
+			/** Schedule */
+			schedule: string;
+			/** Seq */
+			seq: number;
+			/** Shares */
+			shares: number | null;
+			/** Url */
+			url: string | null;
+		};
+		/** StakePage */
+		StakePage: {
+			/** Items */
+			items: components['schemas']['Stake'][];
+			/** Total */
+			total: number;
+		};
+		/** StakePerson */
+		StakePerson: {
+			/** Cik */
+			cik: string | null;
+			/** Name */
+			name: string | null;
+			/** Percent */
+			percent: number | null;
+			/** Row No */
+			row_no: number;
+			/** Shared Dispositive */
+			shared_dispositive: number | null;
+			/** Shared Voting */
+			shared_voting: number | null;
+			/** Shares */
+			shares: number | null;
+			/** Sole Dispositive */
+			sole_dispositive: number | null;
+			/** Sole Voting */
+			sole_voting: number | null;
+			/** Types */
+			types: string | null;
+		};
 		/** Status */
 		Status: {
 			cusips: components['schemas']['CusipStatus'];
@@ -3804,6 +4585,10 @@ export interface components {
 		};
 		/** StrategyInfo */
 		StrategyInfo: {
+			/** As Held Label */
+			as_held_label: string;
+			/** As Held Note */
+			as_held_note: string;
 			/** Description */
 			description: string;
 			/** Name */
@@ -3895,6 +4680,11 @@ export interface components {
 		TradeFiling: {
 			/** Accession */
 			accession: string;
+			/**
+			 * Source
+			 * @default sec
+			 */
+			source: string;
 			/** Url */
 			url: string | null;
 		};
@@ -4908,6 +5698,106 @@ export interface operations {
 			};
 		};
 	};
+	congress_trades_api_congress_trades_get: {
+		parameters: {
+			query?: {
+				/** @description A member's Bioguide ID or id */
+				member?: string | null;
+				/** @description A company's CIK */
+				issuer?: string | null;
+				chamber?: ('house' | 'senate') | null;
+				/** @description sale includes partial sales */
+				txn_type?: ('purchase' | 'sale' | 'partial_sale' | 'exchange') | null;
+				owner?: ('self' | 'spouse' | 'joint' | 'dependent') | null;
+				asset_class?:
+					('stock' | 'etf' | 'option' | 'fund' | 'bond' | 'government' | 'crypto' | 'other') | null;
+				late?: boolean;
+				/** @description At least this at the amount range's low end */
+				min_amount?: number | null;
+				/** @description Reports filed on or after (the public date) */
+				since?: string | null;
+				/** @description Reports filed on or before */
+				until?: string | null;
+				sort?: 'txn_date' | 'filed_date' | 'amount' | 'lag';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemberTradePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	congress_trades_csv_api_congress_trades_csv_get: {
+		parameters: {
+			query?: {
+				/** @description A member's Bioguide ID or id */
+				member?: string | null;
+				/** @description A company's CIK */
+				issuer?: string | null;
+				chamber?: ('house' | 'senate') | null;
+				/** @description sale includes partial sales */
+				txn_type?: ('purchase' | 'sale' | 'partial_sale' | 'exchange') | null;
+				owner?: ('self' | 'spouse' | 'joint' | 'dependent') | null;
+				asset_class?:
+					('stock' | 'etf' | 'option' | 'fund' | 'bond' | 'government' | 'crypto' | 'other') | null;
+				late?: boolean;
+				/** @description At least this at the amount range's low end */
+				min_amount?: number | null;
+				/** @description Reports filed on or after (the public date) */
+				since?: string | null;
+				/** @description Reports filed on or before */
+				until?: string | null;
+				sort?: 'txn_date' | 'filed_date' | 'amount' | 'lag';
+				order?: 'asc' | 'desc';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	list_cusips_api_cusips_get: {
 		parameters: {
 			query?: {
@@ -5212,6 +6102,37 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['Health'];
+				};
+			};
+		};
+	};
+	holder_detail_api_holders__cik__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HolderDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
 				};
 			};
 		};
@@ -5588,6 +6509,18 @@ export interface operations {
 					| components['schemas']['Form13FRetry']
 					| components['schemas']['Form13FRebuild']
 					| components['schemas']['CusipsMap']
+					| components['schemas']['Schedule13Latest']
+					| components['schemas']['Schedule13CatchUp']
+					| components['schemas']['Schedule13Bootstrap']
+					| components['schemas']['Schedule13Backfill']
+					| components['schemas']['Schedule13Reparse']
+					| components['schemas']['Schedule13Retry']
+					| components['schemas']['Form144Latest']
+					| components['schemas']['Form144CatchUp']
+					| components['schemas']['Form144Bootstrap']
+					| components['schemas']['Form144Backfill']
+					| components['schemas']['Form144Reparse']
+					| components['schemas']['Form144Retry']
 					| components['schemas']['HouseLatest']
 					| components['schemas']['HouseBootstrap']
 					| components['schemas']['HouseBackfill']
@@ -6012,6 +6945,131 @@ export interface operations {
 			};
 		};
 	};
+	list_notices_api_notices_get: {
+		parameters: {
+			query?: {
+				/** @description A company's CIK */
+				issuer?: string | null;
+				/** @description The seller's CIK */
+				seller?: string | null;
+				/** @description matched, partial, open (no sale yet, window open), expired (no sale in the window) or unmatched (open or expired) */
+				status?: ('matched' | 'partial' | 'open' | 'expired' | 'unmatched') | null;
+				/** @description Aggregate market value, in dollars */
+				min_value?: number | null;
+				/** @description Filed at least this many days ago */
+				min_age_days?: number | null;
+				/** @description Filed on or after (the public date) */
+				since?: string | null;
+				/** @description Filed on or before */
+				until?: string | null;
+				sort?: 'public_date' | 'value';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['NoticePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	notices_csv_api_notices_csv_get: {
+		parameters: {
+			query?: {
+				/** @description A company's CIK */
+				issuer?: string | null;
+				/** @description The seller's CIK */
+				seller?: string | null;
+				/** @description matched, partial, open (no sale yet, window open), expired (no sale in the window) or unmatched (open or expired) */
+				status?: ('matched' | 'partial' | 'open' | 'expired' | 'unmatched') | null;
+				/** @description Aggregate market value, in dollars */
+				min_value?: number | null;
+				/** @description Filed at least this many days ago */
+				min_age_days?: number | null;
+				/** @description Filed on or after (the public date) */
+				since?: string | null;
+				/** @description Filed on or before */
+				until?: string | null;
+				sort?: 'public_date' | 'value';
+				order?: 'asc' | 'desc';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	notice_detail_api_notices__accession__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				accession: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['Form144NoticeDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	runs_api_runs_get: {
 		parameters: {
 			query?: {
@@ -6292,6 +7350,137 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['SearchResults'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	list_stakes_api_stakes_get: {
+		parameters: {
+			query?: {
+				/** @description A company's CIK */
+				issuer?: string | null;
+				/** @description A holder's (filer's) CIK */
+				holder?: string | null;
+				/** @description One holder's filings about one company */
+				chain?: string | null;
+				schedule?: ('13D' | '13G') | null;
+				/** @description new: a holder's first filing about a company; activist: a first 13D, or a 13D after 13Gs */
+				kind?: 'all' | 'new' | 'activist';
+				/** @description Only each holder's latest filing about a company */
+				latest?: boolean;
+				min_percent?: number | null;
+				confidence?: ('high' | 'low' | 'none') | null;
+				/** @description Filed on or after (the public date) */
+				since?: string | null;
+				/** @description Filed on or before */
+				until?: string | null;
+				sort?: 'public_date' | 'percent' | 'change';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StakePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	stakes_csv_api_stakes_csv_get: {
+		parameters: {
+			query?: {
+				/** @description A company's CIK */
+				issuer?: string | null;
+				/** @description A holder's (filer's) CIK */
+				holder?: string | null;
+				/** @description One holder's filings about one company */
+				chain?: string | null;
+				schedule?: ('13D' | '13G') | null;
+				/** @description new: a holder's first filing about a company; activist: a first 13D, or a 13D after 13Gs */
+				kind?: 'all' | 'new' | 'activist';
+				/** @description Only each holder's latest filing about a company */
+				latest?: boolean;
+				min_percent?: number | null;
+				confidence?: ('high' | 'low' | 'none') | null;
+				/** @description Filed on or after (the public date) */
+				since?: string | null;
+				/** @description Filed on or before */
+				until?: string | null;
+				sort?: 'public_date' | 'percent' | 'change';
+				order?: 'asc' | 'desc';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	stake_detail_api_stakes__accession__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				accession: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StakeDetail'];
 				};
 			};
 			/** @description Validation Error */

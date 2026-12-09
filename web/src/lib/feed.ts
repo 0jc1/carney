@@ -27,6 +27,10 @@ export function queryFromParams(params: Pick<URLSearchParams, 'get' | 'getAll'>)
 	const sort = params.get('sort');
 	if (sort === 'txn_date' || sort === 'value') query.sort = sort;
 	if (params.get('order') === 'asc') query.order = 'asc';
+	for (const key of ['issuer_id', 'filer_id'] as const) {
+		const id = Number(params.get(key));
+		if (params.get(key) && Number.isInteger(id) && id > 0) query[key] = id;
+	}
 	return query;
 }
 

@@ -182,6 +182,22 @@ def _job(info: queries.JobInfo) -> Job:
 
 
 def _notice(db: DbSession, settings, source: queries.SourceInfo) -> str | None:
+    if source is queries.SCHEDULE13:
+        if not settings.schedule13.enabled:
+            return "Off in settings (schedule13.enabled): only jobs queued by hand run."
+        return (
+            "Scheduled passes load new filings; history before the first start is a separate "
+            "backfill (no bulk data set exists, so it fetches each filing: hours for years). "
+            "Filings before December 2024 are read best-effort from text; see the confidence "
+            "counts."
+        )
+    if source is queries.FORM144:
+        if not settings.form144.enabled:
+            return "Off in settings (form144.enabled): only jobs queued by hand run."
+        return (
+            "Form 144 has been filed electronically only since April 2023, so notices start "
+            "then. History before the first start is a separate backfill (hours of fetching)."
+        )
     if source.name not in queries.CONGRESS_SOURCES:
         return None
     congress = settings.congress
@@ -470,6 +486,97 @@ class Form13FRebuild(BaseModel):
     everything: bool = False
 
 
+class Schedule13Latest(BaseModel):
+    """Read EDGAR's latest-filings feed and load new 13D and 13G filings (the hourly job)."""
+
+    job: Literal["schedule13-latest"]
+
+
+class Schedule13CatchUp(BaseModel):
+    """Read the daily indexes since the last pass and load missing 13D and 13G filings (the
+    nightly job)."""
+
+    job: Literal["schedule13-catch-up"]
+
+
+class Schedule13Bootstrap(BaseModel):
+    """Load the 13D and 13G filings of the last few months (done automatically on first
+    start)."""
+
+    job: Literal["schedule13-bootstrap"]
+    #: Days back; ``schedule13.bootstrap_days`` when omitted.
+    days: Annotated[int, Field(ge=1, le=730)] | None = None
+
+
+class Schedule13Backfill(BaseModel):
+    """Load 13D and 13G history from the daily indexes, filing by filing: about 25,000 filings
+    a year, so hours of fetching."""
+
+    job: Literal["schedule13-backfill"]
+    since: date | None = None
+    until: date | None = None
+
+
+class Schedule13Reparse(BaseModel):
+    """Parse archived 13D and 13G filings again, without downloading them."""
+
+    job: Literal["schedule13-reparse"]
+    failed: bool = True
+    outdated: bool = False
+
+
+class Schedule13Retry(BaseModel):
+    """Retry 13D and 13G failures now: fetch again, or parse the archived copy again."""
+
+    job: Literal["schedule13-retry"]
+    failure_ids: list[int] | None = None
+
+
+class Form144Latest(BaseModel):
+    """Read EDGAR's latest-filings feed and load new Form 144 notices (the hourly job)."""
+
+    job: Literal["form144-latest"]
+
+
+class Form144CatchUp(BaseModel):
+    """Read the daily indexes since the last pass and load missing Form 144 notices (the
+    nightly job)."""
+
+    job: Literal["form144-catch-up"]
+
+
+class Form144Bootstrap(BaseModel):
+    """Load the Form 144 notices of the last few months (done automatically on first start)."""
+
+    job: Literal["form144-bootstrap"]
+    #: Days back; ``form144.bootstrap_days`` when omitted.
+    days: Annotated[int, Field(ge=1, le=730)] | None = None
+
+
+class Form144Backfill(BaseModel):
+    """Load Form 144 history (electronic since April 2023) from the daily indexes, notice by
+    notice: about 30,000 a year, so hours of fetching."""
+
+    job: Literal["form144-backfill"]
+    since: date | None = None
+    until: date | None = None
+
+
+class Form144Reparse(BaseModel):
+    """Parse archived Form 144 notices again, without downloading them."""
+
+    job: Literal["form144-reparse"]
+    failed: bool = True
+    outdated: bool = False
+
+
+class Form144Retry(BaseModel):
+    """Retry Form 144 failures now: fetch again, or parse the archived copy again."""
+
+    job: Literal["form144-retry"]
+    failure_ids: list[int] | None = None
+
+
 class CusipsMap(BaseModel):
     """Map 13F CUSIPs to tickers: pending ones, most valuable first (the 13F jobs do this too)."""
 
@@ -591,6 +698,18 @@ JobRequest = Annotated[
     | Form13FRetry
     | Form13FRebuild
     | CusipsMap
+    | Schedule13Latest
+    | Schedule13CatchUp
+    | Schedule13Bootstrap
+    | Schedule13Backfill
+    | Schedule13Reparse
+    | Schedule13Retry
+    | Form144Latest
+    | Form144CatchUp
+    | Form144Bootstrap
+    | Form144Backfill
+    | Form144Reparse
+    | Form144Retry
     | HouseLatest
     | HouseBootstrap
     | HouseBackfill
@@ -612,6 +731,8 @@ JobRequest = Annotated[
 RETRY_TASKS = {
     "sec-insider": "carney.sec.insider_retry",
     "sec-13f": "carney.sec.form13f_retry",
+    "sec-13dg": "carney.sec.schedule13_retry",
+    "sec-144": "carney.sec.form144_retry",
     "congress-house": "carney.congress.house_retry",
     "congress-senate": "carney.congress.senate_retry",
 }
@@ -663,6 +784,30 @@ def _task_call(request: BaseModel) -> tuple[str, dict[str, Any]]:
                 "retry_not_found": retry,
                 "cusips": [c.strip().upper() for c in cusips] if cusips else None,
             }
+        case Schedule13Latest():
+            return "carney.sec.schedule13_hourly", {}
+        case Schedule13CatchUp():
+            return "carney.sec.schedule13_nightly", {}
+        case Schedule13Bootstrap(days=days):
+            return "carney.sec.schedule13_bootstrap", {"days": days}
+        case Schedule13Backfill(since=since, until=until):
+            return "carney.sec.schedule13_backfill", _backfill_args(since, until, False)
+        case Schedule13Reparse(failed=failed, outdated=outdated):
+            return "carney.sec.schedule13_reparse", {"failed": failed, "outdated": outdated}
+        case Schedule13Retry(failure_ids=ids):
+            return "carney.sec.schedule13_retry", {"error_ids": ids}
+        case Form144Latest():
+            return "carney.sec.form144_hourly", {}
+        case Form144CatchUp():
+            return "carney.sec.form144_nightly", {}
+        case Form144Bootstrap(days=days):
+            return "carney.sec.form144_bootstrap", {"days": days}
+        case Form144Backfill(since=since, until=until):
+            return "carney.sec.form144_backfill", _backfill_args(since, until, False)
+        case Form144Reparse(failed=failed, outdated=outdated):
+            return "carney.sec.form144_reparse", {"failed": failed, "outdated": outdated}
+        case Form144Retry(failure_ids=ids):
+            return "carney.sec.form144_retry", {"error_ids": ids}
         case HouseLatest():
             return "carney.congress.house_daily", {}
         case HouseBootstrap():

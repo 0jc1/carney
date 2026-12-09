@@ -1,0 +1,390 @@
+<SEC-DOCUMENT>0001091818-23-000113.txt : 20230614
+<SEC-HEADER>0001091818-23-000113.hdr.sgml : 20230614
+<ACCEPTANCE-DATETIME>20230614115442
+ACCESSION NUMBER:		0001091818-23-000113
+CONFORMED SUBMISSION TYPE:	SC 13D
+PUBLIC DOCUMENT COUNT:		1
+FILED AS OF DATE:		20230614
+DATE AS OF CHANGE:		20230614
+
+SUBJECT COMPANY:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Bravo Multinational Inc.
+		CENTRAL INDEX KEY:			0001444839
+		STANDARD INDUSTRIAL CLASSIFICATION:	SERVICES-MISCELLANEOUS AMUSEMENT & RECREATION [7990]
+		IRS NUMBER:				854068651
+		STATE OF INCORPORATION:			WY
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		SC 13D
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	005-84775
+		FILM NUMBER:		231013471
+
+	BUSINESS ADDRESS:	
+		STREET 1:		2020 GENERAL BOOTH BLVD  UNIT 230
+		CITY:			VIRGINIA BEACH
+		STATE:			VA
+		ZIP:			23454
+		BUSINESS PHONE:		757-306-6090
+
+	MAIL ADDRESS:	
+		STREET 1:		2020 GENERAL BOOTH BLVD  UNIT 230
+		CITY:			VIRGINIA BEACH
+		STATE:			VA
+		ZIP:			23454
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	GoldLand Holdings Corp.
+		DATE OF NAME CHANGE:	20101019
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	GoldCorp Holdings Corp.
+		DATE OF NAME CHANGE:	20090508
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	GoldCorp Holding Co.
+		DATE OF NAME CHANGE:	20080910
+
+FILED BY:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			TSMS, LLC
+		CENTRAL INDEX KEY:			0001975702
+		IRS NUMBER:				823085789
+		STATE OF INCORPORATION:			DE
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		SC 13D
+
+	BUSINESS ADDRESS:	
+		STREET 1:		8 THE GREEN, SUITE 4000
+		CITY:			DOVER
+		STATE:			DE
+		ZIP:			19901
+		BUSINESS PHONE:		702-755-9279
+
+	MAIL ADDRESS:	
+		STREET 1:		8 THE GREEN, SUITE 4000
+		CITY:			DOVER
+		STATE:			DE
+		ZIP:			19901
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>SC 13D
+<SEQUENCE>1
+<FILENAME>brvo060523tsms13d.htm
+<DESCRIPTION>SCH. 13D
+<TEXT>
+
+<HTML>
+<BODY style="line-height:12pt; font-family:Times New Roman; font-size:10pt; color:#000000">
+
+<P style="margin-top:3.6pt; margin-bottom:0pt; padding-top:3pt; padding-bottom:3pt; font-size:1pt; border-top:3.5pt solid #000000; border-bottom:1.25pt solid #000000">&nbsp;</P>
+<P style="margin-top:1.35pt; margin-bottom:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="line-height:18pt; margin:0pt; font-size:16pt" align=center><B>UNITED STATES</B></P>
+<P style="line-height:18pt; margin:0pt; font-size:16pt" align=center><B>SECURITIES AND EXCHANGE COMMISSION</B></P>
+<P style="line-height:13pt; margin:0pt; font-size:11pt" align=center><B>Washington, D.C. 20549</B></P>
+<P style="margin:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="line-height:18pt; margin:0pt; font-size:16pt" align=center><B>SCHEDULE 13D</B></P>
+<P style="margin:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; font-size:9pt" align=center><B>Under the Securities Exchange Act of 1934</B></P>
+<P style="line-height:11pt; margin:0pt; font-size:9pt" align=center><B>(Amendment No. N/A)</B></P>
+<P style="margin:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="line-height:18pt; margin:0pt; padding-bottom:3pt; font-size:16pt; border-bottom:1.25pt solid #000000" align=center><B>BRAVO MULTINATIONAL, INC.</B></P>
+<P style="line-height:11pt; margin-top:1.35pt; margin-bottom:0pt; font-size:9pt" align=center>(Name of Issuer)</P>
+<P style="margin:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-bottom:3pt; font-size:9pt; border-bottom:1.25pt solid #000000" align=center>Common Stock, par value $0.001 per share</P>
+<P style="line-height:11pt; margin-top:1.35pt; margin-bottom:0pt; font-size:9pt" align=center>(Title of Class of Securities)</P>
+<P style="margin:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-bottom:3pt; font-size:9pt; border-bottom:1.25pt solid #000000" align=center>10568F2083</P>
+<P style="line-height:0.05pt; margin-top:1.35pt; margin-bottom:0pt" align=center><BR></P>
+<P style="line-height:11pt; margin-top:1.35pt; margin-bottom:0pt; font-size:9pt" align=center>(CUSIP Number)</P>
+<P style="margin:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-bottom:3pt; font-size:9pt; border-bottom:1.25pt solid #000000" align=center>Richard Kaiser, 2020 General Booth Blvd., Suite 230 Virginia Beach, VA 23454 (757) 306-6090</P>
+<P style="line-height:11pt; margin-top:1.35pt; margin-bottom:0pt; font-size:9pt" align=center>(Name, Address and Telephone Number of Person</P>
+<P style="line-height:11pt; margin:0pt; font-size:9pt" align=center>Authorized to Receive Notices and Communications)</P>
+<P style="margin:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-bottom:3pt; font-size:9pt; border-bottom:1.25pt solid #000000" align=center>April 11, 2023</P>
+<P style="line-height:11pt; margin-top:1.35pt; margin-bottom:0pt; font-size:9pt" align=center>(Date of Event which Requires Filing of this Statement)</P>
+<P style="margin:0pt; font-size:9pt" align=justify>&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; font-size:9pt" align=justify>Check the appropriate box to designate the rule pursuant to which this Schedule is filed:</P>
+<P style="line-height:11pt; margin:0pt; font-family:Segoe UI Symbol; font-size:9pt" align=justify><FONT FACE="Segoe UI Symbol">&#9744;</FONT><FONT FACE="Times New Roman"> Rule 13d-1(b)</FONT></P>
+<P style="line-height:11pt; margin:0pt; font-family:Segoe UI Symbol; font-size:9pt" align=justify><B>&#9746;</B><FONT FACE="Times New Roman"> Rule 13d-1(c)</FONT></P>
+<P style="line-height:11pt; margin:0pt; font-family:Segoe UI Symbol; font-size:9pt" align=justify>&#9744;<FONT FACE="Times New Roman"> Rule 13d-1(d)</FONT></P>
+<P style="margin:0pt; font-size:9pt" align=justify><FONT FACE="Times New Roman">&nbsp;</FONT></P>
+<P style="line-height:normal; margin:0pt; font-size:7pt" align=justify><SUP>*</SUP><BIG> The remainder of this cover page shall be filled out for a reporting person&#146;s initial filing on this form with respect to the subject class of securities, and for any subsequent amendment containing information which would alter disclosures provided in a prior cover page.</BIG></P>
+<P style="margin:0pt; font-size:9pt" align=justify>&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; font-size:9pt" align=justify>The information required on the remainder of this cover page shall not be deemed to be &#147;filed&#148; for the purpose of Section 18 of the Securities Exchange Act of 1934 (&#147;Act&#148;) or otherwise subject to the liabilities of that section of the Act but shall be subject to all other provisions of the Act (however, see the Notes).</P>
+<P style="margin:0pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin-top:1.35pt; margin-bottom:0pt; padding-top:3pt; padding-bottom:3pt; font-size:1pt; border-top:1.25pt solid #000000; border-bottom:3.5pt solid #000000">&nbsp;</P>
+<P style="margin:0pt; page-break-before:always"></P>
+
+<div align="center">
+  <TABLE style="font-size:10pt" cellspacing=0>
+    <TR><TD width=190.1></TD><TD width=195.85></TD><TD width=190.05></TD></TR>
+    <TR><TD valign=top width=253.467><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">CUSIP No. 10568F2083</P>
+    </TD><TD valign=top width=261.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=center>13G</P>
+    </TD><TD valign=top width=253.4><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=right>Page 2&#8239;of&#8239;5 Pages</P>
+    </TD></TR>
+  </TABLE>
+</div>
+<div align="center"></div>
+<P style="margin:0pt; font-size:9pt" align=justify>&nbsp;</P>
+<P style="margin:0pt">&nbsp;</P>
+<TABLE style="font-size:10pt" cellspacing=0><TR><TD width=40.7></TD><TD width=0.35></TD><TD width=72.85></TD><TD width=48.75></TD><TD width=290.95></TD><TD width=20.4></TD><TD width=9.75></TD><TD width=2.25></TD></TR>
+
+<TR><TD style="border-left:1.5pt solid #000000; border-bottom:1.5pt solid #000000;border-top: 1.5pt solid #000000" valign=top width=54.267><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>1</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000; border-bottom:1.5pt solid #000000;border-top: 1.5pt solid #000000" valign=top width=593.733 colspan=7><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">NAME OF REPORTING PERSONS</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">I.R.S. IDENTIFICATION NO. OF ABOVE PERSONS (ENTITIES ONLY)</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">TSMS, LLC</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.267><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>2</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=593.733 colspan=7><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">CHECK THE APPROPRIATE BOX IF A MEMBER OF A GROUP</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.267><P style="margin:0pt; padding-left:3.25pt; font-size:9pt">&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000" valign=top width=577.733 colspan=5><P style="line-height:normal; margin:0pt; padding-left:3.25pt; font-size:9pt">(a)<BIG> </BIG><FONT FACE="Segoe UI Symbol">&#9744;</FONT></P>
+</TD><TD style="border-right:0.5pt solid #000000" valign=top width=16 colspan=2>&nbsp;</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.267><P style="margin:0pt; padding-left:3.25pt; font-size:9pt">&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000" valign=top width=577.733 colspan=5><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt">(b) <FONT FACE="Segoe UI Symbol">&#9744;</FONT></P>
+</TD><TD style="border-right:0.5pt solid #000000" valign=top width=16 colspan=2>&nbsp;</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=54.267><P style="margin:0pt; padding-left:3.25pt; font-size:9pt">&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=593.733 colspan=7><P style="margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">&nbsp;</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=54.267><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>3</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-right:0.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=593.733 colspan=7><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">SEC USE ONLY</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">&nbsp;</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=54.267><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>4</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=593.733 colspan=7><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">SOURCE OF FUNDS</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">WC</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.267><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>5</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=593.733 colspan=7><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">CHECK BOX IF DISCLOSURE OF LEGAL PROCEEDINGS IS REQUIRED PURSUANT TO ITEMS&nbsp;2(d) OR&nbsp;2(e)</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.267><P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000" valign=top width=577.733 colspan=5><P style="margin:0pt; padding-left:3.25pt; font-size:9pt">&nbsp;</P>
+</TD><TD style="border-right:0.5pt solid #000000" valign=top width=16 colspan=2>&nbsp;</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=54.267><P style="margin:0pt; padding-left:3.25pt; font-size:9pt">&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=593.733 colspan=7><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">Not Applicable</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.267><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>6</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=593.733 colspan=7><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">CITIZENSHIP OR PLACE OF ORGANIZATION</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:2.25pt; font-size:9pt">Delaware</P>
+</TD></TR>
+<TR><TD width=54.733 colspan=2>&nbsp;</TD><TD width=97.133>&nbsp;</TD><TD width=65>&nbsp;</TD><TD width=387.933>&nbsp;</TD><TD style="border-right:0.5pt solid #000000" width=43.2 colspan=3>&nbsp;</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000" valign=bottom width=151.867 colspan=3><P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>&nbsp;</B></P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>NUMBER&nbsp;OF</B></P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000" valign=top width=65><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>7</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=431.133 colspan=4><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">SOLE VOTING POWER</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">4,242,858</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=151.867 colspan=3><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>SHARES</B></P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>BENEFICIALLY</B></P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>OWNED&nbsp;BY</B></P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000" valign=top width=65><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>8</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=431.133 colspan=4><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">SHARED VOTING POWER</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">0</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=151.867 colspan=3><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>EACH</B></P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>REPORTING</B></P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>PERSON</B></P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000" valign=top width=65><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>9</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=431.133 colspan=4><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">SOLE DISPOSITIVE POWER</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">4,242,858</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=151.867 colspan=3><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>WITH</B></P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center><B>&nbsp;</B></P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000" valign=top width=65><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>10</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=431.133 colspan=4><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">SHARED DISPOSITIVE POWER</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">&nbsp;&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">0</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=54.733 colspan=2><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;11</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-right:0.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=593.267 colspan=6><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">AGGREGATE AMOUNT BENEFICIALLY OWNED BY EACH REPORTING PERSON</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">4,242,858</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.733 colspan=2><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>12</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=593.267 colspan=6><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">CHECK BOX IF THE AGGREGATE AMOUNT IN ROW (11) EXCLUDES CERTAIN SHARES</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.733 colspan=2><P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000" valign=top width=550.067 colspan=3><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:0.9pt; font-size:9pt">&nbsp;<FONT FACE="Segoe UI Symbol">&#9744;</FONT></P>
+</TD><TD style="border-right:0.5pt solid #000000" valign=top width=43.2 colspan=3>&nbsp;</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000" valign=top width=54.733 colspan=2><P style="margin:0pt; padding-left:3.25pt; font-size:9pt">&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=593.267 colspan=6><P style="margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">&nbsp;</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000" valign=top width=54.733 colspan=2><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>13</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-right:0.5pt solid #000000" valign=top width=593.267 colspan=6><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">PERCENT OF CLASS REPRESENTED BY AMOUNT IN ROW (11)</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">8.91</P>
+</TD></TR>
+<TR><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=54.733 colspan=2><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>14</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+<P style="margin:0pt; padding-left:3.25pt; font-size:9pt" align=center>&nbsp;</P>
+</TD><TD style="border-left:1.5pt solid #000000; border-top:1.5pt solid #000000; border-right:0.5pt solid #000000; border-bottom:1.5pt solid #000000" valign=top width=593.267 colspan=6><P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">TYPE OF REPORTING PERSON</P>
+<P style="margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">&nbsp;</P>
+<P style="line-height:11pt; margin:0pt; padding-left:3.25pt; padding-right:4.25pt; font-size:9pt">CO</P>
+</TD></TR>
+</TABLE>
+<P style="margin:0pt; font-size:9pt" align=justify>&nbsp;</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:-11pt; padding-left:36pt; text-indent:-18pt; font-size:9pt" align=justify>(1) Based on 47,641,011 shares of common stock issued and outstanding on May 17, 2023 as reported by the Issuer on its Schedule 14f filed with the Securities and Exchange Commission on May 17, 2023. </P>
+<P style="margin:0pt; font-size:9pt" align=justify>&nbsp;</P>
+<P align="center" style="margin:0pt; font-size:9pt; page-break-before:always">&nbsp;</P>
+<div align="center">
+  <TABLE style="font-size:10pt" cellspacing=0>
+    <TR><TD width=190.1></TD><TD width=195.85></TD><TD width=190.05></TD></TR>
+    <TR><TD valign=top width=253.467><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">CUSIP No. __10568F2083_____</P>
+    </TD><TD valign=top width=261.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=center>13G</P>
+    </TD><TD valign=top width=253.4><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=right>Page 3&#8239;of&#8239;5 Pages</P>
+    </TD></TR>
+  </TABLE>
+</div>
+<P style="margin:0pt; font-size:9pt" align=justify>&nbsp;</P>
+<P style="line-height:0.05pt; margin:0pt" align=justify><BR></P>
+<P style="line-height:11pt; margin:0pt; font-size:9pt" align=justify><B>Item 1.</B></P>
+<P style="margin:0pt; font-size:9pt">&nbsp;</P>
+<TABLE style="font-size:10pt" cellspacing=0><TR><TD width=17.2></TD><TD width=17.2></TD><TD width=541.6></TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=22.933><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">(a)</P>
+</TD><TD style="border-bottom:1.25pt solid #000000" valign=top width=722.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">Name of Issuer: &nbsp;Bravo Multinational, Inc. </P>
+</TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=722.133><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=22.933><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">(b)</P>
+</TD><TD valign=top width=722.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=justify>Address of Issuer&#8217;s Principal Executive Offices: 2020 General Booth Blvd., Suite 230, Virginia Beach, VA 23454 </P>
+</TD></TR>
+</TABLE>
+<P style="line-height:0.05pt; margin:0pt" align=justify><BR></P>
+<P style="margin:0pt; font-size:9pt" align=justify><B>Item 2.</B></P>
+<P style="margin:0pt; font-size:9pt">&nbsp;</P>
+<TABLE style="font-size:10pt" cellspacing=0><TR><TD width=17.2></TD><TD width=17.2></TD><TD width=541.6></TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=22.933><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">(a)</P>
+</TD><TD valign=top width=722.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=justify>Name of Person Filing: &nbsp;This statement is filed by the entity and person listed below, who are collectively referred to herein as &#147;Reporting Persons&#148; &nbsp;shares of common stock of the Company.</P>
+<P style="margin:0pt" align=justify>&nbsp;</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:58pt; text-indent:-10pt; font-size:9pt" align=justify>i)	TSMS LLC is a limited liability company formed under the laws of the State of Delaware ("TSMS"), and it owns 4,242,858 of the common stock of the Issuer.</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:58pt; text-indent:-10pt; font-size:9pt" align=justify>ii)	The owner of all the outstanding ownership units of TSMS is Melissa L. Shelburn </P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; font-size:9pt" align=justify>The filing of this statement should not be construed in and of itself as an admission by any Reporting Person as to the beneficial ownership of the securities reported herein.</P>
+</TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=22.933><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">(b)</P>
+</TD><TD valign=top width=722.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=justify>Address of the Reporting Persons is
+
+
+8 The Green, Suite 12084, Dover, Delaware 19901
+
+</P>
+</TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD width=722.133><P style="margin:0pt; padding-right:0.8pt; font-size:9pt" align=justify>&nbsp;</P>
+</TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=22.933><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">(c)</P>
+</TD><TD valign=top width=722.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=justify>The principal business of TSMS is to acts as a holding company for ownership interests in other businesses. </P>
+</TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD width=722.133><P style="margin:0pt; padding-right:0.8pt; font-size:9pt" align=justify>&nbsp;</P>
+</TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=22.933><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">(d)</P>
+</TD><TD valign=top width=722.133><P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; font-size:9pt">None of the Reporting Persons have, during the last five years, been a party to a civil proceeding of a judicial or administrative body of competent jurisdiction and, as a result of such proceeding, was, or is subject to, a judgment, decree or final order enjoining future violations of, or prohibiting or mandating activities subject to, Federal or State securities laws or finding any violation with respect to such laws. </P>
+</TD></TR>
+<TR><TD valign=top width=22.933><P style="margin:0pt; padding-right:0.8pt; font-size:9pt">&nbsp;</P>
+</TD><TD valign=top width=22.933>&nbsp;</TD><TD valign=top width=722.133>&nbsp;</TD></TR>
+</TABLE>
+<P style="line-height:11pt; margin-top:3.75pt; margin-bottom:3.75pt; font-size:9pt" align=justify><B>&nbsp;Item 3. &nbsp;Source and Amount of Funds or Other Consideration</B>.</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; padding-left:36pt; font-size:9pt">The Reporting Persons acquired the shares of common stock of BRVO for the purchase price of $73,000, and such funds were obtained through the use of working capital. </P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; font-size:9pt"><B>Item 4. &nbsp;Purpose of the Transaction</B>.</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; padding-left:36pt; font-size:9pt">The Reporting Persons acquired their beneficial ownership in the shares as described in Item 3 above. Except as indicated below, the Reporting Person has no plans or proposals which relate to, or may result in, any of the matters listed in items 4(a)-(j) of Schedule 13D, including: </P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(a) The acquisition by any person of additional securities of the Issuer, or the disposition of securities of the Issuer;</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(b) An extraordinary corporate transaction, such as a merger, reorganization or liquidation, involving the Issuer or any of its subsidiaries;</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; font-size:9pt">BRVO and the Reporting Persons reserve the right to engage in the acquisition of other entities in the form of a merger or acquisition in the future; </P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(c) A sale or transfer of a material amount of assets of the Issuer or any of its subsidiaries;</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(d) Any change in the present board of directors or management of the Issuer, including any plans or proposals to change the number or term of directors or to fill any existing vacancies on the board;</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; font-size:9pt">A new board of directors will be empaneled in accordance with the current report on Form 8-K and Schedule 14f recently filed by the Company. </P>
+<P style="margin:0pt; page-break-before:always"></P>
+
+<P align="center" style="line-height:0.05pt; margin:0pt"><BR></P>
+<div align="center">
+  <TABLE style="font-size:10pt" cellspacing=0>
+    <TR><TD width=190.1></TD><TD width=195.85></TD><TD width=190.05></TD></TR>
+    <TR><TD valign=top width=253.467><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">CUSIP No. 10568F2083</P>
+    </TD><TD valign=top width=261.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=center>13G</P>
+    </TD><TD valign=top width=253.4><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=right>Page 4&#8239;of&#8239;5 Pages</P>
+    </TD></TR>
+  </TABLE>
+</div>
+<P style="line-height:0.05pt; margin:0pt"><BR></P>
+<P style="margin:0pt; font-size:9pt"><B>&nbsp;</B></P>
+
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(e) Any material change in the present capitalization or dividend policy of the Issuer;</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; font-size:9pt" align=justify>BRVO reserves the right to change the capital structure of the Company in the future. </P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(f) Any other material change in the issuer's business or corporate structure including but not limited to, if the Issuer is a registered closed-end investment company, any plans or proposals to make any changes in its investment policy for which a vote is required by section 13 of the Investment Company Act of 1940;</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(g) Changes in the Issuer's charter, bylaws or instruments corresponding thereto or other actions which may impede the acquisition of control of the Issuer by any person;</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(h) Causing a class of securities of the Issuer to be delisted from a national securities exchange or to cease to be authorized to be quoted in an inter-dealer quotation system of a registered national securities association;</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(i) A class of equity securities of the Issuer becoming eligible for termination of registration pursuant to Section 12(g)(4) of the Act; or</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(j) Any action similar to any of those enumerated above.</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; font-size:9pt">&nbsp;<B>Item 5. &nbsp;Interest in Securities of the Issuer</B>.</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt">(a) See rows (11) and (13) of the cover pages to this Schedule 13D for the aggregate number of shares of Common Stock and percentages of the shares of Common Stock beneficially owned by each of the Reporting Persons. &nbsp;The percentage of the outstanding shares is calculated based upon 47,641,011 shares of common stock outstanding as of May 17, 2023, as disclosed in the Issuer&#146;s Schedule 14f as filed with the Securities and Exchange Commission on May 17, 2023. </P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(b) See rows (7) through (10) of the cover pages to this Schedule 13D for the number of shares of Common Stock as to which each Reporting Person has the sole or shared power to vote or direct the vote and sole or shared power to dispose or to direct the disposition. </P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(c) Except as otherwise disclosed herein, during the past 60 days the Reporting Persons have not effected trades in the shares of common stock of the Issuer.</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:9pt; padding-left:54pt; text-indent:-10pt; font-size:9pt" align=justify>(d) No other person has the right to receive or the power to direct the receipt of dividends from, or the proceeds from the sale of, the Shares. </P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; font-size:9pt"><B>Item 6. &nbsp;Contracts, Arrangements, Understandings or Relationships With Respect to Securities of the Issuer</B>.</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; text-indent:36pt; font-size:9pt">The information set forth in Items 3 and 4 of this Schedule 13D is incorporated into this Item 6 by reference.</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; padding-left:36pt; font-size:9pt">Except for the transactions described in this Schedule 13D, to the knowledge of the Reporting Persons, as of the date hereof, there are no contracts, arrangements, understanding or relationships (legal or otherwise) among the persons named in Item 2 hereof and between such persons or any other persons with respect to any securities of the Issuer. &nbsp;</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; font-size:9pt"><B>Item 7. &nbsp;Materials to be Filed as Exhibits</B>.</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; font-size:9pt">None.</P>
+<P align="center" style="margin:0pt; font-size:9pt; page-break-before:always">&nbsp;</P>
+<div align="center">
+  <TABLE style="font-size:10pt" cellspacing=0>
+    <TR><TD width=190.1></TD><TD width=195.85></TD><TD width=190.05></TD></TR>
+    <TR><TD valign=top width=253.467><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt">CUSIP No. 10568F2083</P>
+    </TD><TD valign=top width=261.133><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=center>13G</P>
+    </TD><TD valign=top width=253.4><P style="line-height:11pt; margin:0pt; padding-right:0.8pt; font-size:9pt" align=right>Page 5&#8239;of&#8239;5 Pages</P>
+    </TD></TR>
+  </TABLE>
+</div>
+<P style="line-height:0.05pt; margin:0pt"><BR></P>
+<P style="margin:0pt; font-size:9pt; margin-bottom: 9pt;"><B>&nbsp;</B></P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:9pt; font-size:9pt" align=center><B>SIGNATURE</B></P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:6pt; font-size:9pt">After reasonable inquiry and to the best of my knowledge and belief, I certify that the information set forth in this Statement is true, complete, and correct.</P>
+<P style="margin-top:0pt; margin-bottom:6pt">&nbsp;</P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:6pt; text-indent:274.5pt; font-size:9pt"><B>TSMS, LLC </B></P>
+<P style="line-height:11.7pt; margin-top:0pt; margin-bottom:6pt; font-size:9pt">Dated: &nbsp;June 13, 2023</P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:0pt; text-indent:274.5pt; font-size:9pt">By:<u>/s/ Melissa L. Shelburn, Manager </u></P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:0pt; text-indent:299.5pt; font-size:9pt"> Melissa L. Shelburn </P>
+<P style="line-height:11pt; margin-top:0pt; margin-bottom:0pt; text-indent:274.5pt; font-size:9pt"><u> </u></P>
+</BODY>
+</HTML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

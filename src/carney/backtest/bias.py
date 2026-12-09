@@ -60,15 +60,46 @@ _UNPARSED = text(
 )
 
 
+#: Congress reports carney couldn't read (scans, failures) that nobody has entered rows for, by
+#: chamber, filed in the run's period.
+_CONGRESS_UNPARSED = text(
+    """
+    SELECT f.source, count(*)
+    FROM congress_document d
+    JOIN filing f ON f.id = d.filing_id
+    WHERE d.parse_status IN ('unparsed', 'failed')
+      AND f.source = ANY(:chambers)
+      AND f.filed_date BETWEEN :start AND :end
+      AND NOT EXISTS (
+        SELECT 1 FROM congress_txn t WHERE t.filing_id = d.filing_id AND t.method = 'manual'
+      )
+    GROUP BY f.source
+    """
+)
+#: Congress sources and the chamber their reports' filings carry.
+_CONGRESS = {"congress-house": "house", "congress-senate": "senate"}
+
+
 def unparsed(session: Session, sources: Iterable[str], start: date, end: date) -> dict[str, int]:
-    """Unresolved fetch and parse failures of each source, filed in the run's years."""
+    """Unresolved fetch and parse failures of each source, filed in the run's years; for
+    Congress, reports not read (scans, failures) and not entered by hand, filed in the period."""
     wanted = sorted(set(sources))
     if not wanted:
         return {}
-    rows = session.execute(
-        _UNPARSED, {"sources": wanted, "first": start.year, "last": end.year}
-    ).all()
-    found = dict(rows)
+    found: dict[str, int] = {}
+    sec = [s for s in wanted if s not in _CONGRESS]
+    if sec:
+        found.update(
+            session.execute(
+                _UNPARSED, {"sources": sec, "first": start.year, "last": end.year}
+            ).all()
+        )
+    chambers = {_CONGRESS[s]: s for s in wanted if s in _CONGRESS}
+    if chambers:
+        for chamber, n in session.execute(
+            _CONGRESS_UNPARSED, {"chambers": list(chambers), "start": start, "end": end}
+        ).all():
+            found[chambers[chamber]] = n
     return {s: found.get(s, 0) for s in wanted}
 
 

@@ -4,7 +4,15 @@ from __future__ import annotations
 
 from procrastinate import JobContext
 
-from carney.jobs import backtest, congress, form13f, prices, sec  # noqa: F401 (registers their tasks)
+from carney.jobs import (  # noqa: F401 (registers their tasks)
+    backtest,
+    congress,
+    form13f,
+    form144,
+    prices,
+    schedule13,
+    sec,
+)
 from carney.jobs.app import QUEUE_MAINTENANCE, app, scheduled
 
 #: Finished job records are pruned after this long; ``ingest_run`` keeps the durable history.

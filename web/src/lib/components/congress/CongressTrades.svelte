@@ -1,37 +1,68 @@
 <script lang="ts">
-	/** A member's trades as they stand, paged on the server, with filters and CSV (UI-5). */
+	/** Congress trades as they stand, paged on the server, with filters and CSV: one member's
+	 * (UI-5), one company's (UI-2), or everyone's (the feed and screener, UI-6, UI-7). */
 	import { api, unwrap } from '#lib/api/client.js';
-	import type { MemberTrade, MemberTradeQuery } from '#lib/api/types.js';
+	import type { CongressTradeQuery, MemberTrade } from '#lib/api/types.js';
 	import * as Table from '#lib/components/ui/table/index.js';
-	import { ASSET_CLASSES, OWNERS, TXN_TYPES } from '#lib/congress.js';
+	import {
+		ASSET_CLASSES,
+		OWNERS,
+		TXN_TYPES,
+		memberHref,
+		seat,
+		type TradeFilters
+	} from '#lib/congress.js';
 	import { day, integer, range, rangeExact } from '#lib/format.js';
 
-	let { member, lateDays }: { member: string; lateDays: number } = $props();
+	type Sort = NonNullable<CongressTradeQuery['sort']>;
 
-	type Sort = NonNullable<MemberTradeQuery['sort']>;
-	const PAGE = 50;
+	let {
+		member,
+		issuer,
+		filters = $bindable({}),
+		sort = $bindable('txn_date'),
+		showMember = false,
+		wide = false,
+		lateDays = 45,
+		pageSize = 50
+	}: {
+		member?: string;
+		issuer?: string;
+		filters?: TradeFilters;
+		sort?: Sort;
+		/** A column naming who reported each trade (pages showing more than one member). */
+		showMember?: boolean;
+		/** Filters for every member: chamber, filing dates and a minimum amount. */
+		wide?: boolean;
+		lateDays?: number;
+		pageSize?: number;
+	} = $props();
 
-	let filters = $state<MemberTradeQuery>({});
-	let sort = $state<Sort>('txn_date');
 	let descending = $state(true);
 	let offset = $state(0);
 	let items = $state<MemberTrade[] | null>(null);
 	let total = $state(0);
 	let error = $state('');
 
+	const scope = $derived({
+		...(member ? { member } : {}),
+		...(issuer ? { issuer } : {})
+	});
+
 	let request = 0;
 	$effect(() => {
 		const mine = ++request;
-		const query: MemberTradeQuery = {
+		const query: CongressTradeQuery = {
+			...scope,
 			...filters,
 			sort,
 			order: descending ? 'desc' : 'asc',
 			offset,
-			limit: PAGE
+			limit: pageSize
 		};
 		error = '';
 		api
-			.GET('/api/members/{ref}/trades', { params: { path: { ref: member }, query } })
+			.GET('/api/congress/trades', { params: { query } })
 			.then(unwrap)
 			.then((page) => {
 				if (mine !== request) return;
@@ -43,9 +74,9 @@
 			});
 	});
 
-	function set<K extends keyof MemberTradeQuery>(key: K, value: MemberTradeQuery[K] | '') {
+	function set<K extends keyof TradeFilters>(key: K, value: TradeFilters[K] | '') {
 		const next = { ...filters };
-		if (value === '' || value === undefined || value === false) delete next[key];
+		if (value === '' || value === undefined || value === null || value === false) delete next[key];
 		else next[key] = value;
 		filters = next;
 		offset = 0;
@@ -61,11 +92,20 @@
 	}
 
 	const csvHref = $derived.by(() => {
-		const pairs = Object.entries(filters)
+		const pairs = Object.entries({ ...scope, ...filters, sort, order: descending ? 'desc' : 'asc' })
 			.filter(([, v]) => v !== undefined && v !== null)
 			.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`);
-		return `/api/members/${encodeURIComponent(member)}/trades.csv${pairs.length ? `?${pairs.join('&')}` : ''}`;
+		return `/api/congress/trades.csv?${pairs.join('&')}`;
 	});
+
+	const AMOUNTS = [
+		[1_001, '$1K+'],
+		[15_001, '$15K+'],
+		[50_001, '$50K+'],
+		[100_001, '$100K+'],
+		[250_001, '$250K+'],
+		[1_000_001, '$1M+']
+	] as const;
 
 	const select =
 		'h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
@@ -95,7 +135,7 @@
 			class={select}
 			aria-label="Type"
 			value={filters.txn_type ?? ''}
-			onchange={(e) => set('txn_type', e.currentTarget.value as MemberTradeQuery['txn_type'])}
+			onchange={(e) => set('txn_type', e.currentTarget.value as TradeFilters['txn_type'])}
 		>
 			<option value="">All types</option>
 			<option value="purchase">Purchases</option>
@@ -107,7 +147,7 @@
 			class={select}
 			aria-label="Owner"
 			value={filters.owner ?? ''}
-			onchange={(e) => set('owner', e.currentTarget.value as MemberTradeQuery['owner'])}
+			onchange={(e) => set('owner', e.currentTarget.value as TradeFilters['owner'])}
 		>
 			<option value="">Any owner</option>
 			{#each Object.entries(OWNERS) as [value, label] (value)}
@@ -118,13 +158,47 @@
 			class={select}
 			aria-label="Asset class"
 			value={filters.asset_class ?? ''}
-			onchange={(e) => set('asset_class', e.currentTarget.value as MemberTradeQuery['asset_class'])}
+			onchange={(e) => set('asset_class', e.currentTarget.value as TradeFilters['asset_class'])}
 		>
 			<option value="">Any asset</option>
 			{#each Object.entries(ASSET_CLASSES) as [value, label] (value)}
 				<option {value}>{label}</option>
 			{/each}
 		</select>
+		{#if wide}
+			<select
+				class={select}
+				aria-label="Chamber"
+				value={filters.chamber ?? ''}
+				onchange={(e) => set('chamber', e.currentTarget.value as TradeFilters['chamber'])}
+			>
+				<option value="">Both chambers</option>
+				<option value="house">House</option>
+				<option value="senate">Senate</option>
+			</select>
+			<select
+				class={select}
+				aria-label="Minimum amount"
+				title="At least this at the low end of the reported range"
+				value={filters.min_amount ?? ''}
+				onchange={(e) =>
+					set('min_amount', e.currentTarget.value ? Number(e.currentTarget.value) : '')}
+			>
+				<option value="">Any amount</option>
+				{#each AMOUNTS as [value, label] (value)}
+					<option {value}>{label}</option>
+				{/each}
+			</select>
+			<label class="flex items-center gap-1.5" title="Reports filed on or after (the public date)">
+				<span class="text-xs text-muted-foreground">Reported since</span>
+				<input
+					type="date"
+					class={select}
+					value={filters.since ?? ''}
+					onchange={(e) => set('since', e.currentTarget.value)}
+				/>
+			</label>
+		{/if}
 		<label class="flex items-center gap-1.5">
 			<input
 				type="checkbox"
@@ -150,6 +224,9 @@
 			<Table.Header>
 				<Table.Row>
 					{@render sortHead('txn_date', 'Traded')}
+					{#if showMember}
+						<Table.Head class="hidden min-w-32 sm:table-cell">Member</Table.Head>
+					{/if}
 					<Table.Head class="min-w-36 sm:min-w-56">Asset</Table.Head>
 					<Table.Head class="hidden sm:table-cell">Type</Table.Head>
 					<Table.Head class="hidden sm:table-cell">Owner</Table.Head>
@@ -170,6 +247,14 @@
 								+{row.lag_days}d{row.late ? ' · late' : ''}
 							</a>
 						</Table.Cell>
+						{#if showMember}
+							<Table.Cell class="hidden whitespace-normal sm:table-cell">
+								<a href={memberHref(row.politician)} class="hover:underline">
+									{row.politician.name}
+								</a>
+								<div class="text-xs text-muted-foreground">{seat(row.politician)}</div>
+							</Table.Cell>
+						{/if}
 						<Table.Cell class="whitespace-normal">
 							<div class="line-clamp-2">
 								{#if row.issuer}
@@ -178,6 +263,14 @@
 									{row.asset_text}
 								{/if}
 							</div>
+							{#if showMember}
+								<a
+									href={memberHref(row.politician)}
+									class="block text-xs font-medium hover:underline sm:hidden"
+								>
+									{row.politician.name} ({seat(row.politician)})
+								</a>
+							{/if}
 							<div class="text-xs text-muted-foreground">
 								<span class="sm:hidden">
 									{TXN_TYPES[row.txn_type] ?? row.txn_type} · {OWNERS[row.owner] ?? row.owner} ·
@@ -234,24 +327,24 @@
 				{/each}
 			</Table.Body>
 		</Table.Root>
-		{#if total > PAGE}
+		{#if total > pageSize}
 			<div class="flex items-center gap-3 text-sm">
 				<button
 					type="button"
 					class="underline disabled:no-underline disabled:opacity-50"
 					disabled={offset === 0}
-					onclick={() => (offset = Math.max(0, offset - PAGE))}
+					onclick={() => (offset = Math.max(0, offset - pageSize))}
 				>
 					Previous
 				</button>
 				<span class="text-muted-foreground">
-					{integer(offset + 1)}–{integer(Math.min(offset + PAGE, total))} of {integer(total)}
+					{integer(offset + 1)}–{integer(Math.min(offset + pageSize, total))} of {integer(total)}
 				</span>
 				<button
 					type="button"
 					class="underline disabled:no-underline disabled:opacity-50"
-					disabled={offset + PAGE >= total}
-					onclick={() => (offset += PAGE)}
+					disabled={offset + pageSize >= total}
+					onclick={() => (offset += pageSize)}
 				>
 					Next
 				</button>

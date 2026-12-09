@@ -97,13 +97,36 @@ Phase 3 checked by hand on the dev database, December 2026:
 | S-32 | As a user, I see the documents that couldn't be parsed, with links to the originals, and enter or correct a report's rows by hand; my rows survive re-parsing. | CG-4, CG-6 | ✅ |
 | S-33 | As a user, Senate PTRs are loaded the same way, through the eFD's terms page; when the site refuses automated access the source turns itself off and says why. | CG-1, CG-2, NF-C2 | ✅ |
 | S-34 | As a user, a member page shows their trades, reporting lag, holdings implied by their trades and returns after them, and search finds members. | UI-5, UI-1 | ✅ |
-| S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ⬜ |
-| S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ⬜ |
+| S-35 | As a user, a company page shows Congress trades, a screener lists the largest ones, and the feed lists new ones. | UI-2, UI-6, UI-7 | ✅ |
+| S-36 | As a user, I backtest copying members, a chamber or a party from each report's filing date, next to trading on the trade date, which no copier could. | BT-2, BT-1, BT-3, BT-8 | ✅ |
 
-## Later phases (SRS Appendix A)
+Phase 4 checked by hand on the dev database (this year's House reports), December 2026:
 
-- **Phase 5:** Schedules 13D/G, Form 144, watchlists and alerts, parameter sweeps, polish (13D-1 to
-  13D-3, 144-1, 144-2, AL-1 to AL-5, BT-10).
+- Reports: 437 electronic House PTRs, all parsed (acceptance #1 asks 95%), and 58 scans listed as
+  unparsed with links. 20 rows drawn at random were compared with a separate text extraction of
+  their archived PDFs: date, type, both ends of the amount range and the asset's name match in
+  all 20 (acceptance #2).
+- Senate: not checked live. The eFD refused scripted access from this machine during planning,
+  and turning the source on accepts its terms for the operator (see S-33).
+- Pages: member, trades, holdings and returns, the Congress feed and screener, a company's chart
+  and trades, search and the unparsed list all answer within 120 ms (NF-P1's 1 s), and were
+  looked at in Chrome at 1280 px and at a 390 px viewport (S-34, S-35).
+- The Congress template ran end to end with its bias report (S-36, acceptance #5).
+
+## Phase 5: Schedules 13D/G, Form 144, watchlists and alerts, sweeps, polish
+
+| # | Story | SRS | Status |
+|---|---|---|---|
+| S-37 | As a user, Schedules 13D and 13G are loaded hourly and nightly: each holder's stake (shares, percent, class, CUSIP, purpose) from the XML forms, and best-effort with a confidence from older text filings, chained per holder and company. | 13D-1 to 13D-3, ING-1 to ING-3 | ✅ |
+| S-38 | As a user, a company page lists its 5% holders and their stake history, a holder page lists their stakes, and the feed, search and a screener of new activist stakes show them. | UI-1, UI-2, UI-6, UI-7, NF-U3 | ✅ |
+| S-39 | As a user, Form 144 notices of proposed sales are loaded and matched to the Form 4 sales that followed them. | 144-1, 144-2 | ✅ |
+| S-40 | As a user, a company page, insider page, the feed and a screener show Form 144 notices and whether a sale followed. | UI-2, UI-6, UI-7 | ✅ |
+| S-41 | As a user, I backtest following 13D activist stakes, exiting on a fixed hold or when the stake falls. | BT-2 | ⬜ |
+| S-42 | As a user, I sweep a strategy over a grid of parameters and see the variants ranked on the training period, with the holdout beside them and a warning about luck. | BT-10, BT-7 | ⬜ |
+| S-43 | As a user, I keep watchlists of companies, insiders, funds, holders and members, and filter the feed to them. | AL-1, UI-6 | ⬜ |
+| S-44 | As a user, alert rules fire once per new disclosure that matches them, and I read the alerts in the app. | AL-2, AL-5 | ⬜ |
+| S-45 | As a user, alerts are also sent by email, webhook or ntfy, at once or as a daily or weekly digest, exactly once per channel. | AL-3, AL-4, AL-5, NF-S2, NF-S3 | ⬜ |
+| S-46 | As a user, the new pages are consistent, explained and usable on a phone; phase 5 is checked by hand. | NF-U2, UI-6 | ⬜ |
 
 ## Done
 
@@ -1270,3 +1293,168 @@ typed in the API (`BiasReport`).
   and lag statistics, unknown members, trade filters, sorting and CSV, implied holdings and the
   range arithmetic, returns from both entries and their paired summary, search by name, ID and
   seat, linking a filer (and their next report following the link), a member without trades.
+
+### S-35 Congress on the company page, screener and feed
+
+- One query serves every page (`queries/members.congress_trades`): trades as they stand, by any
+  member, filtered by member, company (assets mapped to it, options under their underlying),
+  chamber, type, owner, asset class, late, a minimum amount (the range's low end) and filing
+  dates, sorted by trade date, filing date, lag or amount. Sorting by amount ranks by the range's
+  top, an open-ended "over $X" above a closed range starting at X. API:
+  `GET /api/congress/trades` and `.csv`; each row names its member.
+- `CongressTrades.svelte` (the member page's table, generalized) pages that endpoint. With
+  `showMember` it adds a member column, which on a phone moves under the asset so the amount
+  stays in view.
+- Company page: a "Congress trades" section, and members' trades on the price chart as squares
+  (buys below the line, sells above, in the insider colours), one per report, member and side,
+  placed at the trade date or the filing date like insider trades, with a toggle. The chart API
+  returns them as `events` (`ChartEvent`), which later disclosures will join.
+- Feed: tabs per source (`/feed`, `/feed?source=congress`). The Congress tab's filters (chamber,
+  type, owner, asset, minimum amount, reported since, late) live in the address. The insider
+  feed's address now keeps `issuer_id` and `filer_id` too.
+- Screener: "Largest Congress trades", purchases reported in the last 90 days by default.
+- Checked against the dev database: the feed, screener and MSFT's page (70 trades, 53 marks) at
+  1280 px and at a 390 px viewport; the feed's first page answers in 30 ms.
+- Tests (`tests/integration/test_member_api.py`): every filter, member and company scope,
+  unknown ones, amount order, CSV, and the chart's Congress events.
+
+### S-36 Congress copy template
+
+- `congress_copy` (`backtest/strategies/congress.py`, BT-2e) buys members' purchases at the
+  first open after each report's filing date (BT-1) and holds them `hold_days`. Several purchases
+  of one security in one report are one position. Parameters: members (Bioguide IDs), or a
+  chamber and party (from the term covering the trade date, not today's); owners (self, spouse,
+  joint, child); asset classes (stock, ETF and options by default, an option bought as its
+  underlying); a minimum amount; and how ranges weigh positions under value sizing (BT-3: lower
+  bound, midpoint, or equal; an open-ended "over $X" counts as X, and the bias report says so).
+- "On the trade date" is its as-held curve: the same purchases bought at the first open on or
+  after the trade date, at no cost, which no copier could. A strategy now names its as-held
+  curve and explains it (`as_held_label`, `as_held_note`, in the strategy list and run detail);
+  13F strategies keep "As held".
+- Bias report (BT-8): assets mapped to no priced security are unresolved; Treasuries, bonds and
+  private holdings (mapped as not securities) are left out, never counted; reports carney
+  couldn't read and nobody entered rows for, filed in the period, are counted per chamber; and a
+  note says amendments, corrections and asset mappings use today's knowledge. The run snapshot
+  records the latest Congress filing date.
+- The trade log links Congress reports (`house:DocID` in a trade's ref) to their originals, as it
+  does EDGAR filings. The member page links to a backtest of the member.
+- Checked on the dev database: 2026, 60-day hold, holdout from July, in about a second; 49
+  positions entered; most purchases are skipped for want of prices (only 260 securities are
+  priced there), and the run says so. The run page at 1280 px.
+- Tests (`tests/integration/test_backtest_congress.py`): one position per report and security,
+  entry after the filing date, the trade-date curve, members, chamber and party at the trade
+  date, owners, minimum amount, the three weightings, unresolved and left-out assets, unread
+  reports, the snapshot, filing links and labels.
+
+### S-37 13D and 13G filings
+
+- Source `sec-13dg` (`sources/sec/schedule13/`), forms `SC 13D`, `SC 13G` and, from December
+  2024, the structured `SCHEDULE 13D` and `SCHEDULE 13G`, each with its `/A`. No bulk data set
+  exists, so every pipeline works per filing through the shared EDGAR queue: hourly from the
+  latest-filings feed, nightly from the daily indexes, a first-start bootstrap of the last 90
+  days (`schedule13.bootstrap_days`, queued after the insider bootstrap with 13F's), reparse and
+  retry. The backfill from `start_date` is opt-in (about 25,000 filings a year, hours of
+  fetching): `carney ingest backfill --source 13dg` or the status page; a backfill of `all`
+  leaves it out and says so.
+- XML: subject company (CIK, name, CUSIP, class), each reporting person (CIK when given, name,
+  sole and shared voting and dispositive power, aggregate shares, percent, type), event date,
+  amendment number and the filing it amends, a 13G's rule, and a 13D's Item 4 (purpose). These
+  are `high` confidence.
+- Legacy HTML and text, read best-effort: the header gives the companies, form and dates; each
+  cover page's aggregate amount and percent of class, the CUSIP, amendment number and Item 4 come
+  from the text. `high` when every cover page yields both numbers, `low` when some do, `none` when
+  none do (13D-2, NF-U3). Numbers that can't be stakes (over 100%, absurd share counts) are left
+  out rather than stored.
+- `stake_13dg` (one row per filing: the group's stake is the largest a reporting person reports,
+  not a sum) and `stake_13dg_person` (each cover page). Chains (13D-3): a holder's filings about a
+  company share `chain_key` (FILED BY CIK and subject CIK, across old and new form names) and are
+  numbered by public date; an amendment points at the filing it names, else the one before it.
+  Amendments are history, not corrections, so nothing is superseded; a switch from 13G to 13D
+  shows in the chain. Form 4 amendment linking and the insider pages now look at Forms 3, 4 and 5
+  only, so schedules filed about the same companies don't disturb them.
+- Status: the card counts 13D and 13G, filings read from XML and from text, and the confidence
+  mix (acceptance #1), with a note on the opt-in backfill.
+- Checked live: `carney ingest latest --source 13dg` loaded 146 filings in a minute with no
+  failures; 145 high and 1 low confidence (a person whose shares were left blank).
+- Tests: 19 real filings (10 XML, 9 legacy text from 2023) parse to hand-checked numbers
+  (`tests/unit/test_schedule13_parsing.py`); chains, reparse and the pipelines in
+  `tests/integration/test_schedule13.py`.
+
+### S-38 5% holders in the UI
+
+- One stakes API (`api/routers/holders.py`, `queries/stakes.py`): `/api/stakes` lists 13D and 13G
+  filings with each holder's previous filing about the company for the change, filtered by
+  company, holder, chain, schedule, kind (`new`: a holder's first filing about a company;
+  `activist`: a first 13D or a 13D after 13Gs), latest per chain, minimum stake, confidence and
+  filing dates; sorted by filing date, stake or change; with CSV. `/api/stakes/{accession}` adds
+  Item 4 in full and every reporting person's cover page; `/api/holders/{cik}` summarizes a
+  holder.
+- A chain whose first loaded filing is an amendment didn't start then (its earlier filings are
+  before coverage): it is neither new nor activist, and its change shows "—".
+- Company page: "5% holders (13D and 13G)", each holder's latest filing, largest first, with a
+  history per holder (every filing in the chain, oldest first). Price chart: 13D and 13G filings
+  as circles, plotted at the event date or the filing date like the other markers, green for a
+  new or larger stake and red for a smaller one, with a toggle and legend.
+- Holder page `/holder/[cik]`: their stakes (latest per company) and every filing with purposes.
+- Feed: a "5% holders" tab, filters kept in the address. Screener: "New activist stakes" (last
+  90 days by default) with the start of each Item 4. Search: a "5% holders" column.
+- Stakes read best-effort from older text filings show "≈" and an explanation (NF-U3); "Sure
+  numbers only" leaves them out.
+- Checked on the dev database (146 filings from the feed) in Chrome at 1280 px and a 390 px
+  viewport: feed, screener, holder and company pages. On phones the filing date and schedule move
+  under the company so the stake stays in view.
+- Tests: `tests/integration/test_holders_api.py` (a company's holders, a chain, feed and
+  screener filters, CSV, detail, holder page and search, chart markers, amendments first in
+  their chain).
+
+### S-39 Form 144 notices and matching
+
+- Source `sec-144` (`sources/sec/form144/`): forms 144 and 144/A, XML only. Form 144 has been
+  filed electronically only since 2023-04-13, so coverage starts at the later of `start_date` and
+  that day; the status card says so. Hourly from the latest-filings feed, nightly from the daily
+  indexes, a 90-day bootstrap on first start (after Forms 3, 4, 5) and an opt-in backfill (about
+  30,000 notices a year, hours of fetching), like 13D and 13G.
+- `notice_144`: the company, the seller (a filer by the header's reporting-owner CIK, else the
+  XML filer, with the name as filed), relationships, the first class, broker and exchange, total
+  shares and market value, the approximate sale date, every line of Table 1, sales in the past
+  three months, the 10b5-1 adoption date and the date of notice. An amendment amends the notice
+  it names, else the seller's latest earlier notice about the company, which then reads as
+  superseded.
+- Matching (144-2), `notice_144_match`: an open-market sale on a current Form 4 of the same
+  company by the notice's seller, dated from 5 days before the notice to 90 days after the later
+  of the approximate sale date and the filing date. The seller is matched by CIK, or, when they
+  have no Form 4 there under that CIK, by name within the company (method `name`). Each sale
+  counts once, against the earliest notice covering it, up to the shares the notice has left.
+  Matching runs again for a company whenever its notices or Form 4s load.
+- Status is worked out when read, so it never goes stale: matched (sales cover 95% of the
+  notice), partial, open (no sale yet, the window still open) or expired. The status card counts
+  each.
+- Tests: `tests/unit/test_form144_parsing.py` (8 real notices, two of them amendments, from 2023
+  and 2026; name matching) and `tests/integration/test_form144.py` (loading, amendments with and
+  without a reference, the window, allocation across notices, status over time, name matching,
+  Form 4s loaded after the notice, and the hourly, backfill and failure paths against a fake
+  SEC).
+
+
+### S-40 Form 144 in the UI
+
+- API (`api/routers/form144.py`, `queries/notices.py`): `/api/notices` lists current notices (an
+  amended notice as its latest amendment) with the shares and number of matched Form 4 sales,
+  the last sale date, how the seller was matched and the status as of today; filtered by
+  company, seller, status (`unmatched` is open or expired), minimum value, minimum age and
+  filing dates; sorted by filing date or value; with CSV. `/api/notices/{accession}` adds every
+  line of Table 1, the past three months' sales and each matched Form 4 sale (how many of its
+  shares count against the notice).
+- Company page: "Proposed sales (Form 144)". Price chart: notices as amber down-arrows at the
+  approximate sale date (or the filing date), with a toggle, legend and tooltip giving the value
+  and status. Insider page: the person's notices. Feed: a "Form 144" tab, filters kept in the
+  address. Screener: "Form 144s with no Form 4 yet": open notices filed 5 or more days ago in
+  the last 90 days, largest first.
+- A row with sales opens them: date, shares counted (of the sale's shares), price, 10b5-1 and
+  the Form 4. Matches by name show "≈".
+- Fixed while there: number selects (minimum stake, value, age) showed blank when their value
+  came from the address or a default.
+- Checked on the dev database (the 8 fixture notices) in Chrome at 1280 px and a 390 px
+  viewport: feed tab, screener, company page and chart (US Antimony), insider page.
+- Tests: `tests/integration/test_form144_api.py` (a company's notices and their status, status,
+  age, value and seller filters, CSV, detail with matched sales, chart markers).

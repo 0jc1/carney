@@ -58,6 +58,13 @@ class ManagerHit(FilerRef):
     positions: int | None
 
 
+class HolderHit(FilerRef):
+    match: str
+    #: Companies they filed a 13D or 13G about, and the latest such filing's date.
+    companies: int
+    last_public_date: date | None
+
+
 class MemberHit(PoliticianRef):
     #: Serving now.
     current: bool
@@ -72,6 +79,8 @@ class SearchResults(BaseModel):
     filers: list[FilerHit]
     #: 13F managers (funds).
     managers: list[ManagerHit]
+    #: 5% holders (filers of Schedules 13D and 13G).
+    holders: list[HolderHit]
     #: Members of Congress.
     members: list[MemberHit]
 
@@ -85,8 +94,8 @@ def search_entities(
     ],
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> SearchResults:
-    """Companies, insiders, 13F managers and members of Congress by name (every word, any
-    order), ticker, CIK, Bioguide ID or House seat ("MO-4")."""
+    """Companies, insiders, 13F managers, 5% holders and members of Congress by name (every word,
+    any order), ticker, CIK, Bioguide ID or House seat ("MO-4")."""
     issuers = [
         IssuerHit(
             **IssuerRef.of(hit.issuer).model_dump(),
@@ -116,6 +125,15 @@ def search_entities(
         )
         for hit in search.search_managers(db, q, limit=limit)
     ]
+    holders = [
+        HolderHit(
+            **FilerRef.of(hit.filer).model_dump(),
+            match=hit.match,
+            companies=hit.companies,
+            last_public_date=hit.last_public_date,
+        )
+        for hit in search.search_holders(db, q, limit=limit)
+    ]
     members = [
         MemberHit(
             **PoliticianRef.of(hit.politician).model_dump(),
@@ -126,7 +144,12 @@ def search_entities(
         for hit in search.search_politicians(db, q, limit=limit)
     ]
     return SearchResults(
-        query=q, issuers=issuers, filers=filers, managers=managers, members=members
+        query=q,
+        issuers=issuers,
+        filers=filers,
+        managers=managers,
+        holders=holders,
+        members=members,
     )
 
 

@@ -10,7 +10,7 @@ import re
 import statistics
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Literal
 
@@ -137,6 +137,17 @@ class TradeFilter:
     asset_class: str | None = None
     #: Only trades reported late (CG-8).
     late: bool = False
+    #: One member's trades (the member page).
+    politician_id: int | None = None
+    #: Trades in assets mapped to one company (the company page).
+    issuer_id: int | None = None
+    #: house | senate
+    chamber: str | None = None
+    #: At least this much at the range's low end ("Over $X" counts as X).
+    min_amount: int | None = None
+    #: Reports filed on or after / on or before (the date the trade became public).
+    since: date | None = None
+    until: date | None = None
 
 
 @dataclass
@@ -145,16 +156,24 @@ class TradeRow:
     filing: Filing
     asset: CongressAssetMap | None
     issuer: Issuer | None
+    politician: Politician
 
 
-def _trades(politician_id: int, f: TradeFilter) -> Select:
+def _trades(f: TradeFilter) -> Select:
     stmt = (
-        select(CongressTxn, Filing, CongressAssetMap, Issuer)
+        select(CongressTxn, Filing, CongressAssetMap, Issuer, Politician)
         .join(Filing, Filing.id == CongressTxn.filing_id)
+        .join(Politician, Politician.id == CongressTxn.politician_id)
         .outerjoin(CongressAssetMap, CongressAssetMap.asset_key == CongressTxn.asset_key)
         .outerjoin(Issuer, Issuer.id == CongressAssetMap.issuer_id)
-        .where(CongressTxn.politician_id == politician_id, *current_rows())
+        .where(*current_rows())
     )
+    if f.politician_id is not None:
+        stmt = stmt.where(CongressTxn.politician_id == f.politician_id)
+    if f.issuer_id is not None:
+        stmt = stmt.where(
+            CongressAssetMap.issuer_id == f.issuer_id, CongressAssetMap.status == "mapped"
+        )
     if f.txn_type == "sale":
         stmt = stmt.where(CongressTxn.txn_type.in_(SELL_TYPES))
     elif f.txn_type is not None:
@@ -165,7 +184,55 @@ def _trades(politician_id: int, f: TradeFilter) -> Select:
         stmt = stmt.where(CongressTxn.asset_class == f.asset_class)
     if f.late:
         stmt = stmt.where(CongressTxn.late)
+    if f.chamber is not None:
+        # A report's filing source is its chamber.
+        stmt = stmt.where(Filing.source == f.chamber)
+    if f.min_amount is not None:
+        stmt = stmt.where(CongressTxn.amount_low >= f.min_amount)
+    if f.since is not None:
+        stmt = stmt.where(Filing.filed_date >= f.since)
+    if f.until is not None:
+        stmt = stmt.where(Filing.filed_date <= f.until)
     return stmt
+
+
+def congress_trades(
+    session: Session,
+    *,
+    filters: TradeFilter = TradeFilter(),
+    sort: TradeSort = "filed_date",
+    order: Literal["asc", "desc"] = "desc",
+    offset: int = 0,
+    limit: int | None = 50,
+    count: bool = True,
+) -> tuple[list[TradeRow], int | None]:
+    """A page of trades as they stand, by any member, and how many match in all.
+
+    Sorting by amount puts the largest ranges first: by the high end, an open-ended amount
+    ("Over $X") above any bounded one of the same low end, then by the low end.
+    """
+    if sort == "amount":
+        high = func.coalesce(CongressTxn.amount_high, CongressTxn.amount_low * 2)
+        keys = (high, CongressTxn.amount_low)
+    else:
+        keys = (
+            {
+                "txn_date": CongressTxn.txn_date,
+                "filed_date": Filing.filed_date,
+                "lag": CongressTxn.lag_days,
+            }[sort],
+        )
+    ordered = [(k.desc() if order == "desc" else k.asc()).nulls_last() for k in keys]
+    stmt = _trades(filters).order_by(*ordered, CongressTxn.txn_date.desc(), CongressTxn.id.desc())
+    if limit is not None:
+        stmt = stmt.offset(offset).limit(limit)
+    rows = [TradeRow(*row) for row in session.execute(stmt).all()]
+    total = (
+        session.scalar(select(func.count()).select_from(_trades(filters).subquery()))
+        if count
+        else None
+    )
+    return rows, (total or 0) if count else None
 
 
 def member_trades(
@@ -179,21 +246,13 @@ def member_trades(
     limit: int | None = 50,
 ) -> tuple[list[TradeRow], int]:
     """A page of the member's trades, and how many match in all."""
-    column = {
-        "txn_date": CongressTxn.txn_date,
-        "filed_date": Filing.filed_date,
-        "amount": func.coalesce(CongressTxn.amount_high, CongressTxn.amount_low),
-        "lag": CongressTxn.lag_days,
-    }[sort]
-    ordered = column.desc() if order == "desc" else column.asc()
-    stmt = _trades(politician_id, filters).order_by(
-        ordered.nulls_last(), CongressTxn.txn_date.desc(), CongressTxn.id.desc()
-    )
-    if limit is not None:
-        stmt = stmt.offset(offset).limit(limit)
-    rows = [TradeRow(*row) for row in session.execute(stmt).all()]
-    total = session.scalar(
-        select(func.count()).select_from(_trades(politician_id, filters).subquery())
+    rows, total = congress_trades(
+        session,
+        filters=replace(filters, politician_id=politician_id),
+        sort=sort,
+        order=order,
+        offset=offset,
+        limit=limit,
     )
     return rows, total or 0
 
@@ -520,3 +579,60 @@ def link_filer(session: Session, filer: Politician, member: Politician) -> int:
     session.flush()
     relink_amendments(session, [member.id])
     return moved
+
+
+# --- a company's Congress trades on its chart (UI-2) ---------------------------------------------
+
+
+@dataclass
+class IssuerCongressEvent:
+    """One report's purchases (or sales) of one company's securities by one member."""
+
+    filing: Filing
+    politician: Politician
+    side: str
+    first_txn: date
+    rows: int
+    low: int
+    high: int | None
+
+
+def issuer_congress_events(session: Session, issuer_id: int) -> list[IssuerCongressEvent]:
+    """Members' purchases and sales of assets mapped to the company, one per report, member and
+    side, in trade-date order."""
+    side = case((CongressTxn.txn_type.in_(BUY_TYPES), "buy"), else_="sell").label("side")
+    rows = session.execute(
+        select(
+            Filing,
+            Politician,
+            side,
+            func.min(CongressTxn.txn_date),
+            func.count(),
+            func.sum(CongressTxn.amount_low),
+            func.sum(CongressTxn.amount_high),
+            func.count().filter(CongressTxn.amount_high.is_(None)),
+        )
+        .join(Filing, Filing.id == CongressTxn.filing_id)
+        .join(Politician, Politician.id == CongressTxn.politician_id)
+        .join(CongressAssetMap, CongressAssetMap.asset_key == CongressTxn.asset_key)
+        .where(
+            CongressAssetMap.issuer_id == issuer_id,
+            CongressAssetMap.status == "mapped",
+            CongressTxn.txn_type.in_([*BUY_TYPES, *SELL_TYPES]),
+            *current_rows(),
+        )
+        .group_by(Filing.id, Politician.id, side)
+        .order_by(func.min(CongressTxn.txn_date), Filing.id)
+    ).all()
+    return [
+        IssuerCongressEvent(
+            filing=f,
+            politician=p,
+            side=sd,
+            first_txn=first,
+            rows=n,
+            low=int(low),
+            high=None if unbounded else int(high or 0),
+        )
+        for f, p, sd, first, n, low, high, unbounded in rows
+    ]

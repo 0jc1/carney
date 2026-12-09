@@ -86,7 +86,7 @@
 	const curves = $derived.by((): Curve[] => {
 		if (!equity) return [];
 		return equity.series.map((s) => ({
-			name: s.name === 'strategy' ? 'Strategy' : s.name === 'as_held' ? 'As held' : s.name,
+			name: seriesLabel(s.name),
 			muted: s.name !== 'strategy',
 			points: equity!.dates.map((d, i): [string, number | null] => [d, s.values[i] ?? null])
 		}));
@@ -101,10 +101,20 @@
 	});
 
 	function seriesLabel(key: string): string {
-		return key === 'strategy' ? 'Strategy' : key === 'as_held' ? 'As held' : key;
+		return key === 'strategy'
+			? 'Strategy'
+			: key === 'as_held'
+				? (run?.as_held_label ?? 'As held')
+				: key;
 	}
 
 	const bias = $derived(run?.bias ?? null);
+	const UNPARSED_SOURCES: Record<string, string> = {
+		'sec-insider': 'insider filings',
+		'sec-13f': '13F filings',
+		'congress-house': 'House reports',
+		'congress-senate': 'Senate reports'
+	};
 	const paramEntries = $derived(Object.entries(run?.params ?? {}));
 	const snapshot = $derived(run?.snapshot ?? {});
 	const attemptsWarn = $derived((run?.attempts.variants ?? 0) > 1);
@@ -206,9 +216,7 @@
 				<p class="text-xs text-muted-foreground">
 					Each day’s close, from {money(run.params.capital as number)}, costs and dividends in.
 					Benchmarks are bought at the first price and held.
-					{#if report.as_held}“As held” enters each disclosed portfolio at its as-of date (a 13F’s
-						quarter end) with no costs: no copier could have had it, and the gap to the strategy is
-						the cost of waiting for the filing.{/if}
+					{#if report.as_held}{run.as_held_note}{/if}
 				</p>
 			</section>
 
@@ -261,7 +269,9 @@
 					<div class="overflow-x-auto rounded-lg border">
 						<table class="w-full text-sm">
 							<caption class="px-3 pt-2 text-left text-sm font-medium">
-								Against the benchmarks{report.as_held ? ' and as held' : ''} · whole period
+								Against the benchmarks{report.as_held
+									? ` and ${run.as_held_label.toLowerCase()}`
+									: ''} · whole period
 							</caption>
 							<thead>
 								<tr class="text-xs text-muted-foreground">
@@ -280,7 +290,7 @@
 								</tr>
 								{#if report.as_held}
 									<tr class="border-t">
-										<th class={th} title="Not achievable by a copier">As held</th>
+										<th class={th} title="Not achievable by a copier">{run.as_held_label}</th>
 										{#each CURVE_METRICS as m (m.id)}
 											<td class={td}>{m.format(curveValue(m.id, report.as_held.full))}</td>
 										{/each}
@@ -387,10 +397,11 @@
 				</div>
 				{#if Object.values(bias.unparsed).some((n) => n > 0)}
 					<p class="text-sm">
-						Documents that failed to fetch or parse in the run’s years, so their disclosures are
-						missing:
+						Documents carney couldn’t read in the run’s period (failed to fetch or parse; for
+						Congress, scans nobody has entered rows for), so their disclosures are missing:
 						{Object.entries(bias.unparsed)
-							.map(([source, n]) => `${source} ${integer(n)}`)
+							.filter(([, n]) => n > 0)
+							.map(([source, n]) => `${UNPARSED_SOURCES[source] ?? source} ${integer(n)}`)
 							.join(', ')}.
 					</p>
 				{/if}

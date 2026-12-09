@@ -17,6 +17,7 @@ from carney.config import Settings
 from carney.db.models import (
     CongressAssetMap,
     CongressDocument,
+    Issuer,
     Politician,
     PoliticianCommittee,
     PoliticianTerm,
@@ -32,6 +33,7 @@ from tests.backtest_support import add_priced, weekdays
 pytestmark = pytest.mark.db
 
 ALFORD = "A000379"
+NVIDIA_CIK = "0001045810"
 DAYS = weekdays(date(2025, 2, 24), 140)
 
 
@@ -193,7 +195,18 @@ def loaded(clean_db: Engine) -> Engine:
                 seat="ZZ01",
             ),
         )
-        nvda = add_priced(session, "NVDA", DAYS, [(100.0 + i, 100.0 + i) for i in range(len(DAYS))])
+        nvidia = Issuer(
+            cik=NVIDIA_CIK, name="NVIDIA Corp", name_as_of=date(2025, 1, 1), ticker="NVDA"
+        )
+        session.add(nvidia)
+        session.flush()
+        nvda = add_priced(
+            session,
+            "NVDA",
+            DAYS,
+            [(100.0 + i, 100.0 + i) for i in range(len(DAYS))],
+            issuer_id=nvidia.id,
+        )
         add_priced(session, "SPY", DAYS, [(100.0, 100.0)] * len(DAYS))
         session.add(
             CongressAssetMap(
@@ -203,6 +216,7 @@ def loaded(clean_db: Engine) -> Engine:
                 confidence="high",
                 ticker="NVDA",
                 security_id=nvda,
+                issuer_id=nvidia.id,
                 asset_text="NVIDIA Corporation (NVDA)",
                 stated_ticker="NVDA",
                 asset_class="stock",
@@ -426,3 +440,78 @@ def test_dates_are_weekdays() -> None:
     # The fixture's filing-day entry assumes 2025-03-14 is a Friday.
     assert date(2025, 3, 14).weekday() == 4
     assert date(2025, 3, 14) + timedelta(days=3) in DAYS
+
+
+# --- trades by every member (S-35) ------------------------------------------------------------
+
+
+def test_congress_trades_by_everyone(client: TestClient) -> None:
+    page = client.get("/api/congress/trades").json()
+    # Alford's four rows and the unmatched filer's one, the latest report first.
+    assert page["total"] == 5
+    assert [t["doc_id"] for t in page["items"]][:1] == ["20000009"]
+    assert page["items"][0]["politician"]["name"] == "Jane Nobody"
+    assert {t["politician"]["bioguide_id"] for t in page["items"]} == {ALFORD, None}
+
+    # One member, by Bioguide ID; an unknown one matches nothing.
+    assert client.get("/api/congress/trades", params={"member": ALFORD}).json()["total"] == 4
+    unknown = client.get("/api/congress/trades", params={"member": "Z999999"}).json()
+    assert unknown == {"items": [], "total": 0}
+
+    # One company: the rows in assets mapped to NVIDIA (two buys and a trim).
+    nvidia = client.get("/api/congress/trades", params={"issuer": NVIDIA_CIK}).json()
+    assert nvidia["total"] == 3
+    assert {t["ticker"] for t in nvidia["items"]} == {"NVDA"}
+    assert client.get("/api/congress/trades", params={"issuer": "1"}).json()["total"] == 0
+
+    # Filters combine: chamber, type, amount and filing dates.
+    def total(**params: object) -> int:
+        return client.get("/api/congress/trades", params=params).json()["total"]
+
+    assert total(chamber="house") == 5
+    assert total(chamber="senate") == 0
+    assert total(txn_type="sale") == 2
+    assert total(min_amount=15_001) == 1
+    assert total(since="2025-04-01") == 3
+    assert total(since="2025-04-01", until="2025-05-31") == 2
+    # Alford's XOM sale (51 days) and the unmatched filer's buy (91 days).
+    assert total(late=True) == 2
+    assert client.get("/api/congress/trades", params={"nope": 1}).status_code == 422
+
+
+def test_congress_trades_largest_first(client: TestClient) -> None:
+    items = client.get("/api/congress/trades", params={"sort": "amount"}).json()["items"]
+    # The muni ($15,001 to $50,000) first; then the $1,001 to $15,000 rows.
+    assert (items[0]["amount_low"], items[0]["amount_high"]) == (15_001, 50_000)
+    assert all(t["amount_high"] == 15_000 for t in items[1:])
+
+
+def test_congress_trades_csv(client: TestClient) -> None:
+    response = client.get("/api/congress/trades.csv", params={"issuer": NVIDIA_CIK})
+    assert response.status_code == 200
+    rows = list(csv.DictReader(io.StringIO(response.text)))
+    assert len(rows) == 3
+    assert {r["member"] for r in rows} == {"Mark Alford", "Jane Nobody"}
+    assert {r["issuer_cik"] for r in rows} == {NVIDIA_CIK}
+
+
+def test_company_chart_marks_congress_trades(client: TestClient) -> None:
+    events = client.get(f"/api/issuers/{NVIDIA_CIK}/chart").json()["events"]
+    # One per report, member and side, in trade-date order.
+    assert [(e["kind"], e["date"], e["side"], e["who"]) for e in events] == [
+        ("congress", "2025-03-03", "buy", "Mark Alford"),
+        ("congress", "2025-03-03", "buy", "Jane Nobody"),
+        ("congress", "2025-03-10", "sell", "Mark Alford"),
+    ]
+    first = events[0]
+    assert (first["public_date"], first["amount_low"], first["amount_high"]) == (
+        "2025-03-14",
+        1_001,
+        15_000,
+    )
+    assert first["ref"] == ALFORD
+    assert first["url"] == "https://house.test/20000001.pdf"
+    assert (
+        client.get(f"/api/issuers/{NVIDIA_CIK}/chart", params={"trades": False}).json()["events"]
+        == []
+    )

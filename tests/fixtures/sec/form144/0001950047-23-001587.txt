@@ -1,0 +1,181 @@
+<SEC-DOCUMENT>0001950047-23-001587.txt : 20230614
+<SEC-HEADER>0001950047-23-001587.hdr.sgml : 20230614
+<ACCEPTANCE-DATETIME>20230614160213
+ACCESSION NUMBER:		0001950047-23-001587
+CONFORMED SUBMISSION TYPE:	144
+PUBLIC DOCUMENT COUNT:		1
+FILED AS OF DATE:		20230614
+DATE AS OF CHANGE:		20230614
+
+SUBJECT COMPANY:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			NICE Ltd.
+		CENTRAL INDEX KEY:			0001003935
+		STANDARD INDUSTRIAL CLASSIFICATION:	SERVICES-PREPACKAGED SOFTWARE [7372]
+		IRS NUMBER:				000000000
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		144
+		SEC ACT:		1933 Act
+		SEC FILE NUMBER:	000-27466
+		FILM NUMBER:		231014088
+
+	BUSINESS ADDRESS:	
+		STREET 1:		13 ZARCHIN STREET
+		STREET 2:		P.O.B. 690
+		CITY:			RA'ANANA
+		STATE:			L3
+		ZIP:			43107
+		BUSINESS PHONE:		972-9-775-3777
+
+	MAIL ADDRESS:	
+		STREET 1:		13 ZARCHIN STREET
+		STREET 2:		P.O.B. 690
+		CITY:			RA'ANANA
+		STATE:			L3
+		ZIP:			43107
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	NICE SYSTEMS LTD
+		DATE OF NAME CHANGE:	19951122
+
+REPORTING-OWNER:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			Costigan Craig Brian
+		CENTRAL INDEX KEY:			0001966098
+
+	FILING VALUES:
+		FORM TYPE:		144
+
+	MAIL ADDRESS:	
+		STREET 1:		C/O NICE LTD.
+		STREET 2:		13 ZARHIN STREET
+		CITY:			RA'ANANA
+		STATE:			L3
+		ZIP:			4310602
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>144
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="http://www.sec.gov/edgar/ownership" xmlns:ns2="http://www.sec.gov/edgar/common">
+    <headerData>
+        <submissionType>144</submissionType>
+        <filerInfo>
+            <filer>
+                <filerCredentials>
+                    <cik>0001966098</cik>
+                    <ccc>XXXXXXXX</ccc>
+                </filerCredentials>
+            </filer>
+            <liveTestFlag>LIVE</liveTestFlag>
+
+
+
+        </filerInfo>
+    </headerData>
+    <formData>
+        <issuerInfo>
+            <issuerCik>0001003935</issuerCik>
+            <issuerName>NICE LTD.</issuerName>
+            <secFileNumber>000-27466</secFileNumber>
+            <issuerAddress>
+                <ns2:street1>13 Zarchin Street</ns2:street1>
+                <ns2:street2>P.O.B. 690</ns2:street2>
+                <ns2:city>Ra'anana</ns2:city>
+                <ns2:stateOrCountry>L3</ns2:stateOrCountry>
+                <ns2:zipCode>43107</ns2:zipCode>
+            </issuerAddress>
+            <issuerContactPhone>972-9-775-3777</issuerContactPhone>
+            <nameOfPersonForWhoseAccountTheSecuritiesAreToBeSold>CRAIG COSTIGAN</nameOfPersonForWhoseAccountTheSecuritiesAreToBeSold>
+            <relationshipsToIssuer>
+                <relationshipToIssuer>Officer</relationshipToIssuer>
+            </relationshipsToIssuer>
+        </issuerInfo>
+        <securitiesInformation>
+            <securitiesClassTitle>ADR</securitiesClassTitle>
+            <brokerOrMarketmakerDetails>
+                <name>Morgan Stanley Smith Barney LLC Executive Financial Services</name>
+                <address>
+                    <ns2:street1>1 New York Plaza</ns2:street1>
+                    <ns2:street2>38th Floor</ns2:street2>
+                    <ns2:city>New York</ns2:city>
+                    <ns2:stateOrCountry>NY</ns2:stateOrCountry>
+                    <ns2:zipCode>10004</ns2:zipCode>
+                </address>
+            </brokerOrMarketmakerDetails>
+            <noOfUnitsSold>1232</noOfUnitsSold>
+            <aggregateMarketValue>280896.00</aggregateMarketValue>
+            <noOfUnitsOutstanding>63634991</noOfUnitsOutstanding>
+            <approxSaleDate>06/14/2023</approxSaleDate>
+            <securitiesExchangeName>NASDAQ</securitiesExchangeName>
+        </securitiesInformation>
+        <securitiesToBeSold>
+            <securitiesClassTitle>ADR</securitiesClassTitle>
+            <acquiredDate>06/01/2022</acquiredDate>
+            <natureOfAcquisitionTransaction>Restricted Stock Units Vested Under an Issuer S-8 Registered Plan</natureOfAcquisitionTransaction>
+            <nameOfPersonfromWhomAcquired>Issuer</nameOfPersonfromWhomAcquired>
+            <isGiftTransaction>N</isGiftTransaction>
+            <amountOfSecuritiesAcquired>733</amountOfSecuritiesAcquired>
+            <paymentDate>06/01/2022</paymentDate>
+            <natureOfPayment>Services Rendered</natureOfPayment>
+        </securitiesToBeSold>
+        <securitiesToBeSold>
+            <securitiesClassTitle>ADR</securitiesClassTitle>
+            <acquiredDate>06/01/2022</acquiredDate>
+            <natureOfAcquisitionTransaction>Restricted Stock Units Vested Under an Issuer S-8 Registered Plan</natureOfAcquisitionTransaction>
+            <nameOfPersonfromWhomAcquired>Issuer</nameOfPersonfromWhomAcquired>
+            <isGiftTransaction>N</isGiftTransaction>
+            <amountOfSecuritiesAcquired>499</amountOfSecuritiesAcquired>
+            <paymentDate>06/01/2022</paymentDate>
+            <natureOfPayment>Services Rendered</natureOfPayment>
+        </securitiesToBeSold>
+        <nothingToReportFlagOnSecuritiesSoldInPast3Months>N</nothingToReportFlagOnSecuritiesSoldInPast3Months>
+        <securitiesSoldInPast3Months>
+            <sellerDetails>
+                <name>Craig Costigan</name>
+                <address>
+                    <ns2:street1>13 Zarchin Street</ns2:street1>
+                    <ns2:street2>P.O.B. 690</ns2:street2>
+                    <ns2:city>Ra'anana</ns2:city>
+                    <ns2:stateOrCountry>L3</ns2:stateOrCountry>
+                    <ns2:zipCode>43107</ns2:zipCode>
+                </address>
+            </sellerDetails>
+            <securitiesClassTitle>ADR</securitiesClassTitle>
+            <saleDate>06/12/2023</saleDate>
+            <amountOfSecuritiesSold>6000</amountOfSecuritiesSold>
+            <grossProceeds>1269265.00</grossProceeds>
+        </securitiesSoldInPast3Months>
+        <securitiesSoldInPast3Months>
+            <sellerDetails>
+                <name>Craig Costigan</name>
+                <address>
+                    <ns2:street1>13 Zarchin Street</ns2:street1>
+                    <ns2:street2>P.O.B. 690</ns2:street2>
+                    <ns2:city>Ra'anana</ns2:city>
+                    <ns2:stateOrCountry>L3</ns2:stateOrCountry>
+                    <ns2:zipCode>43107</ns2:zipCode>
+                </address>
+            </sellerDetails>
+            <securitiesClassTitle>ADR</securitiesClassTitle>
+            <saleDate>06/05/2023</saleDate>
+            <amountOfSecuritiesSold>5500</amountOfSecuritiesSold>
+            <grossProceeds>1182500.00</grossProceeds>
+        </securitiesSoldInPast3Months>
+        <noticeSignature>
+            <noticeDate>06/14/2023</noticeDate>
+            <planAdoptionDates/>
+            <signature>/s/ Craig Brian Costigan</signature>
+        </noticeSignature>
+    </formData>
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

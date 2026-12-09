@@ -20,6 +20,7 @@ from sqlalchemy import func, select
 from carney.api.deps import DbSession, SettingsDep
 from carney.api.routers.insider import _text
 from carney.backtest import runner
+from carney.backtest.interface import Strategy
 from carney.db.models import Filing, RunEquityPoint, RunTrade, StrategyRun
 from carney.jobs.app import defer_in
 
@@ -32,6 +33,9 @@ class StrategyInfo(BaseModel):
     description: str
     #: JSON Schema of the strategy's parameters (the form renders it).
     parameters: dict[str, Any]
+    #: What its "as held" curve is called and means.
+    as_held_label: str
+    as_held_note: str
 
 
 @router.get("/backtests/strategies", response_model=list[StrategyInfo])
@@ -43,6 +47,8 @@ def list_strategies(settings: SettingsDep) -> list[StrategyInfo]:
             title=cls.title,
             description=cls.description,
             parameters=cls.Params.model_json_schema(),
+            as_held_label=cls.as_held_label,
+            as_held_note=cls.as_held_note,
         )
         for cls in sorted(runner.strategies(settings).values(), key=lambda c: c.title)
     ]
@@ -205,6 +211,9 @@ class RunDetail(RunSummary):
     yearly: list[dict[str, int | float | None]]
     #: Signals skipped and why (BT-8); null until the run succeeds.
     bias: BiasReport | None
+    #: What the strategy's "as held" curve is called and means.
+    as_held_label: str
+    as_held_note: str
 
 
 class RunQueued(BaseModel):
@@ -219,18 +228,22 @@ class BacktestPage(BaseModel):
 
 def _summary(
     run: StrategyRun,
-    titles: dict[str, str],
+    strategies: dict[str, type[Strategy]],
     attempts: dict[int, runner.Attempts],
     *,
     cls: Any = RunSummary,
 ) -> Any:
     tried = attempts.get(run.id, runner.Attempts(0, 0))
+    # A run of a strategy no longer registered reads like the base class.
+    strategy = strategies.get(run.strategy, Strategy)
     extra = (
         {
             "params": run.params,
             "snapshot": run.snapshot,
             "yearly": run.yearly,
             "bias": BiasReport.model_validate(run.bias) if run.bias.get("signals") else None,
+            "as_held_label": strategy.as_held_label,
+            "as_held_note": strategy.as_held_note,
         }
         if cls is RunDetail
         else {}
@@ -238,7 +251,7 @@ def _summary(
     return cls(
         id=run.id,
         strategy=run.strategy,
-        title=titles.get(run.strategy, run.strategy),
+        title=strategies[run.strategy].title if run.strategy in strategies else run.strategy,
         status=run.status,
         progress=run.progress,
         stage=run.stage,
@@ -254,10 +267,6 @@ def _summary(
         error=run.error,
         **extra,
     )
-
-
-def _titles(settings: Any) -> dict[str, str]:
-    return {name: cls.title for name, cls in runner.strategies(settings).items()}
 
 
 @router.post(
@@ -301,8 +310,8 @@ def list_runs(
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     runs = list(db.scalars(stmt.order_by(StrategyRun.id.desc()).offset(offset).limit(limit)))
     tried = runner.attempts(db, [r.id for r in runs]) if runs else {}
-    titles = _titles(settings)
-    return BacktestPage(total=total, items=[_summary(r, titles, tried) for r in runs])
+    known = runner.strategies(settings)
+    return BacktestPage(total=total, items=[_summary(r, known, tried) for r in runs])
 
 
 def _run(db: DbSession, run_id: int) -> StrategyRun:
@@ -315,7 +324,8 @@ def _run(db: DbSession, run_id: int) -> StrategyRun:
 @router.get("/backtests/{run_id}", response_model=RunDetail)
 def run_detail(db: DbSession, settings: SettingsDep, run_id: int) -> RunDetail:
     run = _run(db, run_id)
-    return _summary(run, _titles(settings), runner.attempts(db, [run.id]), cls=RunDetail)
+    known = runner.strategies(settings)
+    return _summary(run, known, runner.attempts(db, [run.id]), cls=RunDetail)
 
 
 @router.post("/backtests/{run_id}/cancel", status_code=204)
@@ -379,21 +389,39 @@ def run_equity(db: DbSession, run_id: int) -> EquityCurves:
 
 
 class TradeFiling(BaseModel):
+    #: An EDGAR accession number, or a Congress report's DocID.
     accession: str
     url: str | None
+    #: sec | house | senate
+    source: str = "sec"
 
 
-#: An EDGAR accession number.
-_ACCESSION = re.compile(r"\b\d{10}-\d{2}-\d{6}\b")
+#: An EDGAR accession number, or a Congress report ("house:20012345").
+_REF = re.compile(r"\b(?:(house|senate):([0-9A-Za-z]+)|(\d{10}-\d{2}-\d{6}))\b")
 
 
-def _filing_links(db: DbSession, refs: list[str | None]) -> dict[str, str | None]:
-    wanted = {a for ref in refs if ref for a in _ACCESSION.findall(ref)}
+def _ref_keys(ref: str | None) -> list[tuple[str, str]]:
+    """(source, accession) of each filing a decision's ``ref`` names."""
+    return [
+        (chamber, doc) if chamber else ("sec", accession)
+        for chamber, doc, accession in _REF.findall(ref or "")
+    ]
+
+
+def _filing_links(db: DbSession, refs: list[str | None]) -> dict[tuple[str, str], str | None]:
+    wanted = {key for ref in refs for key in _ref_keys(ref)}
     if not wanted:
         return {}
-    return dict(
-        db.execute(select(Filing.accession, Filing.url).where(Filing.accession.in_(wanted))).all()
-    )
+    accessions = {a for _, a in wanted}
+    return {
+        (source, accession): url
+        for source, accession, url in db.execute(
+            select(Filing.source, Filing.accession, Filing.url).where(
+                Filing.accession.in_(accessions)
+            )
+        ).all()
+        if (source, accession) in wanted
+    }
 
 
 class TradeRow(BaseModel):
@@ -403,7 +431,8 @@ class TradeRow(BaseModel):
     security_id: int
     ticker: str | None
     label: str | None
-    #: The decisions behind it: accession numbers of the filings.
+    #: The decisions behind it: the filings' accession numbers (or Congress reports, as
+    #: "house:DocID" and the member).
     ref: str | None
     entry_date: date
     #: Null while still held at the end of the period.
@@ -470,9 +499,9 @@ def run_trades(
     for r in rows:
         row = TradeRow.model_validate(r, from_attributes=True)
         row.filings = [
-            TradeFiling(accession=a, url=links[a])
-            for a in _ACCESSION.findall(r.ref or "")
-            if a in links
+            TradeFiling(accession=accession, url=links[(source, accession)], source=source)
+            for source, accession in _ref_keys(r.ref)
+            if (source, accession) in links
         ]
         items.append(row)
     return TradePage(total=total, items=items)

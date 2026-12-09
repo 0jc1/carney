@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 
 import httpx
@@ -180,7 +181,8 @@ def test_a_refusal_turns_the_source_off_and_says_why(ctx, efd: FakeSite, route, 
         access = get_state(session, senate.SOURCE, "access")
         assert access["ok"] is False
         notice = congress_notice(session, SENATE_SOURCE, enabled=True)
-        assert notice.startswith("Off since 2026-12-08")
+        # Dated when the refusal was recorded (the clock, not the test date).
+        assert re.match(r"Off since \d{4}-\d{2}-\d{2}: ", notice)
         assert "doesn't work around" in notice
         # Nothing is recorded against a report for the site's refusal.
         assert session.scalar(select(func.count()).select_from(ParseError)) == 0

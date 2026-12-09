@@ -26,6 +26,8 @@ DATASET_SUBSET = SEC_FIXTURES / "2024q4_form345_subset.zip"
 FORM13F = SEC_FIXTURES / "form13f"
 FORM13F_2022 = FORM13F / "2022q4_form13f_subset.zip"
 FORM13F_2026 = FORM13F / "01jun2026-31aug2026_form13f_subset.zip"
+SCHEDULE13 = SEC_FIXTURES / "schedule13"
+FORM144 = SEC_FIXTURES / "form144"
 VALID_UA = "carney-tests tests@carney.invalid"
 
 
@@ -43,6 +45,22 @@ def form13f_submission(accession: str) -> bytes:
 
 def form13f_submission_accessions() -> list[str]:
     return sorted(p.stem for p in FORM13F.glob("*.txt"))
+
+
+def schedule13_submission(accession: str) -> bytes:
+    return (SCHEDULE13 / f"{accession}.txt").read_bytes()
+
+
+def schedule13_accessions() -> list[str]:
+    return sorted(p.stem for p in SCHEDULE13.glob("*.txt"))
+
+
+def form144_submission(accession: str) -> bytes:
+    return (FORM144 / f"{accession}.txt").read_bytes()
+
+
+def form144_accessions() -> list[str]:
+    return sorted(p.stem for p in FORM144.glob("*.txt"))
 
 
 def make_filing(

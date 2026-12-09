@@ -9,22 +9,28 @@
 		IssuerDetail
 	} from '#lib/api/types.js';
 	import Freshness from '#lib/components/Freshness.svelte';
+	import CongressTrades from '#lib/components/congress/CongressTrades.svelte';
 	import InstitutionalOwnership from '#lib/components/InstitutionalOwnership.svelte';
 	import PriceChart from '#lib/components/PriceChart.svelte';
 	import QuickFilters from '#lib/components/QuickFilters.svelte';
 	import RelationshipsTable from '#lib/components/RelationshipsTable.svelte';
+	import NoticesTable from '#lib/components/NoticesTable.svelte';
+	import StakesTable from '#lib/components/StakesTable.svelte';
+	import type { StakeFilters } from '#lib/stakes.js';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
 	import { day, money, moneyExact } from '#lib/format.js';
 
 	let detail = $state<IssuerDetail | null>(null);
 	let error = $state('');
 	let filters = $state<FeedQuery>({});
+	let holderFilters = $state<StakeFilters>({ latest: true });
 
 	$effect(() => {
 		const cik = page.params.cik ?? '';
 		detail = null;
 		error = '';
 		filters = {};
+		holderFilters = { latest: true };
 		api
 			.GET('/api/issuers/{cik}', { params: { path: { cik } } })
 			.then(unwrap)
@@ -109,7 +115,7 @@
 
 		<section class="space-y-2">
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<h2 class="text-lg font-semibold">Price and insider trades</h2>
+				<h2 class="text-lg font-semibold">Price and disclosures</h2>
 				<Freshness source="prices" noun="Prices" />
 			</div>
 			<PriceChart cik={detail.cik} />
@@ -122,6 +128,47 @@
 				show="insider"
 				filename="carney-{detail.ticker ?? detail.cik}-insiders.csv"
 			/>
+		</section>
+
+		<section class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">5% holders (13D and 13G)</h2>
+				<Freshness source="sec-13dg" noun="13D/G filings" />
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Each holder's latest Schedule 13D or 13G about this company, largest first. A 13D means the
+				holder may seek to influence control; a 13G is passive. Stakes marked ≈ come from older text
+				filings and were only partly read.
+			</p>
+			{#key detail.cik}
+				<StakesTable
+					issuer={detail.cik}
+					bind:filters={holderFilters}
+					sort="percent"
+					showIssuer={false}
+					pageSize={25}
+					empty="No 13D or 13G filings about this company are loaded"
+				/>
+			{/key}
+		</section>
+
+		<section class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">Proposed sales (Form 144)</h2>
+				<Freshness source="sec-144" noun="Form 144 notices" />
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Notices that an insider or other affiliate means to sell, and whether their Form 4s show the
+				sale in the three months after.
+			</p>
+			{#key detail.cik}
+				<NoticesTable
+					issuer={detail.cik}
+					showIssuer={false}
+					pageSize={10}
+					empty="No Form 144 notices about this company are loaded"
+				/>
+			{/key}
 		</section>
 
 		<section class="space-y-3">
@@ -142,6 +189,20 @@
 				showIssuer={false}
 				onSort={(sort: FeedSort, order: SortOrder) => (filters = { ...filters, sort, order })}
 			/>
+		</section>
+
+		<section class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">Congress trades</h2>
+				<Freshness source="congress-house" noun="House reports" />
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Members' trades in this company's securities (options count under their underlying), as
+				reported: amounts are ranges, and a trade became public on its report's filing date.
+			</p>
+			{#key detail.cik}
+				<CongressTrades issuer={detail.cik} showMember pageSize={25} />
+			{/key}
 		</section>
 	</div>
 {/if}

@@ -145,11 +145,14 @@ def insider_backfill(
     **job_lock("carney.sec.insider_bootstrap"),
 )
 def insider_bootstrap(context: JobContext, triggered_by: str = "startup") -> None:
-    """First run: the last 30 days of Forms 3/4/5, then the 13F bootstrap is queued."""
+    """First run: the last 30 days of Forms 3/4/5, then the 13F, 13D/G and Form 144
+    bootstraps are queued."""
     _run(context, kind="bootstrap", triggered_by=triggered_by, params={}, body=insider.bootstrap)
-    from carney.jobs import form13f  # here: that module imports this one
+    from carney.jobs import form13f, form144, schedule13  # here: they import this module
 
     form13f.queue_bootstrap(get_engine())
+    schedule13.JOBS.queue_bootstrap(get_engine())
+    form144.JOBS.queue_bootstrap(get_engine())
 
 
 @app.task(
@@ -198,14 +201,18 @@ def insider_retry(
 
 def on_worker_start(engine: Engine) -> None:
     """Queue the first-run bootstraps until they have completed once (NF-U1): Forms 3/4/5
-    first, then (queued when that finishes) 13F. Congress loads on its own (other sites)."""
-    from carney.jobs import congress, form13f
+    first, then (queued when that finishes) 13F, 13D/G and Form 144. Congress loads on its own
+    (other sites)."""
+    from carney.jobs import congress, form13f, form144, schedule13
 
     congress.queue_bootstrap(engine)
     with session_scope(engine) as session:
-        if insider.is_bootstrapped(session):
-            form13f.queue_bootstrap(engine)
-            return
+        bootstrapped = insider.is_bootstrapped(session)
+    if bootstrapped:
+        form13f.queue_bootstrap(engine)
+        schedule13.JOBS.queue_bootstrap(engine)
+        form144.JOBS.queue_bootstrap(engine)
+        return
     try:
         with app.open():
             insider_bootstrap.defer()

@@ -1,5 +1,45 @@
 /** Labels for Congress trade reports, shared by the report, member and status pages. */
-import type { PoliticianRef } from '#lib/api/types.js';
+import type { CongressTradeQuery, PoliticianRef } from '#lib/api/types.js';
+
+/** What a reader filters Congress trades by; the scope (member, company) is fixed by the page. */
+export type TradeFilters = Omit<
+	CongressTradeQuery,
+	'member' | 'issuer' | 'sort' | 'order' | 'offset' | 'limit'
+>;
+type TradeFilterKey = keyof TradeFilters;
+
+const TRADE_FILTER_KEYS: TradeFilterKey[] = [
+	'chamber',
+	'txn_type',
+	'owner',
+	'asset_class',
+	'late',
+	'min_amount',
+	'since',
+	'until'
+];
+
+/** Trade filters from an address's query (the feed's Congress tab). */
+export function tradeFiltersFromParams(params: Pick<URLSearchParams, 'get'>): TradeFilters {
+	const out: Record<string, unknown> = {};
+	for (const key of TRADE_FILTER_KEYS) {
+		const value = params.get(key);
+		if (value === null || value === '') continue;
+		if (key === 'late') out[key] = value === 'true';
+		else if (key === 'min_amount') out[key] = Number(value);
+		else out[key] = value;
+	}
+	return out;
+}
+
+/** Trade filters as address query pairs. */
+export function tradeFiltersToParams(filters: TradeFilters, params: URLSearchParams): void {
+	for (const key of TRADE_FILTER_KEYS) {
+		const value = filters[key];
+		if (value === undefined || value === null || value === false || value === '') continue;
+		params.set(key, String(value));
+	}
+}
 
 export const OWNERS: Record<string, string> = {
 	self: 'Self',

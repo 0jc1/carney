@@ -41,6 +41,18 @@
 		'carney.sec.form13f_retry': '13F: retry failures',
 		'carney.sec.form13f_rebuild': '13F: rebuild changes',
 		'carney.cusips.map': '13F: map CUSIPs',
+		'carney.sec.schedule13_hourly': '13D/G: latest filings',
+		'carney.sec.schedule13_nightly': '13D/G: catch up',
+		'carney.sec.schedule13_backfill': '13D/G: backfill',
+		'carney.sec.schedule13_bootstrap': '13D/G: last 90 days',
+		'carney.sec.schedule13_reparse': '13D/G: parse again',
+		'carney.sec.schedule13_retry': '13D/G: retry failures',
+		'carney.sec.form144_hourly': '144: latest notices',
+		'carney.sec.form144_nightly': '144: catch up',
+		'carney.sec.form144_backfill': '144: backfill',
+		'carney.sec.form144_bootstrap': '144: last 90 days',
+		'carney.sec.form144_reparse': '144: parse again',
+		'carney.sec.form144_retry': '144: retry failures',
 		'carney.congress.members': 'Congress: members',
 		'carney.congress.house_daily': 'House: latest reports',
 		'carney.congress.house_backfill': 'House: backfill',
@@ -74,7 +86,22 @@
 		unmatched_filers: 'Unmatched filers',
 		assets_to_review: 'Assets to review',
 		documents_to_enter: 'Scans without rows',
-		electronic_parsed_permille: 'Electronic reports read'
+		electronic_parsed_permille: 'Electronic reports read',
+		schedule_13d: '13D (active)',
+		schedule_13g: '13G (passive)',
+		read_from_xml: 'Read from XML',
+		read_from_text: 'Read from text (legacy)',
+		high_confidence: 'Numbers sure',
+		low_confidence: 'Numbers partly read',
+		no_numbers: 'Numbers not read',
+		holders: 'Holders',
+		companies: 'Companies',
+		chains: 'Holder–company histories',
+		sale_reported: 'Sale reported on Form 4',
+		partly_reported: 'Sale partly reported',
+		no_sale_yet: 'No sale reported yet',
+		no_sale_in_window: 'No sale in the 3-month window',
+		sellers: 'Sellers'
 	};
 	/** Counts given in thousandths, shown as a percentage. */
 	const PERMILLE = new Set(['electronic_parsed_permille']);
@@ -109,6 +136,8 @@
 	const RUN_SOURCES: Record<string, string> = {
 		'sec-insider': 'Insider',
 		'sec-13f': '13F',
+		'sec-13dg': '13D/G',
+		'sec-144': '144',
 		'congress-house': 'House',
 		'congress-senate': 'Senate',
 		'congress-members': 'Members',
@@ -119,6 +148,8 @@
 	const JOB_SOURCES = {
 		insider: 'insider filings (Forms 3, 4, 5)',
 		form13f: '13F holdings',
+		schedule13: '5% holders (13D and 13G)',
+		form144: 'proposed sales (Form 144)',
 		house: 'House trade reports (PTRs)',
 		senate: 'Senate trade reports (PTRs)'
 	} as const;
@@ -631,10 +662,24 @@
 				<label class="flex items-center gap-1">
 					to <input type="date" class={control} bind:value={backfill.until} />
 				</label>
-				<label class="flex items-center gap-1.5" title="Reload data sets already loaded">
-					<input type="checkbox" bind:checked={backfill.force} /> reload loaded data sets
-				</label>
+				{#if jobSource === 'insider' || jobSource === 'form13f'}
+					<label class="flex items-center gap-1.5" title="Reload data sets already loaded">
+						<input type="checkbox" bind:checked={backfill.force} /> reload loaded data sets
+					</label>
+				{/if}
 				<button type="submit" class={button}>Queue backfill</button>
+				{#if jobSource === 'schedule13'}
+					<span class="basis-full text-xs text-muted-foreground">
+						No bulk data set exists for 13D and 13G: the backfill fetches each filing, about 25,000
+						a year, so years of history take hours.
+					</span>
+				{/if}
+				{#if jobSource === 'form144'}
+					<span class="basis-full text-xs text-muted-foreground">
+						Form 144 has been filed electronically only since April 2023; the backfill fetches each
+						notice, about 30,000 a year, so it takes hours.
+					</span>
+				{/if}
 			</form>
 			{#if message}<p class="text-sm" role="status">{message}</p>{/if}
 		</section>

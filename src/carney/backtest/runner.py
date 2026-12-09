@@ -391,9 +391,13 @@ def snapshot(session: Session) -> dict[str, Any]:
     insider = latest(OWNERSHIP_FORMS)
     form13f = latest(FORMS_13F)
     prices = session.scalar(select(func.max(PriceSeries.last_date)))
+    congress = session.scalar(
+        text("SELECT max(filed_date) FROM filing WHERE source IN ('house', 'senate')")
+    )
     return {
         "insider": insider.isoformat() if insider else None,
         "13f": form13f.isoformat() if form13f else None,
+        "congress": congress.isoformat() if congress else None,
         "prices": prices.isoformat() if prices else None,
         "taken_at": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
