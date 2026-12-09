@@ -642,6 +642,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/holders/{cik}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Holder Detail
+		 * @description A 5% holder: their 13D and 13G filings in summary (the stakes come from ``/stakes``).
+		 */
+		get: operations['holder_detail_api_holders__cik__get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/insider/transactions': {
 		parameters: {
 			query?: never;
@@ -1173,10 +1193,71 @@ export interface paths {
 		};
 		/**
 		 * Search Entities
-		 * @description Companies, insiders, 13F managers and members of Congress by name (every word, any
-		 *     order), ticker, CIK, Bioguide ID or House seat ("MO-4").
+		 * @description Companies, insiders, 13F managers, 5% holders and members of Congress by name (every word,
+		 *     any order), ticker, CIK, Bioguide ID or House seat ("MO-4").
 		 */
 		get: operations['search_entities_api_search_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/stakes': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List Stakes
+		 * @description 13D and 13G filings: the latest first, or the largest stakes (``sort=percent``) or
+		 *     increases (``sort=change``) first.
+		 */
+		get: operations['list_stakes_api_stakes_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/stakes.csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stakes Csv
+		 * @description The matching filings as CSV (at most 20,000 rows).
+		 */
+		get: operations['stakes_csv_api_stakes_csv_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/stakes/{accession}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stake Detail
+		 * @description One filing with every reporting person's cover page.
+		 */
+		get: operations['stake_detail_api_stakes__accession__get'];
 		put?: never;
 		post?: never;
 		delete?: never;
@@ -1338,13 +1419,13 @@ export interface components {
 		/**
 		 * ChartEvent
 		 * @description Another disclosure about the company, marked on the chart: a member of Congress's trade
-		 *     report (and, in later stories, 5% stakes and Form 144 notices).
+		 *     report, or a 5% holder's Schedule 13D or 13G (and, in a later story, Form 144 notices).
 		 */
 		ChartEvent: {
 			/** Amount High */
-			amount_high: number | null;
+			amount_high?: number | null;
 			/** Amount Low */
-			amount_low: number | null;
+			amount_low?: number | null;
 			/**
 			 * Date
 			 * Format: date
@@ -1352,9 +1433,13 @@ export interface components {
 			date: string;
 			/**
 			 * Kind
-			 * @constant
+			 * @enum {string}
 			 */
-			kind: 'congress';
+			kind: 'congress' | 'stake';
+			/** Percent */
+			percent?: number | null;
+			/** Prev Percent */
+			prev_percent?: number | null;
 			/**
 			 * Public Date
 			 * Format: date
@@ -1362,8 +1447,13 @@ export interface components {
 			public_date: string;
 			/** Ref */
 			ref: string | null;
-			/** Rows */
+			/**
+			 * Rows
+			 * @default 1
+			 */
 			rows: number;
+			/** Schedule */
+			schedule?: string | null;
 			/** Side */
 			side: ('buy' | 'sell') | null;
 			/** Url */
@@ -2443,6 +2533,46 @@ export interface components {
 			value: number;
 			/** Weight */
 			weight: number | null;
+		};
+		/** HolderDetail */
+		HolderDetail: {
+			/** Cik */
+			cik: string;
+			/** Companies */
+			companies: number;
+			/** Filings */
+			filings: number;
+			/** First Public */
+			first_public: string | null;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Last Public */
+			last_public: string | null;
+			/** Name */
+			name: string;
+			/** Schedule 13D */
+			schedule_13d: number;
+			/** Sec Url */
+			sec_url: string;
+		};
+		/** HolderHit */
+		HolderHit: {
+			/** Cik */
+			cik: string;
+			/** Companies */
+			companies: number;
+			/** Id */
+			id: number;
+			/** Kind */
+			kind: string;
+			/** Last Public Date */
+			last_public_date: string | null;
+			/** Match */
+			match: string;
+			/** Name */
+			name: string;
 		};
 		/**
 		 * HolderSort
@@ -3777,6 +3907,8 @@ export interface components {
 		SearchResults: {
 			/** Filers */
 			filers: components['schemas']['FilerHit'][];
+			/** Holders */
+			holders: components['schemas']['HolderHit'][];
 			/** Issuers */
 			issuers: components['schemas']['IssuerHit'][];
 			/** Managers */
@@ -3963,6 +4095,150 @@ export interface components {
 			running: components['schemas']['Run'][];
 			/** Source */
 			source: string;
+		};
+		/** Stake */
+		Stake: {
+			/** Accession */
+			accession: string;
+			/** Amendment No */
+			amendment_no: number | null;
+			/** Chain Key */
+			chain_key: string;
+			/** Chain Length */
+			chain_length: number;
+			/** Class Title */
+			class_title: string | null;
+			/** Confidence */
+			confidence: string;
+			/** Cusip */
+			cusip: string | null;
+			/** Event Date */
+			event_date: string | null;
+			/** Form Type */
+			form_type: string;
+			holder: components['schemas']['FilerRef'] | null;
+			issuer: components['schemas']['IssuerRef'];
+			/** Lead Person */
+			lead_person: string | null;
+			/** Method */
+			method: string;
+			/** Percent */
+			percent: number | null;
+			/** Persons */
+			persons: number;
+			/** Prev Date */
+			prev_date: string | null;
+			/** Prev Percent */
+			prev_percent: number | null;
+			/** Prev Schedule */
+			prev_schedule: string | null;
+			/** Prev Shares */
+			prev_shares: number | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Purpose */
+			purpose: string | null;
+			/** Schedule */
+			schedule: string;
+			/** Seq */
+			seq: number;
+			/** Shares */
+			shares: number | null;
+			/** Url */
+			url: string | null;
+		};
+		/** StakeDetail */
+		StakeDetail: {
+			/** Accession */
+			accession: string;
+			/** Amendment No */
+			amendment_no: number | null;
+			/** Chain Key */
+			chain_key: string;
+			/** Chain Length */
+			chain_length: number;
+			/** Class Title */
+			class_title: string | null;
+			/** Confidence */
+			confidence: string;
+			/** Cusip */
+			cusip: string | null;
+			/** Event Date */
+			event_date: string | null;
+			/** Form Type */
+			form_type: string;
+			holder: components['schemas']['FilerRef'] | null;
+			issuer: components['schemas']['IssuerRef'];
+			/** Lead Person */
+			lead_person: string | null;
+			/** Method */
+			method: string;
+			/** Percent */
+			percent: number | null;
+			/** Persons */
+			persons: number;
+			/** Prev Date */
+			prev_date: string | null;
+			/** Prev Percent */
+			prev_percent: number | null;
+			/** Prev Schedule */
+			prev_schedule: string | null;
+			/** Prev Shares */
+			prev_shares: number | null;
+			/**
+			 * Public Date
+			 * Format: date
+			 */
+			public_date: string;
+			/** Purpose */
+			purpose: string | null;
+			/** Purpose Full */
+			purpose_full: string | null;
+			/** Reporting Persons */
+			reporting_persons: components['schemas']['StakePerson'][];
+			/** Rule */
+			rule: string | null;
+			/** Schedule */
+			schedule: string;
+			/** Seq */
+			seq: number;
+			/** Shares */
+			shares: number | null;
+			/** Url */
+			url: string | null;
+		};
+		/** StakePage */
+		StakePage: {
+			/** Items */
+			items: components['schemas']['Stake'][];
+			/** Total */
+			total: number;
+		};
+		/** StakePerson */
+		StakePerson: {
+			/** Cik */
+			cik: string | null;
+			/** Name */
+			name: string | null;
+			/** Percent */
+			percent: number | null;
+			/** Row No */
+			row_no: number;
+			/** Shared Dispositive */
+			shared_dispositive: number | null;
+			/** Shared Voting */
+			shared_voting: number | null;
+			/** Shares */
+			shares: number | null;
+			/** Sole Dispositive */
+			sole_dispositive: number | null;
+			/** Sole Voting */
+			sole_voting: number | null;
+			/** Types */
+			types: string | null;
 		};
 		/** Status */
 		Status: {
@@ -5498,6 +5774,37 @@ export interface operations {
 			};
 		};
 	};
+	holder_detail_api_holders__cik__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cik: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HolderDetail'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	transactions_api_insider_transactions_get: {
 		parameters: {
 			query?: {
@@ -6580,6 +6887,137 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['SearchResults'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	list_stakes_api_stakes_get: {
+		parameters: {
+			query?: {
+				/** @description A company's CIK */
+				issuer?: string | null;
+				/** @description A holder's (filer's) CIK */
+				holder?: string | null;
+				/** @description One holder's filings about one company */
+				chain?: string | null;
+				schedule?: ('13D' | '13G') | null;
+				/** @description new: a holder's first filing about a company; activist: a first 13D, or a 13D after 13Gs */
+				kind?: 'all' | 'new' | 'activist';
+				/** @description Only each holder's latest filing about a company */
+				latest?: boolean;
+				min_percent?: number | null;
+				confidence?: ('high' | 'low' | 'none') | null;
+				/** @description Filed on or after (the public date) */
+				since?: string | null;
+				/** @description Filed on or before */
+				until?: string | null;
+				sort?: 'public_date' | 'percent' | 'change';
+				order?: 'asc' | 'desc';
+				offset?: number;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StakePage'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	stakes_csv_api_stakes_csv_get: {
+		parameters: {
+			query?: {
+				/** @description A company's CIK */
+				issuer?: string | null;
+				/** @description A holder's (filer's) CIK */
+				holder?: string | null;
+				/** @description One holder's filings about one company */
+				chain?: string | null;
+				schedule?: ('13D' | '13G') | null;
+				/** @description new: a holder's first filing about a company; activist: a first 13D, or a 13D after 13Gs */
+				kind?: 'all' | 'new' | 'activist';
+				/** @description Only each holder's latest filing about a company */
+				latest?: boolean;
+				min_percent?: number | null;
+				confidence?: ('high' | 'low' | 'none') | null;
+				/** @description Filed on or after (the public date) */
+				since?: string | null;
+				/** @description Filed on or before */
+				until?: string | null;
+				sort?: 'public_date' | 'percent' | 'change';
+				order?: 'asc' | 'desc';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description CSV file */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/csv': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	stake_detail_api_stakes__accession__get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				accession: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StakeDetail'];
 				};
 			};
 			/** @description Validation Error */

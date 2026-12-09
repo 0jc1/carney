@@ -118,7 +118,7 @@ Phase 4 checked by hand on the dev database (this year's House reports), Decembe
 | # | Story | SRS | Status |
 |---|---|---|---|
 | S-37 | As a user, Schedules 13D and 13G are loaded hourly and nightly: each holder's stake (shares, percent, class, CUSIP, purpose) from the XML forms, and best-effort with a confidence from older text filings, chained per holder and company. | 13D-1 to 13D-3, ING-1 to ING-3 | ✅ |
-| S-38 | As a user, a company page lists its 5% holders and their stake history, a holder page lists their stakes, and the feed, search and a screener of new activist stakes show them. | UI-1, UI-2, UI-6, UI-7, NF-U3 | ⬜ |
+| S-38 | As a user, a company page lists its 5% holders and their stake history, a holder page lists their stakes, and the feed, search and a screener of new activist stakes show them. | UI-1, UI-2, UI-6, UI-7, NF-U3 | ✅ |
 | S-39 | As a user, Form 144 notices of proposed sales are loaded and matched to the Form 4 sales that followed them. | 144-1, 144-2 | ⬜ |
 | S-40 | As a user, a company page, insider page, the feed and a screener show Form 144 notices and whether a sale followed. | UI-2, UI-6, UI-7 | ⬜ |
 | S-41 | As a user, I backtest following 13D activist stakes, exiting on a fixed hold or when the stake falls. | BT-2 | ⬜ |
@@ -1379,3 +1379,30 @@ typed in the API (`BiasReport`).
 - Tests: 19 real filings (10 XML, 9 legacy text from 2023) parse to hand-checked numbers
   (`tests/unit/test_schedule13_parsing.py`); chains, reparse and the pipelines in
   `tests/integration/test_schedule13.py`.
+
+### S-38 5% holders in the UI
+
+- One stakes API (`api/routers/holders.py`, `queries/stakes.py`): `/api/stakes` lists 13D and 13G
+  filings with each holder's previous filing about the company for the change, filtered by
+  company, holder, chain, schedule, kind (`new`: a holder's first filing about a company;
+  `activist`: a first 13D or a 13D after 13Gs), latest per chain, minimum stake, confidence and
+  filing dates; sorted by filing date, stake or change; with CSV. `/api/stakes/{accession}` adds
+  Item 4 in full and every reporting person's cover page; `/api/holders/{cik}` summarizes a
+  holder.
+- A chain whose first loaded filing is an amendment didn't start then (its earlier filings are
+  before coverage): it is neither new nor activist, and its change shows "—".
+- Company page: "5% holders (13D and 13G)", each holder's latest filing, largest first, with a
+  history per holder (every filing in the chain, oldest first). Price chart: 13D and 13G filings
+  as circles, plotted at the event date or the filing date like the other markers, green for a
+  new or larger stake and red for a smaller one, with a toggle and legend.
+- Holder page `/holder/[cik]`: their stakes (latest per company) and every filing with purposes.
+- Feed: a "5% holders" tab, filters kept in the address. Screener: "New activist stakes" (last
+  90 days by default) with the start of each Item 4. Search: a "5% holders" column.
+- Stakes read best-effort from older text filings show "≈" and an explanation (NF-U3); "Sure
+  numbers only" leaves them out.
+- Checked on the dev database (146 filings from the feed) in Chrome at 1280 px and a 390 px
+  viewport: feed, screener, holder and company pages. On phones the filing date and schedule move
+  under the company so the stake stays in view.
+- Tests: `tests/integration/test_holders_api.py` (a company's holders, a chain, feed and
+  screener filters, CSV, detail, holder page and search, chart markers, amendments first in
+  their chain).

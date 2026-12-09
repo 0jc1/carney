@@ -71,8 +71,8 @@
 		bind:value={text}
 		oninput={typed}
 		type="search"
-		placeholder="Company name, ticker or CIK; insider, fund or member of Congress (any order)"
-		aria-label="Search companies, insiders, funds and members of Congress"
+		placeholder="Company name, ticker or CIK; insider, fund, 5% holder or member of Congress"
+		aria-label="Search companies, insiders, funds, 5% holders and members of Congress"
 		class="h-10 w-full max-w-xl rounded-md border bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 	/>
 
@@ -187,6 +187,32 @@
 					</a>
 				{:else}
 					<p class="text-sm text-muted-foreground">No funds found.</p>
+				{/each}
+			</section>
+			<section class="space-y-2">
+				<h2 class="text-sm font-medium text-muted-foreground">5% holders (13D and 13G)</h2>
+				{#each results.holders as hit (hit.id)}
+					<a
+						href="/holder/{hit.cik}"
+						class="block rounded-md border p-3 transition-colors hover:bg-muted"
+					>
+						<div class="flex items-baseline gap-2">
+							<span class="font-medium">{hit.name}</span>
+							{#if MATCH[hit.match]}
+								<span class="ml-auto text-xs text-muted-foreground">
+									matched {MATCH[hit.match]}
+								</span>
+							{/if}
+						</div>
+						<div class="text-xs text-muted-foreground">
+							CIK {hit.cik} · stakes in {integer(hit.companies)} compan{hit.companies === 1
+								? 'y'
+								: 'ies'}
+							{#if hit.last_public_date}· latest {day(hit.last_public_date)}{/if}
+						</div>
+					</a>
+				{:else}
+					<p class="text-sm text-muted-foreground">No 5% holders found.</p>
 				{/each}
 			</section>
 		</div>

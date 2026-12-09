@@ -1,7 +1,8 @@
 <script lang="ts">
 	/** Daily prices, adjusted for splits, with the company's open-market insider trades and
 	 * members' Congress trades marked on them (UI-2). Buys sit below the line, sells above, so
-	 * position carries the side as well as colour; insiders are arrows, Congress squares. */
+	 * position carries the side as well as colour; insiders are arrows, Congress squares, 5%
+	 * holders' 13D and 13G filings circles. */
 	import { untrack } from 'svelte';
 	import {
 		ColorType,
@@ -44,6 +45,7 @@
 	let plotBy = $state<PlotBy>('txn_date');
 	let includePlanned = $state(true);
 	let showCongress = $state(true);
+	let showStakes = $state(true);
 	let container = $state<HTMLDivElement>();
 	let hover = $state<{ date: string; close: number | null; x: number } | null>(null);
 	let width = $state(0);
@@ -87,13 +89,26 @@
 		for (const d of days) (found[d.date] ??= []).push(d);
 		return found;
 	});
-	const events = $derived(data && showCongress ? chartEvents(data.bars, data.events, plotBy) : []);
+	const events = $derived(
+		data
+			? chartEvents(
+					data.bars,
+					data.events.filter((e) => (e.kind === 'stake' ? showStakes : showCongress)),
+					plotBy
+				)
+			: []
+	);
 	const eventsByDate = $derived.by(() => {
 		const found: Record<string, typeof events> = {};
 		for (const e of events) (found[e.at] ??= []).push(e);
 		return found;
 	});
 	const congressCount = $derived(data?.events.filter((e) => e.kind === 'congress').length ?? 0);
+	const stakeCount = $derived(data?.events.filter((e) => e.kind === 'stake').length ?? 0);
+
+	function pct(value: number | null | undefined): string {
+		return value === null || value === undefined ? '—' : `${+value.toFixed(2)}%`;
+	}
 	const closes = $derived(new Map(bars.map((b) => [b.date, b.close])));
 	const withPrices = $derived(data?.securities.filter((s) => s.status === 'ok') ?? []);
 	const shownTrades = $derived(days.reduce((n, d) => n + d.trades, 0));
@@ -190,9 +205,9 @@
 				marker: {
 					time: e.at,
 					position: buy ? 'belowBar' : 'aboveBar',
-					shape: 'square',
+					shape: e.kind === 'stake' ? 'circle' : 'square',
 					color: buy ? colors.buy : colors.sell,
-					size: 0.9
+					size: e.kind === 'stake' ? 1 : 0.9
 				}
 			});
 		}
@@ -303,6 +318,12 @@
 				Congress trades
 			</label>
 		{/if}
+		{#if stakeCount}
+			<label class="flex items-center gap-1.5">
+				<input type="checkbox" bind:checked={showStakes} />
+				5% holders
+			</label>
+		{/if}
 		{#if bars.length}
 			<button type="button" class="ml-auto text-xs underline" onclick={exportCsv}>
 				Prices CSV
@@ -376,20 +397,36 @@
 							<span
 								class="mt-1 size-2 shrink-0 {e.side === 'buy' ? 'bg-chart-buy' : 'bg-chart-sell'}"
 							></span>
-							<div>
-								<p class="font-medium text-foreground">
-									{e.who}
-									{e.side === 'buy' ? 'bought' : 'sold'}
-									{amountRange(e.amount_low ?? 0, e.amount_high ?? null)}
-								</p>
-								<p class="text-muted-foreground">
-									Congress · traded {day(e.date)}, reported {day(e.public_date)}
-								</p>
-							</div>
+							{#if e.kind === 'stake'}
+								<div>
+									<p class="font-medium text-foreground">
+										{e.who}: {pct(e.percent)}
+										{#if e.prev_percent !== null && e.prev_percent !== undefined}
+											<span class="font-normal text-muted-foreground">
+												(was {pct(e.prev_percent)})
+											</span>
+										{/if}
+									</p>
+									<p class="text-muted-foreground">
+										Schedule {e.schedule} · event {day(e.date)}, filed {day(e.public_date)}
+									</p>
+								</div>
+							{:else}
+								<div>
+									<p class="font-medium text-foreground">
+										{e.who}
+										{e.side === 'buy' ? 'bought' : 'sold'}
+										{amountRange(e.amount_low ?? 0, e.amount_high ?? null)}
+									</p>
+									<p class="text-muted-foreground">
+										Congress · traded {day(e.date)}, reported {day(e.public_date)}
+									</p>
+								</div>
+							{/if}
 						</div>
 					{/each}
 					{#if other.length > 4}
-						<p class="mt-1 text-muted-foreground">+{other.length - 4} more Congress reports</p>
+						<p class="mt-1 text-muted-foreground">+{other.length - 4} more disclosures</p>
 					{/if}
 				</div>
 			{/if}
@@ -416,6 +453,17 @@
 						<rect x="1" y="1" width="8" height="8" class="fill-chart-sell" />
 					</svg>
 					Congress purchase / sale
+				</span>
+			{/if}
+			{#if stakeCount}
+				<span class="flex items-center gap-1">
+					<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+						<circle cx="5" cy="5" r="4" class="fill-chart-buy" />
+					</svg>
+					<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+						<circle cx="5" cy="5" r="4" class="fill-chart-sell" />
+					</svg>
+					5% holder: new or larger stake / smaller
 				</span>
 			{/if}
 			<span>

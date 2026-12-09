@@ -54,6 +54,13 @@ export type CongressTradeQuery = NonNullable<
 	operations['congress_trades_api_congress_trades_get']['parameters']['query']
 >;
 export type ChartEvent = Schemas['ChartEvent'];
+export type Stake = Schemas['Stake'];
+export type StakeDetail = Schemas['StakeDetail'];
+export type StakeQuery = NonNullable<
+	operations['list_stakes_api_stakes_get']['parameters']['query']
+>;
+export type HolderDetail = Schemas['HolderDetail'];
+export type HolderHit = Schemas['HolderHit'];
 export type MemberTradeQuery = NonNullable<
 	operations['member_trades_api_members__ref__trades_get']['parameters']['query']
 >;

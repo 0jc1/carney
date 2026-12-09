@@ -1,4 +1,5 @@
-"""Global search over companies, insiders, 13F managers and members of Congress by name, ticker or CIK (UI-1, NF-P2).
+"""Global search over companies, insiders, 13F managers, 5% holders and members of Congress by
+name, ticker or CIK (UI-1, NF-P2).
 
 Names match when every word of the query appears in them, in any order: SEC filer names are
 "LAST FIRST MIDDLE", so "tim cook" finds "COOK TIMOTHY D". The trigram indexes on both name
@@ -25,6 +26,7 @@ from carney.db.models import (
     IssuerTicker,
     ManagerQuarter13F,
     Politician,
+    Stake13DG,
 )
 from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
 
@@ -217,6 +219,59 @@ def search_managers(session: Session, query: str, *, limit: int = 10) -> list[Ma
     return [
         ManagerHit(filer, "cik" if rank_value == 0 else "name", quarter)
         for filer, rank_value, quarter in session.execute(stmt).all()
+    ]
+
+
+@dataclass
+class HolderHit:
+    filer: Filer
+    match: Match
+    #: Companies they filed a 13D or 13G about, and their latest such filing's date.
+    companies: int
+    last_public_date: date | None
+
+
+def search_holders(session: Session, query: str, *, limit: int = 10) -> list[HolderHit]:
+    """5% holders (filers of Schedules 13D and 13G) by name or CIK; those reporting on more
+    companies first among equally good name matches."""
+    query = query.strip()
+    if not query:
+        return []
+    cik = _cik(query)
+    whens: list[tuple[Any, int]] = [(Filer.cik == cik, 0)] if cik else []
+    whens += [
+        (func.upper(Filer.name) == query.upper(), 1),
+        (Filer.name.istartswith(query, autoescape=True), 2),
+    ]
+    rank = case(*whens, else_=3)
+    conditions = [_name_matches(Filer.name, query)]
+    if cik:
+        conditions.append(Filer.cik == cik)
+    stats = (
+        select(
+            Stake13DG.filer_id.label("filer_id"),
+            func.count(func.distinct(Stake13DG.issuer_id)).label("companies"),
+            func.max(Stake13DG.public_date).label("last_public"),
+        )
+        .where(Stake13DG.filer_id.is_not(None))
+        .group_by(Stake13DG.filer_id)
+        .subquery()
+    )
+    stmt = (
+        select(Filer, rank.label("rank"), stats.c.companies, stats.c.last_public)
+        .join(stats, stats.c.filer_id == Filer.id)
+        .where(or_(*conditions))
+        .order_by(
+            rank,
+            stats.c.companies.desc(),
+            func.similarity(Filer.name, query).desc(),
+            Filer.id,
+        )
+        .limit(limit)
+    )
+    return [
+        HolderHit(filer, "cik" if rank_value == 0 else "name", companies, last_public)
+        for filer, rank_value, companies, last_public in session.execute(stmt).all()
     ]
 
 

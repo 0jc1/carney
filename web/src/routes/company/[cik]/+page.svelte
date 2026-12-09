@@ -14,18 +14,22 @@
 	import PriceChart from '#lib/components/PriceChart.svelte';
 	import QuickFilters from '#lib/components/QuickFilters.svelte';
 	import RelationshipsTable from '#lib/components/RelationshipsTable.svelte';
+	import StakesTable from '#lib/components/StakesTable.svelte';
+	import type { StakeFilters } from '#lib/stakes.js';
 	import TransactionsTable from '#lib/components/TransactionsTable.svelte';
 	import { day, money, moneyExact } from '#lib/format.js';
 
 	let detail = $state<IssuerDetail | null>(null);
 	let error = $state('');
 	let filters = $state<FeedQuery>({});
+	let holderFilters = $state<StakeFilters>({ latest: true });
 
 	$effect(() => {
 		const cik = page.params.cik ?? '';
 		detail = null;
 		error = '';
 		filters = {};
+		holderFilters = { latest: true };
 		api
 			.GET('/api/issuers/{cik}', { params: { path: { cik } } })
 			.then(unwrap)
@@ -123,6 +127,28 @@
 				show="insider"
 				filename="carney-{detail.ticker ?? detail.cik}-insiders.csv"
 			/>
+		</section>
+
+		<section class="space-y-3">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<h2 class="text-lg font-semibold">5% holders (13D and 13G)</h2>
+				<Freshness source="sec-13dg" noun="13D/G filings" />
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Each holder's latest Schedule 13D or 13G about this company, largest first. A 13D means the
+				holder may seek to influence control; a 13G is passive. Stakes marked ≈ come from older text
+				filings and were only partly read.
+			</p>
+			{#key detail.cik}
+				<StakesTable
+					issuer={detail.cik}
+					bind:filters={holderFilters}
+					sort="percent"
+					showIssuer={false}
+					pageSize={25}
+					empty="No 13D or 13G filings about this company are loaded"
+				/>
+			{/key}
 		</section>
 
 		<section class="space-y-3">

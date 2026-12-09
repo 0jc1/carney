@@ -458,6 +458,7 @@ def test_search_needs_a_query(client: TestClient) -> None:
         "issuers": [],
         "filers": [],
         "managers": [],
+        "holders": [],
         "members": [],
     }
     assert search(client, "100%_") == {
@@ -465,6 +466,7 @@ def test_search_needs_a_query(client: TestClient) -> None:
         "issuers": [],
         "filers": [],
         "managers": [],
+        "holders": [],
         "members": [],
     }
 

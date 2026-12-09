@@ -1,20 +1,23 @@
 <script lang="ts">
-	/** Screeners (UI-7): the 13F consensus (AN-3), insider clusters (AN-1) and the largest
-	 * Congress trades. */
+	/** Screeners (UI-7): the 13F consensus (AN-3), insider clusters (AN-1), the largest Congress
+	 * trades and new activist stakes. */
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ConsensusScreener from '#lib/components/ConsensusScreener.svelte';
 	import Disclaimer from '#lib/components/Disclaimer.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import InsiderClusters from '#lib/components/InsiderClusters.svelte';
+	import StakesTable from '#lib/components/StakesTable.svelte';
 	import CongressTrades from '#lib/components/congress/CongressTrades.svelte';
 	import type { TradeFilters } from '#lib/congress.js';
+	import type { StakeFilters } from '#lib/stakes.js';
 
-	type Screener = '13f' | 'clusters' | 'congress';
+	type Screener = '13f' | 'clusters' | 'congress' | 'activist';
 	const SCREENERS: { value: Screener; label: string }[] = [
 		{ value: '13f', label: '13F consensus' },
 		{ value: 'clusters', label: 'Insider clusters' },
-		{ value: 'congress', label: 'Largest Congress trades' }
+		{ value: 'congress', label: 'Largest Congress trades' },
+		{ value: 'activist', label: 'New activist stakes' }
 	];
 
 	const screener = $derived<Screener>(
@@ -26,6 +29,7 @@
 		return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
 	}
 	let congressFilters = $state<TradeFilters>({ since: daysAgo(90), txn_type: 'purchase' });
+	let activistFilters = $state<StakeFilters>({ since: daysAgo(90), kind: 'activist' });
 
 	function choose(value: Screener) {
 		void goto(value === '13f' ? '/screeners' : `/screeners?screener=${value}`, { replace: true });
@@ -66,6 +70,13 @@
 				default.
 			</p>
 			<Freshness source="congress-house" noun="House reports" />
+		{:else if screener === 'activist'}
+			<p class="text-sm text-muted-foreground">
+				Holders who newly filed a Schedule 13D, or switched from a passive 13G to a 13D: they own 5%
+				or more and may seek to influence control. With the start of each filing's purpose (Item 4).
+				Filed in the last 90 days by default.
+			</p>
+			<Freshness source="sec-13dg" noun="13D/G filings" />
 		{:else}
 			<p class="text-sm text-muted-foreground">
 				Companies where several insiders bought in the open market within a few weeks, or the CEO or
@@ -74,9 +85,6 @@
 			</p>
 			<Freshness />
 		{/if}
-		<p class="text-xs text-muted-foreground">
-			Activist stakes and Form 144 screeners come in later phases.
-		</p>
 		<Disclaimer />
 	</header>
 
@@ -84,6 +92,8 @@
 		<ConsensusScreener />
 	{:else if screener === 'congress'}
 		<CongressTrades bind:filters={congressFilters} sort="amount" showMember wide />
+	{:else if screener === 'activist'}
+		<StakesTable bind:filters={activistFilters} wide showPurpose />
 	{:else}
 		<InsiderClusters />
 	{/if}

@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from carney.api.deps import DbSession
-from carney.queries import entities, members
+from carney.queries import entities, members, stakes
 from carney.queries import prices as queries
 from carney.sources.prices.base import round_price
 
@@ -96,24 +96,29 @@ class TradeDay(BaseModel):
 
 class ChartEvent(BaseModel):
     """Another disclosure about the company, marked on the chart: a member of Congress's trade
-    report (and, in later stories, 5% stakes and Form 144 notices)."""
+    report, or a 5% holder's Schedule 13D or 13G (and, in a later story, Form 144 notices)."""
 
-    #: congress
-    kind: Literal["congress"]
-    #: When it happened (the trade date).
+    #: congress | stake
+    kind: Literal["congress", "stake"]
+    #: When it happened (the trade date; a stake's event date, else its filing date).
     date: date
     #: When it became public (the report's filing date).
     public_date: date
+    #: Congress: buy or sell. Stakes: buy when the stake grew or is new, sell when it shrank.
     side: Literal["buy", "sell"] | None
-    #: Who: the member's name.
+    #: Who: the member's or the holder's name.
     who: str
-    #: The member, for a link.
+    #: The member (Bioguide ID or id) or the holder (CIK), for a link.
     ref: str | None
     #: A range for Congress amounts (CG-3): high is None when open-ended.
-    amount_low: int | None
-    amount_high: int | None
-    rows: int
+    amount_low: int | None = None
+    amount_high: int | None = None
+    rows: int = 1
     url: str | None
+    #: Stakes: 13D or 13G, the percent of class, and the holder's previous percent.
+    schedule: str | None = None
+    percent: float | None = None
+    prev_percent: float | None = None
 
 
 class IssuerChart(BaseModel):
@@ -198,5 +203,29 @@ def issuer_chart(
                 url=e.filing.url,
             )
             for e in (members.issuer_congress_events(db, issuer.id) if trades else [])
-        ],
+        ]
+        + [_stake_event(e) for e in (stakes.issuer_stake_events(db, issuer.id) if trades else [])],
+    )
+
+
+def _stake_event(e: stakes.StakeEvent) -> ChartEvent:
+    percent = None if e.stake.percent is None else float(e.stake.percent)
+    prev = None if e.prev_percent is None else float(e.prev_percent)
+    side: Literal["buy", "sell"] | None = None
+    if percent is not None and prev is not None:
+        side = "sell" if percent < prev else "buy" if percent > prev else None
+    elif percent is not None and not e.filing.form_type.endswith("/A"):
+        # A first filing: a new stake.
+        side = "buy"
+    return ChartEvent(
+        kind="stake",
+        date=min(e.stake.event_date or e.filing.public_date, e.filing.public_date),
+        public_date=e.filing.public_date,
+        side=side,
+        who=e.holder,
+        ref=e.holder_cik,
+        url=e.filing.url,
+        schedule=e.stake.schedule,
+        percent=percent,
+        prev_percent=prev,
     )

@@ -18,6 +18,7 @@ from carney.api.routers import (
     entities,
     funds,
     health,
+    holders,
     insider,
     members,
     prices,
@@ -57,6 +58,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     app.include_router(cusips.router, prefix="/api")
     app.include_router(congress.router, prefix="/api")
     app.include_router(members.router, prefix="/api")
+    app.include_router(holders.router, prefix="/api")
     app.include_router(prices.router, prefix="/api")
     app.include_router(returns.router, prefix="/api")
     app.include_router(backtests.router, prefix="/api")
