@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from carney.db.models import Filer, Filing, FilingOwner, InsiderTxn, Issuer, IssuerTicker
 from carney.sources.sec.edgar import EASTERN, filing_index_url
+from carney.sources.sec.form144.matching import match_issuers
 from carney.sources.sec.ownership.model import OWNERSHIP_FORMS, PARSER_VERSION, OwnershipFiling
 
 SOURCE = "sec"
@@ -306,6 +307,8 @@ def load_filings(
     affected_issuers = sorted({issuer_ids[f.issuer_cik] for f in work})
     refresh_issuer_tickers(session, affected_issuers)
     link_amendments(session, affected_issuers)
+    # Sales may follow a Form 144 notice of these companies (144-2).
+    match_issuers(session, affected_issuers)
     return result
 
 

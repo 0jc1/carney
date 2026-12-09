@@ -1,0 +1,213 @@
+<SEC-DOCUMENT>0001961665-23-000012.txt : 20230614
+<SEC-HEADER>0001961665-23-000012.hdr.sgml : 20230614
+<ACCEPTANCE-DATETIME>20230614135331
+ACCESSION NUMBER:		0001961665-23-000012
+CONFORMED SUBMISSION TYPE:	144/A
+PUBLIC DOCUMENT COUNT:		1
+FILED AS OF DATE:		20230614
+DATE AS OF CHANGE:		20230614
+
+SUBJECT COMPANY:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			CORE MOLDING TECHNOLOGIES INC
+		CENTRAL INDEX KEY:			0001026655
+		STANDARD INDUSTRIAL CLASSIFICATION:	PLASTICS PRODUCTS, NEC [3089]
+		IRS NUMBER:				311481870
+		STATE OF INCORPORATION:			DE
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		144/A
+		SEC ACT:		1933 Act
+		SEC FILE NUMBER:	001-12505
+		FILM NUMBER:		231013729
+
+	BUSINESS ADDRESS:	
+		STREET 1:		800 MANOR PARK DRIVE
+		STREET 2:		P O BOX 28183
+		CITY:			COLUMBUS
+		STATE:			OH
+		ZIP:			43228
+		BUSINESS PHONE:		8006666960
+
+	MAIL ADDRESS:	
+		STREET 1:		800 MANOR PARK DR
+		STREET 2:		P O BOX 28183
+		CITY:			COLUMBUS
+		STATE:			OH
+		ZIP:			43228
+
+	FORMER COMPANY:	
+		FORMER CONFORMED NAME:	CORE MATERIALS CORP
+		DATE OF NAME CHANGE:	19961107
+
+REPORTING-OWNER:	
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			PALOMAKI ERIC
+		CENTRAL INDEX KEY:			0001753920
+
+	FILING VALUES:
+		FORM TYPE:		144/A
+
+	MAIL ADDRESS:	
+		STREET 1:		800 MANOR PARK DRIVE
+		CITY:			COLUMBUS
+		STATE:			OH
+		ZIP:			43228
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>144/A
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="http://www.sec.gov/edgar/ownership" xmlns:com="http://www.sec.gov/edgar/common">
+  <headerData>
+    <submissionType>144/A</submissionType>
+    <previousAccessionNumber>0001961665-23-000011</previousAccessionNumber>
+    <filerInfo>
+      <filer>
+        <filerCredentials>
+          <cik>0001753920</cik>
+          <ccc>XXXXXXXX</ccc>
+        </filerCredentials>
+      </filer>
+      <liveTestFlag>LIVE</liveTestFlag>
+
+
+    </filerInfo>
+  </headerData>
+  <formData>
+    <issuerInfo>
+      <issuerCik>0001026655</issuerCik>
+      <issuerName>CORE MOLDING TECHNOLOGIES INC</issuerName>
+      <secFileNumber>001-12505</secFileNumber>
+      <issuerAddress>
+        <com:street1>800 MANOR PARK DRIVE</com:street1>
+        <com:street2>P O BOX 28183</com:street2>
+        <com:city>COLUMBUS</com:city>
+        <com:stateOrCountry>OH</com:stateOrCountry>
+        <com:zipCode>43228</com:zipCode>
+      </issuerAddress>
+      <issuerContactPhone>8006666960</issuerContactPhone>
+      <nameOfPersonForWhoseAccountTheSecuritiesAreToBeSold>PALOMAKI ERIC</nameOfPersonForWhoseAccountTheSecuritiesAreToBeSold>
+      <relationshipsToIssuer>
+        <relationshipToIssuer>Officer</relationshipToIssuer>
+      </relationshipsToIssuer>
+    </issuerInfo>
+    <securitiesInformation>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <brokerOrMarketmakerDetails>
+        <name>TD AMERITRADE</name>
+        <address>
+          <com:street1>200 SOUTH 108TH AVE</com:street1>
+          <com:city>OMAHA</com:city>
+          <com:stateOrCountry>NE</com:stateOrCountry>
+          <com:zipCode>68154</com:zipCode>
+        </address>
+      </brokerOrMarketmakerDetails>
+      <noOfUnitsSold>5000</noOfUnitsSold>
+      <aggregateMarketValue>100000.00</aggregateMarketValue>
+      <noOfUnitsOutstanding>9112374</noOfUnitsOutstanding>
+      <approxSaleDate>06/14/2023</approxSaleDate>
+      <securitiesExchangeName>NYSE AMERICAN</securitiesExchangeName>
+    </securitiesInformation>
+    <securitiesToBeSold>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <acquiredDate>11/09/2020</acquiredDate>
+      <natureOfAcquisitionTransaction>MARKET PURCHASE</natureOfAcquisitionTransaction>
+      <nameOfPersonfromWhomAcquired>OPEN MARKET</nameOfPersonfromWhomAcquired>
+      <isGiftTransaction>N</isGiftTransaction>
+      <amountOfSecuritiesAcquired>500</amountOfSecuritiesAcquired>
+      <paymentDate>11/09/2020</paymentDate>
+      <natureOfPayment>CASH</natureOfPayment>
+    </securitiesToBeSold>
+    <securitiesToBeSold>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <acquiredDate>02/02/2021</acquiredDate>
+      <natureOfAcquisitionTransaction>MARKET PURCHASE</natureOfAcquisitionTransaction>
+      <nameOfPersonfromWhomAcquired>OPEN MARKET</nameOfPersonfromWhomAcquired>
+      <isGiftTransaction>N</isGiftTransaction>
+      <amountOfSecuritiesAcquired>366</amountOfSecuritiesAcquired>
+      <paymentDate>02/02/2021</paymentDate>
+      <natureOfPayment>CASH</natureOfPayment>
+    </securitiesToBeSold>
+    <securitiesToBeSold>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <acquiredDate>03/17/2021</acquiredDate>
+      <natureOfAcquisitionTransaction>MARKET PURCHASE</natureOfAcquisitionTransaction>
+      <nameOfPersonfromWhomAcquired>OPEN MARKET</nameOfPersonfromWhomAcquired>
+      <isGiftTransaction>N</isGiftTransaction>
+      <amountOfSecuritiesAcquired>500</amountOfSecuritiesAcquired>
+      <paymentDate>03/17/2021</paymentDate>
+      <natureOfPayment>CASH</natureOfPayment>
+    </securitiesToBeSold>
+    <securitiesToBeSold>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <acquiredDate>03/18/2021</acquiredDate>
+      <natureOfAcquisitionTransaction>MARKET PURCHASE</natureOfAcquisitionTransaction>
+      <nameOfPersonfromWhomAcquired>OPEN MARKET</nameOfPersonfromWhomAcquired>
+      <isGiftTransaction>N</isGiftTransaction>
+      <amountOfSecuritiesAcquired>500</amountOfSecuritiesAcquired>
+      <paymentDate>03/18/2021</paymentDate>
+      <natureOfPayment>CASH</natureOfPayment>
+    </securitiesToBeSold>
+    <securitiesToBeSold>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <acquiredDate>05/03/2021</acquiredDate>
+      <natureOfAcquisitionTransaction>MARKET PURCHASE</natureOfAcquisitionTransaction>
+      <nameOfPersonfromWhomAcquired>OPEN MARKET</nameOfPersonfromWhomAcquired>
+      <isGiftTransaction>N</isGiftTransaction>
+      <amountOfSecuritiesAcquired>244</amountOfSecuritiesAcquired>
+      <paymentDate>05/03/2021</paymentDate>
+      <natureOfPayment>CASH</natureOfPayment>
+    </securitiesToBeSold>
+    <securitiesToBeSold>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <acquiredDate>05/13/2021</acquiredDate>
+      <natureOfAcquisitionTransaction>STOCK GRANT TO OFFICER</natureOfAcquisitionTransaction>
+      <nameOfPersonfromWhomAcquired>ISSUER</nameOfPersonfromWhomAcquired>
+      <isGiftTransaction>N</isGiftTransaction>
+      <amountOfSecuritiesAcquired>2905</amountOfSecuritiesAcquired>
+      <paymentDate>05/13/2021</paymentDate>
+      <natureOfPayment>COMPENSATION</natureOfPayment>
+    </securitiesToBeSold>
+    <securitiesToBeSold>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <acquiredDate>06/08/2021</acquiredDate>
+      <natureOfAcquisitionTransaction>MARKET PURCHASE</natureOfAcquisitionTransaction>
+      <nameOfPersonfromWhomAcquired>OPEN MARKET</nameOfPersonfromWhomAcquired>
+      <isGiftTransaction>N</isGiftTransaction>
+      <amountOfSecuritiesAcquired>140</amountOfSecuritiesAcquired>
+      <paymentDate>06/08/2021</paymentDate>
+      <natureOfPayment>CASH</natureOfPayment>
+    </securitiesToBeSold>
+    <nothingToReportFlagOnSecuritiesSoldInPast3Months>N</nothingToReportFlagOnSecuritiesSoldInPast3Months>
+    <securitiesSoldInPast3Months>
+      <sellerDetails>
+        <name>ERIC PALOMAKI</name>
+        <address>
+          <com:street1>800 MANOR PARK</com:street1>
+          <com:city>COLUMBUS</com:city>
+          <com:stateOrCountry>OH</com:stateOrCountry>
+          <com:zipCode>43228</com:zipCode>
+        </address>
+      </sellerDetails>
+      <securitiesClassTitle>COMMON</securitiesClassTitle>
+      <saleDate>05/11/2023</saleDate>
+      <amountOfSecuritiesSold>5000</amountOfSecuritiesSold>
+      <grossProceeds>102498.45</grossProceeds>
+    </securitiesSoldInPast3Months>
+    <remarks>PART OF TAX AND DIVERSIFICATION STRATEGY. THIS EXPIRES JUNE 30TH, 2023</remarks>
+    <noticeSignature>
+      <noticeDate>06/14/2023</noticeDate>
+      <signature>ERIC PALOMAKI</signature>
+    </noticeSignature>
+  </formData>
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

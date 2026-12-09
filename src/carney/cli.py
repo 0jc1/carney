@@ -170,6 +170,7 @@ class Source(StrEnum):
     insider = "insider"
     form13f = "13f"
     schedule13 = "13dg"
+    form144 = "144"
     house = "house"
     senate = "senate"
     all = "all"
@@ -178,8 +179,8 @@ class Source(StrEnum):
 SourceOption = Annotated[
     Source,
     typer.Option(
-        help="insider (Forms 3, 4, 5), 13f (Form 13F), 13dg (Schedules 13D and 13G), house "
-        "(House PTRs), senate (Senate PTRs), or all (those enabled)"
+        help="insider (Forms 3, 4, 5), 13f (Form 13F), 13dg (Schedules 13D and 13G), 144 "
+        "(Form 144), house (House PTRs), senate (Senate PTRs), or all (those enabled)"
     ),
 ]
 
@@ -206,6 +207,7 @@ def _pipelines(source: Source) -> list[_Pipeline]:
     from carney.sources.congress.house import ingest as house
     from carney.sources.congress.senate import ingest as senate
     from carney.sources.sec.form13f import ingest as form13f
+    from carney.sources.sec.form144 import ingest as form144
     from carney.sources.sec.ownership import ingest as insider
     from carney.sources.sec.schedule13 import ingest as schedule13
 
@@ -219,6 +221,8 @@ def _pipelines(source: Source) -> list[_Pipeline]:
         chosen.append(
             _Pipeline(schedule13, "carney.sec.schedule13_", "Schedules 13D/G", long_backfill=True)
         )
+    if source == Source.form144 or (source == Source.all and settings.form144.enabled):
+        chosen.append(_Pipeline(form144, "carney.sec.form144_", "Form 144", long_backfill=True))
     if source == Source.house or (
         source == Source.all and settings.congress.enabled and settings.congress.house
     ):
@@ -338,13 +342,15 @@ def ingest_bootstrap(
     source: Annotated[
         Source,
         typer.Option(
-            help="insider (the last N days), 13f (the last N months), 13dg (the last N days), "
-            "house or senate (this year)"
+            help="insider (the last N days), 13f (the last N months), 13dg or 144 (the last N "
+            "days), house or senate (this year)"
         ),
     ] = Source.insider,
     days: Annotated[
         int | None,
-        typer.Option(help="Forms 3/4/5 (default 30) or 13D/G (default: from config): days back"),
+        typer.Option(
+            help="Forms 3/4/5 (default 30), 13D/G or 144 (default: from config): days back"
+        ),
     ] = None,
     months: Annotated[
         int | None, typer.Option(help="13F: months back from today (default: from config)")
@@ -354,7 +360,7 @@ def ingest_bootstrap(
     """Load recent filings, newest first (done automatically on first start)."""
     if source == Source.all:
         raise typer.BadParameter(
-            "choose insider, 13f, 13dg, house or senate", param_hint="--source"
+            "choose insider, 13f, 13dg, 144, house or senate", param_hint="--source"
         )
     if source in (Source.house, Source.senate):
         _run_each(
@@ -377,7 +383,7 @@ def ingest_bootstrap(
             queue=queue,
         )
         return
-    if source == Source.schedule13:
+    if source in (Source.schedule13, Source.form144):
         _run_each(
             source,
             kind="bootstrap",

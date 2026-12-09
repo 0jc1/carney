@@ -2344,6 +2344,92 @@ export interface components {
 			 */
 			job: 'form13f-retry';
 		};
+		/**
+		 * Form144Backfill
+		 * @description Load Form 144 history (electronic since April 2023) from the daily indexes, notice by
+		 *     notice: about 30,000 a year, so hours of fetching.
+		 */
+		Form144Backfill: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-backfill';
+			/** Since */
+			since?: string | null;
+			/** Until */
+			until?: string | null;
+		};
+		/**
+		 * Form144Bootstrap
+		 * @description Load the Form 144 notices of the last few months (done automatically on first start).
+		 */
+		Form144Bootstrap: {
+			/** Days */
+			days?: number | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-bootstrap';
+		};
+		/**
+		 * Form144CatchUp
+		 * @description Read the daily indexes since the last pass and load missing Form 144 notices (the
+		 *     nightly job).
+		 */
+		Form144CatchUp: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-catch-up';
+		};
+		/**
+		 * Form144Latest
+		 * @description Read EDGAR's latest-filings feed and load new Form 144 notices (the hourly job).
+		 */
+		Form144Latest: {
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-latest';
+		};
+		/**
+		 * Form144Reparse
+		 * @description Parse archived Form 144 notices again, without downloading them.
+		 */
+		Form144Reparse: {
+			/**
+			 * Failed
+			 * @default true
+			 */
+			failed: boolean;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-reparse';
+			/**
+			 * Outdated
+			 * @default false
+			 */
+			outdated: boolean;
+		};
+		/**
+		 * Form144Retry
+		 * @description Retry Form 144 failures now: fetch again, or parse the archived copy again.
+		 */
+		Form144Retry: {
+			/** Failure Ids */
+			failure_ids?: number[] | null;
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			job: 'form144-retry';
+		};
 		/** FundFiling */
 		FundFiling: {
 			/** Accession */
@@ -6183,6 +6269,12 @@ export interface operations {
 					| components['schemas']['Schedule13Backfill']
 					| components['schemas']['Schedule13Reparse']
 					| components['schemas']['Schedule13Retry']
+					| components['schemas']['Form144Latest']
+					| components['schemas']['Form144CatchUp']
+					| components['schemas']['Form144Bootstrap']
+					| components['schemas']['Form144Backfill']
+					| components['schemas']['Form144Reparse']
+					| components['schemas']['Form144Retry']
 					| components['schemas']['HouseLatest']
 					| components['schemas']['HouseBootstrap']
 					| components['schemas']['HouseBackfill']

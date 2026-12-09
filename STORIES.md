@@ -119,7 +119,7 @@ Phase 4 checked by hand on the dev database (this year's House reports), Decembe
 |---|---|---|---|
 | S-37 | As a user, Schedules 13D and 13G are loaded hourly and nightly: each holder's stake (shares, percent, class, CUSIP, purpose) from the XML forms, and best-effort with a confidence from older text filings, chained per holder and company. | 13D-1 to 13D-3, ING-1 to ING-3 | ✅ |
 | S-38 | As a user, a company page lists its 5% holders and their stake history, a holder page lists their stakes, and the feed, search and a screener of new activist stakes show them. | UI-1, UI-2, UI-6, UI-7, NF-U3 | ✅ |
-| S-39 | As a user, Form 144 notices of proposed sales are loaded and matched to the Form 4 sales that followed them. | 144-1, 144-2 | ⬜ |
+| S-39 | As a user, Form 144 notices of proposed sales are loaded and matched to the Form 4 sales that followed them. | 144-1, 144-2 | ✅ |
 | S-40 | As a user, a company page, insider page, the feed and a screener show Form 144 notices and whether a sale followed. | UI-2, UI-6, UI-7 | ⬜ |
 | S-41 | As a user, I backtest following 13D activist stakes, exiting on a fixed hold or when the stake falls. | BT-2 | ⬜ |
 | S-42 | As a user, I sweep a strategy over a grid of parameters and see the variants ranked on the training period, with the holdout beside them and a warning about luck. | BT-10, BT-7 | ⬜ |
@@ -1406,3 +1406,31 @@ typed in the API (`BiasReport`).
 - Tests: `tests/integration/test_holders_api.py` (a company's holders, a chain, feed and
   screener filters, CSV, detail, holder page and search, chart markers, amendments first in
   their chain).
+
+### S-39 Form 144 notices and matching
+
+- Source `sec-144` (`sources/sec/form144/`): forms 144 and 144/A, XML only. Form 144 has been
+  filed electronically only since 2023-04-13, so coverage starts at the later of `start_date` and
+  that day; the status card says so. Hourly from the latest-filings feed, nightly from the daily
+  indexes, a 90-day bootstrap on first start (after Forms 3, 4, 5) and an opt-in backfill (about
+  30,000 notices a year, hours of fetching), like 13D and 13G.
+- `notice_144`: the company, the seller (a filer by the header's reporting-owner CIK, else the
+  XML filer, with the name as filed), relationships, the first class, broker and exchange, total
+  shares and market value, the approximate sale date, every line of Table 1, sales in the past
+  three months, the 10b5-1 adoption date and the date of notice. An amendment amends the notice
+  it names, else the seller's latest earlier notice about the company, which then reads as
+  superseded.
+- Matching (144-2), `notice_144_match`: an open-market sale on a current Form 4 of the same
+  company by the notice's seller, dated from 5 days before the notice to 90 days after the later
+  of the approximate sale date and the filing date. The seller is matched by CIK, or, when they
+  have no Form 4 there under that CIK, by name within the company (method `name`). Each sale
+  counts once, against the earliest notice covering it, up to the shares the notice has left.
+  Matching runs again for a company whenever its notices or Form 4s load.
+- Status is worked out when read, so it never goes stale: matched (sales cover 95% of the
+  notice), partial, open (no sale yet, the window still open) or expired. The status card counts
+  each.
+- Tests: `tests/unit/test_form144_parsing.py` (8 real notices, two of them amendments, from 2023
+  and 2026; name matching) and `tests/integration/test_form144.py` (loading, amendments with and
+  without a reference, the window, allocation across notices, status over time, name matching,
+  Form 4s loaded after the notice, and the hourly, backfill and failure paths against a fake
+  SEC).

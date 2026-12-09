@@ -47,6 +47,12 @@
 		'carney.sec.schedule13_bootstrap': '13D/G: last 90 days',
 		'carney.sec.schedule13_reparse': '13D/G: parse again',
 		'carney.sec.schedule13_retry': '13D/G: retry failures',
+		'carney.sec.form144_hourly': '144: latest notices',
+		'carney.sec.form144_nightly': '144: catch up',
+		'carney.sec.form144_backfill': '144: backfill',
+		'carney.sec.form144_bootstrap': '144: last 90 days',
+		'carney.sec.form144_reparse': '144: parse again',
+		'carney.sec.form144_retry': '144: retry failures',
 		'carney.congress.members': 'Congress: members',
 		'carney.congress.house_daily': 'House: latest reports',
 		'carney.congress.house_backfill': 'House: backfill',
@@ -90,7 +96,12 @@
 		no_numbers: 'Numbers not read',
 		holders: 'Holders',
 		companies: 'Companies',
-		chains: 'Holder–company histories'
+		chains: 'Holder–company histories',
+		sale_reported: 'Sale reported on Form 4',
+		partly_reported: 'Sale partly reported',
+		no_sale_yet: 'No sale reported yet',
+		no_sale_in_window: 'No sale in the 3-month window',
+		sellers: 'Sellers'
 	};
 	/** Counts given in thousandths, shown as a percentage. */
 	const PERMILLE = new Set(['electronic_parsed_permille']);
@@ -126,6 +137,7 @@
 		'sec-insider': 'Insider',
 		'sec-13f': '13F',
 		'sec-13dg': '13D/G',
+		'sec-144': '144',
 		'congress-house': 'House',
 		'congress-senate': 'Senate',
 		'congress-members': 'Members',
@@ -137,6 +149,7 @@
 		insider: 'insider filings (Forms 3, 4, 5)',
 		form13f: '13F holdings',
 		schedule13: '5% holders (13D and 13G)',
+		form144: 'proposed sales (Form 144)',
 		house: 'House trade reports (PTRs)',
 		senate: 'Senate trade reports (PTRs)'
 	} as const;
@@ -659,6 +672,12 @@
 					<span class="basis-full text-xs text-muted-foreground">
 						No bulk data set exists for 13D and 13G: the backfill fetches each filing, about 25,000
 						a year, so years of history take hours.
+					</span>
+				{/if}
+				{#if jobSource === 'form144'}
+					<span class="basis-full text-xs text-muted-foreground">
+						Form 144 has been filed electronically only since April 2023; the backfill fetches each
+						notice, about 30,000 a year, so it takes hours.
 					</span>
 				{/if}
 			</form>

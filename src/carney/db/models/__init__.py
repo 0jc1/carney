@@ -20,6 +20,7 @@ from carney.db.models.form13f import (
     Quarter13F,
     SecurityQuarter13F,
 )
+from carney.db.models.form144 import Notice144, Notice144Match
 from carney.db.models.identifiers import CusipMap, CusipOverride
 from carney.db.models.ingest import IngestRun, ParseError, RateLimiterSlot, RawDocument, SourceState
 from carney.db.models.insider import InsiderTxn
@@ -45,6 +46,8 @@ __all__ = [
     "Issuer",
     "IssuerTicker",
     "ManagerQuarter13F",
+    "Notice144",
+    "Notice144Match",
     "ParseError",
     "Politician",
     "PoliticianCommittee",

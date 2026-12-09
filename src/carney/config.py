@@ -194,6 +194,17 @@ class Schedule13Settings(BaseModel):
     bootstrap_days: int = Field(default=90, ge=1, le=730)
 
 
+class Form144Settings(BaseModel):
+    """Form 144 notices of proposed sales (144-1, 144-2)."""
+
+    #: Ingest Form 144 notices on the schedule and on first start. Explicit commands work either
+    #: way. History (electronic since April 2023) is a separate backfill: about 30,000 notices a
+    #: year, so hours of fetching.
+    enabled: bool = True
+    #: First start loads the notices of this many days before today.
+    bootstrap_days: int = Field(default=90, ge=1, le=730)
+
+
 #: Ceiling on requests per second to each Congress site (House Clerk, Senate eFD).
 CONGRESS_HARD_CAP_RPS = 2.0
 
@@ -288,6 +299,7 @@ class Settings(BaseSettings):
     prices: PriceSettings = Field(default_factory=PriceSettings)
     form13f: Form13FSettings = Field(default_factory=Form13FSettings)
     schedule13: Schedule13Settings = Field(default_factory=Schedule13Settings)
+    form144: Form144Settings = Field(default_factory=Form144Settings)
     congress: CongressSettings = Field(default_factory=CongressSettings)
     openfigi: OpenFigiSettings = Field(default_factory=OpenFigiSettings)
     backtest: BacktestSettings = Field(default_factory=BacktestSettings)

@@ -8,6 +8,7 @@ from carney.jobs import (  # noqa: F401 (registers their tasks)
     backtest,
     congress,
     form13f,
+    form144,
     prices,
     schedule13,
     sec,

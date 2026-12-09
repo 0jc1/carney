@@ -26,6 +26,7 @@ from carney.db.models import (
     IngestRun,
     InsiderTxn,
     Issuer,
+    Notice144,
     ParseError,
     Politician,
     PriceBar,
@@ -39,6 +40,8 @@ from carney.ingest.bookkeeping import get_state
 from carney.ingest.runs import CANCELLING, RUNNING, SUCCEEDED
 from carney.queries import congress
 from carney.sources.sec.form13f.model import FORMS_13F
+from carney.sources.sec.form144.matching import match_status, matched_shares
+from carney.sources.sec.form144.model import FORMS_144
 from carney.sources.sec.ownership.model import OWNERSHIP_FORMS
 from carney.sources.sec.schedule13.model import FORMS_13DG
 
@@ -73,6 +76,12 @@ SCHEDULE13 = SourceInfo(
     filing_source="sec",
     forms=tuple(sorted(FORMS_13DG)),
 )
+FORM144 = SourceInfo(
+    name="sec-144",
+    label="Proposed sales (Form 144)",
+    filing_source="sec",
+    forms=tuple(sorted(FORMS_144)),
+)
 HOUSE = SourceInfo(
     name="congress-house",
     label="House trade reports (PTRs)",
@@ -86,7 +95,7 @@ SENATE = SourceInfo(
     forms=("PTR",),
 )
 SOURCES: dict[str, SourceInfo] = {
-    source.name: source for source in (INSIDER, FORM13F, SCHEDULE13, HOUSE, SENATE)
+    source.name: source for source in (INSIDER, FORM13F, SCHEDULE13, FORM144, HOUSE, SENATE)
 }
 #: Congress sources: their own work queue, documents and rows.
 CONGRESS_SOURCES = frozenset({HOUSE.name, SENATE.name})
@@ -277,6 +286,28 @@ def stake_counts(session: Session) -> dict[str, int]:
     return dict(zip(keys, row, strict=True))
 
 
+def notice_counts(session: Session) -> dict[str, int]:
+    """Current Form 144 notices by whether Form 4 sales followed them (144-2)."""
+    status = match_status(matched_shares(), func.current_date()).label("status")
+    rows = dict(
+        session.execute(
+            select(status, func.count())
+            .select_from(Notice144)
+            .join(Filing, Filing.id == Notice144.filing_id)
+            .where(Filing.superseded_by_id.is_(None))
+            .group_by(status)
+        ).all()
+    )
+    sellers = session.scalar(select(func.count(func.distinct(Notice144.seller_filer_id)))) or 0
+    return {
+        "sale_reported": rows.get("matched", 0),
+        "partly_reported": rows.get("partial", 0),
+        "no_sale_yet": rows.get("open", 0),
+        "no_sale_in_window": rows.get("expired", 0),
+        "sellers": sellers,
+    }
+
+
 def _state_date(value: dict[str, Any] | None, key: str) -> date | None:
     text_value = (value or {}).get(key)
     return date.fromisoformat(text_value) if text_value else None
@@ -349,6 +380,8 @@ def source_status(session: Session, source: SourceInfo, *, start_date: date) -> 
         flags = _flag_counts(session, Filing13F, Filing13F.flags)
     elif source is SCHEDULE13:
         counts.update(stake_counts(session))
+    elif source is FORM144:
+        counts.update(notice_counts(session))
     elif source.name in CONGRESS_SOURCES:
         counts.update(congress_counts(session, source))
         flags = _congress_flags(session, source)

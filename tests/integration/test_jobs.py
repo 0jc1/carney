@@ -49,12 +49,21 @@ def test_sec_tasks_are_scheduled_from_settings(settings: Settings) -> None:
         "carney.sec.schedule13_nightly",
         settings.schedules.sec_nightly,
     )
+    assert periodic["sec-form144-hourly"][:2] == (
+        "carney.sec.form144_hourly",
+        settings.schedules.sec_hourly,
+    )
+    assert periodic["sec-form144-nightly"][:2] == (
+        "carney.sec.form144_nightly",
+        settings.schedules.sec_nightly,
+    )
     assert "carney.cusips.map" in app.tasks
     assert "carney.sec.form13f_rebuild" in app.tasks
     for kind in ("backfill", "bootstrap", "reparse", "retry"):
         assert f"carney.sec.insider_{kind}" in app.tasks
         assert f"carney.sec.form13f_{kind}" in app.tasks
         assert f"carney.sec.schedule13_{kind}" in app.tasks
+        assert f"carney.sec.form144_{kind}" in app.tasks
     assert periodic["congress-house-daily"] == (
         "carney.congress.house_daily",
         settings.schedules.congress_daily,
@@ -105,11 +114,12 @@ def test_first_start_queues_the_bootstrap_once(settings: Settings, clean_db: Eng
     with Session(clean_db) as session:
         put_state(session, insider.SOURCE, "coverage", {"from": "2024-11-01"})
         session.commit()
-    # Insider filings are in: the 13F and 13D/G bootstraps come next.
+    # Insider filings are in: the 13F, 13D/G and Form 144 bootstraps come next.
     on_worker_start(clean_db)
     on_worker_start(clean_db)
     assert sorted(queued(clean_db)) == [
         ("carney.sec.form13f_bootstrap", "todo"),
+        ("carney.sec.form144_bootstrap", "todo"),
         ("carney.sec.schedule13_bootstrap", "todo"),
     ]
 
@@ -118,12 +128,13 @@ def test_first_start_queues_the_bootstrap_once(settings: Settings, clean_db: Eng
     with Session(clean_db) as session:
         put_state(session, form13f.SOURCE, "coverage", {"from": "2024-06-01"})
         put_state(session, "sec-13dg", "coverage", {"from": "2024-06-01"})
+        put_state(session, "sec-144", "coverage", {"from": "2024-06-01"})
         session.commit()
     on_worker_start(clean_db)
     assert queued(clean_db) == []
 
 
-def test_13f_and_13dg_bootstraps_are_not_queued_when_disabled(
+def test_13f_13dg_and_144_bootstraps_are_not_queued_when_disabled(
     settings: Settings, clean_db: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     configure(settings)
@@ -131,6 +142,7 @@ def test_13f_and_13dg_bootstraps_are_not_queued_when_disabled(
         update={
             "form13f": settings.form13f.model_copy(update={"enabled": False}),
             "schedule13": settings.schedule13.model_copy(update={"enabled": False}),
+            "form144": settings.form144.model_copy(update={"enabled": False}),
         }
     )
     monkeypatch.setattr(form13f_jobs, "get_settings", lambda: disabled)
