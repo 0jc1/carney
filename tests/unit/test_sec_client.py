@@ -76,6 +76,60 @@ def test_not_found_is_none() -> None:
     assert client.get("https://www.sec.gov/missing") is None
 
 
+# What EDGAR's archive sends for a file that does not exist, e.g. a daily index not yet
+# published (seen 2026-12-10).
+MISSING_403 = httpx.Response(
+    403,
+    content=b'<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>AccessDenied</Code>'
+    b"<Message>Access Denied</Message><RequestId>6SCG1D0SDAS37AZ9</RequestId></Error>",
+    headers={"content-type": "application/xml"},
+)
+
+
+def test_a_missing_archive_file_is_none_without_backing_off() -> None:
+    handler, seen = sequence(MISSING_403)
+    client, limiter, sleeps = make_client(handler)
+    assert client.get("https://www.sec.gov/Archives/edgar/daily-index/x.idx") is None
+    assert (len(seen), limiter.penalties, sleeps) == (1, [], [])
+
+
+def test_a_missing_archive_file_is_none_for_downloads(tmp_path: Path) -> None:
+    handler, _ = sequence(MISSING_403)
+    client, limiter, _ = make_client(handler)
+    assert client.download("https://www.sec.gov/x.zip", tmp_path / "x.zip") is None
+    assert limiter.penalties == []
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        # The SEC's block page.
+        httpx.Response(
+            403,
+            content=b"<html><h1>Your Request Originates from an Undeclared Automated Tool</h1>",
+            headers={"content-type": "text/html"},
+        ),
+        # XML, but not the archive's missing-file error.
+        httpx.Response(
+            403,
+            content=b"<Error><Code>Throttled</Code></Error>",
+            headers={"content-type": "application/xml"},
+        ),
+        # Too long to be the short error document.
+        httpx.Response(
+            403,
+            content=b"<Code>AccessDenied</Code>" + b" " * 5000,
+            headers={"content-type": "application/xml"},
+        ),
+    ],
+)
+def test_other_403s_still_back_off(response: httpx.Response) -> None:
+    handler, seen = sequence(response, httpx.Response(200))
+    client, limiter, _ = make_client(handler)
+    assert client.get("https://www.sec.gov/x") is not None
+    assert (len(seen), limiter.penalties) == (2, [60.0])
+
+
 def test_rate_limit_responses_back_off_everyone_and_retry() -> None:
     handler, seen = sequence(httpx.Response(429), httpx.Response(403), httpx.Response(200))
     client, limiter, sleeps = make_client(handler)

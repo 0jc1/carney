@@ -4,6 +4,11 @@ Every request goes through the shared rate limiter, carries the operator's User-
 retried with exponential backoff on 403/429/5xx and network errors. A 403 or 429 also pushes the
 shared limiter's next slot out, so every carney process backs off together (the SEC answers
 excessive traffic with 403 and a temporary block).
+
+EDGAR's archive also answers 403 for a file that does not exist (yet): a daily index before
+it is published, for one. That 403 comes from the storage behind the archive, as a short XML
+``AccessDenied`` error rather than the SEC's HTML block page, and is read as not found, without
+backing off.
 """
 
 from __future__ import annotations
@@ -54,6 +59,26 @@ class Fetched:
     url: str
     content: bytes
     content_type: str | None
+
+
+#: A missing archive file's 403 is a short S3 error document; the SEC's block page is HTML.
+_MISSING_MAX_BYTES = 4096
+
+
+def _is_missing(response: httpx.Response) -> bool:
+    """A 404, or the archive's 403 for a file that is not there."""
+    if response.status_code == 404:
+        return True
+    if response.status_code != 403:
+        return False
+    if "xml" not in (response.headers.get("content-type") or ""):
+        return False
+    body = b""
+    for chunk in response.iter_bytes():
+        body += chunk
+        if len(body) > _MISSING_MAX_BYTES:
+            return False
+    return b"<Code>AccessDenied</Code>" in body
 
 
 def _retryable(exc: BaseException) -> bool:
@@ -129,7 +154,7 @@ class SecClient:
         self.limiter.acquire()
         self.requests_sent += 1
         with self._client.stream("GET", url) as response:
-            if response.status_code == 404:
+            if _is_missing(response):
                 return None
             if response.status_code != 200:
                 pushback = _PUSHBACK_SECONDS.get(response.status_code)
@@ -153,7 +178,8 @@ class SecClient:
             )
 
     def get(self, url: str, *, max_bytes: int = DEFAULT_MAX_BYTES) -> Fetched | None:
-        """GET a URL; returns None on 404. Raises SecHttpError after exhausting retries."""
+        """GET a URL; returns None when it does not exist (404, or the archive's XML 403).
+        Raises SecHttpError after exhausting retries."""
         return self._retrying()(self._send_once, url, max_bytes)
 
     def _download_once(self, url: str, dest: Path) -> tuple[str, int] | None:
@@ -163,7 +189,7 @@ class SecClient:
         size = 0
         tmp = dest.with_suffix(dest.suffix + ".part")
         with self._client.stream("GET", url) as response:
-            if response.status_code == 404:
+            if _is_missing(response):
                 return None
             if response.status_code != 200:
                 pushback = _PUSHBACK_SECONDS.get(response.status_code)
